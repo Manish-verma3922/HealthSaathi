@@ -2,8 +2,10 @@ import jwt from "jsonwebtoken";
 
 export const ROLES = ["patient", "doctor", "medical_store", "delivery_boy"];
 
-export const createAccessToken = (userId) =>
-  jwt.sign({ sub: userId.toString() }, process.env.JWT_SECRET, {
+// "v" is the user’s token version; bumping it (on password change or reset)
+// invalidates every token issued before, regardless of timing.
+export const createAccessToken = (user) =>
+  jwt.sign({ sub: user._id.toString(), v: user.tokenVersion ?? 0 }, process.env.JWT_SECRET, {
     expiresIn: process.env.JWT_EXPIRES_IN || "1d",
   });
 

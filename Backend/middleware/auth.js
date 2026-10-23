@@ -10,11 +10,11 @@ export const requireAuth = async (req, res, next) => {
 
   try {
     const payload = jwt.verify(token, process.env.JWT_SECRET);
-    const user = await User.findById(payload.sub).select("+passwordChangedAt");
+    const user = await User.findById(payload.sub).select("+tokenVersion");
     if (!user || !user.isActive) {
       return res.status(401).json({ message: "This account is unavailable." });
     }
-    if (user.passwordChangedAt && payload.iat * 1000 < user.passwordChangedAt.getTime()) {
+    if ((payload.v ?? 0) !== (user.tokenVersion ?? 0)) {
       return res.status(401).json({ message: "Your password was changed. Please sign in again." });
     }
     req.user = user;

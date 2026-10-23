@@ -49,6 +49,7 @@ before(async () => {
   if (skip) return;
   process.env.JWT_SECRET ||= "integration-test-secret-with-at-least-32-chars";
   process.env.NODE_ENV = "test";
+  process.env.AUTH_RATE_LIMIT ||= "1000";
   await mongoose.connect(baseUri, { dbName: `healthsathi_test_${Date.now()}` });
   const { default: app } = await import("../app.js");
   server = await new Promise((resolve) => {
@@ -287,4 +288,46 @@ test("doctors set hours and handle appointment requests", { skip }, async () => 
   const mine = await request("GET", "/appointments", undefined, patient.body.token);
   assert.equal(mine.body.appointments.find((item) => item._id === String(past._id)).doctorNote, "Drink plenty of water.");
   assert.equal((await request("GET", "/doctor/appointments", undefined, patient.body.token)).status, 403);
+});
+
+test("forgot password emails a one-time link that resets the password", { skip }, async () => {
+  const sent = [];
+  const realFetch = globalThis.fetch;
+  process.env.RESEND_API_KEY = "re_test";
+  process.env.RESEND_API_URL = "https://resend.test";
+  // Capture outgoing emails; every other request goes through normally.
+  globalThis.fetch = async (url, options) => {
+    if (String(url).startsWith("https://resend.test")) {
+      sent.push(JSON.parse(options.body));
+      return new Response(JSON.stringify({ id: "email_1" }), { status: 200 });
+    }
+    return realFetch(url, options);
+  };
+  try {
+    await request("POST", "/auth/register", {
+      fullName: "Forgetful", email: "forgetful@example.com", mobile: "9876566666", password: "old-password", role: "patient",
+      profile: { address: "12 Test Street", city: "Gorakhpur", state: "UP", pincode: "273001" },
+    });
+    const oldSession = (await request("POST", "/auth/login", { email: "forgetful@example.com", password: "old-password" })).body.token;
+
+    const unknown = await request("POST", "/auth/forgot-password", { email: "nobody@example.com" });
+    const known = await request("POST", "/auth/forgot-password", { email: "Forgetful@Example.com" });
+    assert.equal(unknown.status, 200);
+    assert.equal(known.body.message, unknown.body.message, "responses do not reveal which emails exist");
+    assert.equal(sent.length, 1);
+    assert.deepEqual(sent[0].to, ["forgetful@example.com"]);
+    const token = /token=([a-f0-9]{64})/.exec(sent[0].text)[1];
+
+    assert.equal((await request("POST", "/auth/reset-password", { token: "a".repeat(64), password: "new-password" })).status, 400);
+    assert.equal((await request("POST", "/auth/reset-password", { token, password: "short" })).status, 400);
+    const reset = await request("POST", "/auth/reset-password", { token, password: "new-password" });
+    assert.equal(reset.status, 200);
+    assert.equal((await request("POST", "/auth/reset-password", { token, password: "another-password" })).status, 400, "links work once");
+    assert.equal((await request("GET", "/auth/me", undefined, oldSession)).status, 401, "old sessions are signed out");
+    assert.equal((await request("POST", "/auth/login", { email: "forgetful@example.com", password: "new-password" })).status, 200);
+  } finally {
+    globalThis.fetch = realFetch;
+    delete process.env.RESEND_API_KEY;
+    delete process.env.RESEND_API_URL;
+  }
 });

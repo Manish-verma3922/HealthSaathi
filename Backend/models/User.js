@@ -24,6 +24,10 @@ const userSchema = new mongoose.Schema(
     isVerified: { type: Boolean, default: false },
     isActive: { type: Boolean, default: true },
     passwordChangedAt: { type: Date, select: false },
+    tokenVersion: { type: Number, default: 0, select: false },
+    // Only a SHA-256 hash of the emailed reset token is stored.
+    passwordResetTokenHash: { type: String, select: false, index: { sparse: true } },
+    passwordResetExpiresAt: { type: Date, select: false },
   },
   { timestamps: true },
 );
@@ -31,7 +35,10 @@ const userSchema = new mongoose.Schema(
 userSchema.pre("save", async function hashPassword() {
   if (!this.isModified("password")) return;
   // Tokens issued before a password change stop working (see requireAuth).
-  if (!this.isNew) this.passwordChangedAt = new Date(Date.now() - 1000);
+  if (!this.isNew) {
+    this.passwordChangedAt = new Date();
+    this.tokenVersion = (this.tokenVersion ?? 0) + 1;
+  }
   this.password = await bcrypt.hash(this.password, 12);
 });
 
@@ -43,6 +50,9 @@ userSchema.set("toJSON", {
   transform(_document, result) {
     delete result.password;
     delete result.passwordChangedAt;
+    delete result.tokenVersion;
+    delete result.passwordResetTokenHash;
+    delete result.passwordResetExpiresAt;
     delete result.__v;
     return result;
   },

@@ -47,7 +47,7 @@ describe("login", () => {
     });
   });
 
-  it("explains that password reset is not available", () => {
+  it("links to the forgot password page", () => {
     render(
       <AppProviders>
         <MemoryRouter>
@@ -56,10 +56,6 @@ describe("login", () => {
       </AppProviders>,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "Forgot Password?" }));
-
-    expect(screen.getByRole("status")).toHaveTextContent(
-      "Password reset by email is not available yet",
-    );
+    expect(screen.getByRole("link", { name: "Forgot Password?" })).toHaveAttribute("href", "/forgot-password");
   });
 });

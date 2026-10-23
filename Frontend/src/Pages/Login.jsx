@@ -186,17 +186,12 @@ const Login = () => {
                       Password
                     </label>
 
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setNotice(
-                          "Password reset by email is not available yet. If you are signed in, you can change your password from My Profile.",
-                        )
-                      }
+                    <Link
+                      to="/forgot-password"
                       className="text-sm font-medium text-blue-600 transition-colors hover:text-blue-700"
                     >
                       Forgot Password?
-                    </button>
+                    </Link>
                   </div>
 
                   {notice && (
