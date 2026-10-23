@@ -14,6 +14,7 @@ import {
   Navigation,
   Store,
   Bike,
+  Pill,
 } from "lucide-react";
 import { Link, NavLink } from "react-router-dom";
 import { useCart } from "../context/useCart.js";
@@ -70,6 +71,7 @@ const Navbar = () => {
     ],
     medical_store: [
       { name: "Store Orders", icon: Store, href: "/store/orders" },
+      { name: "Inventory", icon: Pill, href: "/store/inventory" },
       { name: "My Profile", icon: User, href: "/profile" },
     ],
     delivery_boy: [

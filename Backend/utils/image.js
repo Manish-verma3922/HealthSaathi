@@ -13,3 +13,11 @@ export const validateProfileImage = (value) => {
   }
   return "";
 };
+
+// Product photos may also be a public https:// link.
+export const validateProductImage = (value) => {
+  if (typeof value === "string" && /^https:\/\/\S+$/.test(value)) {
+    return value.length <= 1000 ? "" : "Image link is too long.";
+  }
+  return validateProfileImage(value).replace("Profile photo", "Product image");
+};

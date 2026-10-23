@@ -130,3 +130,46 @@ test("malformed JSON returns a clear 400", { skip }, async () => {
   assert.equal(response.status, 400);
   assert.deepEqual(await response.json(), { message: "Request body must be valid JSON." });
 });
+
+test("store owners manage only their own inventory", { skip }, async () => {
+  const owner = await request("POST", "/auth/register", {
+    fullName: "Store Owner",
+    email: "store@example.com",
+    mobile: "9876511111",
+    password: "store-password",
+    role: "medical_store",
+    profile: { storeName: "Test Pharmacy", drugLicenseNumber: "DL-1", storeAddress: "Station Road, Gorakhpur", city: "Gorakhpur", state: "UP", pincode: "273001" },
+  });
+  const token = owner.body.token;
+  assert.equal((await request("GET", "/store/medicines", undefined, token)).status, 404, "no pharmacy linked yet");
+  await Pharmacy.updateOne({ _id: medicine.pharmacy }, { $set: { owner: owner.body.user._id } });
+
+  const missing = await request("POST", "/store/medicines", { name: "Cough Syrup" }, token);
+  assert.equal(missing.status, 400);
+  const badMrp = await request("POST", "/store/medicines", { name: "Cough Syrup", brand: "Test", category: "Cold & Fever", price: 90, originalPrice: 80 }, token);
+  assert.equal(badMrp.status, 400);
+
+  const added = await request("POST", "/store/medicines", {
+    name: "Cough Syrup", brand: "Test", category: "Cold & Fever", price: 90, originalPrice: 110, stockQuantity: 5, packSize: "100 ml",
+  }, token);
+  assert.equal(added.status, 201);
+  const syrupId = added.body.medicine._id;
+  assert.equal((await request("POST", "/store/medicines", { name: "cough syrup", brand: "X", category: "Y", price: 1, packSize: "100 ml" }, token)).status, 409);
+
+  const restocked = await request("PATCH", `/store/medicines/${syrupId}/stock`, { change: 10 }, token);
+  assert.equal(restocked.body.medicine.stockQuantity, 15);
+  assert.equal((await request("PATCH", `/store/medicines/${syrupId}/stock`, { change: -20 }, token)).status, 409);
+
+  const hidden = await request("PATCH", `/store/medicines/${syrupId}`, { isActive: false, price: 85 }, token);
+  assert.equal(hidden.body.medicine.isActive, false);
+  assert.equal(hidden.body.medicine.price, 85);
+  const catalogue = await request("GET", "/medicines?search=cough");
+  assert.equal(catalogue.body.count, 0, "hidden medicines leave the public catalogue");
+
+  const inventory = await request("GET", "/store/medicines", undefined, token);
+  assert.equal(inventory.body.count, 2);
+
+  const other = await Medicine.create({ name: "Other", brand: "B", category: "C", price: 1, originalPrice: 1, pharmacy: new mongoose.Types.ObjectId() });
+  assert.equal((await request("PATCH", `/store/medicines/${other._id}`, { price: 2 }, token)).status, 404);
+  assert.equal((await request("PATCH", `/store/medicines/${other._id}/stock`, { change: 5 }, token)).status, 409);
+});

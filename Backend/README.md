@@ -47,6 +47,10 @@ All routes are prefixed with `/api`.
 | GET | `/service-areas/check` | No | Whether `latitude`/`longitude` is inside a service area |
 | GET | `/medicines/:medicineId/availability` | No | In-stock pharmacies for the same medicine, nearest first |
 | GET | `/orders/:orderId/tracking` | Patient token | Order, delivery code, rider position and road route |
+| GET · PATCH | `/store/pharmacy` | Store token | Read the linked pharmacy; update its phone and address |
+| GET · POST | `/store/medicines` | Store token | List or add the pharmacy's medicines |
+| PATCH | `/store/medicines/:medicineId` | Store token | Edit details, price, photo, or hide/show (`isActive`) |
+| PATCH | `/store/medicines/:medicineId/stock` | Store token | Add or remove stock, e.g. `{ "change": 10 }` (never below 0) |
 | GET | `/store/orders` | Store token | Orders for the store owner's pharmacy (`?status=`) |
 | PATCH | `/store/orders/:orderId/accept` · `reject` | Store token | Accept, or reject and release stock |
 | GET | `/store/orders/:orderId/tracking` | Store token | Map data for one of the store's orders |
