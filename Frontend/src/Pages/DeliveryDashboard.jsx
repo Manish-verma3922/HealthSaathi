@@ -148,6 +148,7 @@ const DeliveryDashboard = () => {
   const { token, user } = useAuth();
   const isRider = Boolean(token && user?.role === "delivery_boy");
   const [isOnline, setIsOnline] = useState(null);
+  const [isApproved, setIsApproved] = useState(true);
   const [toggleError, setToggleError] = useState("");
   const [acceptError, setAcceptError] = useState("");
 
@@ -155,7 +156,10 @@ const DeliveryDashboard = () => {
     if (!isRider) return undefined;
     const controller = new AbortController();
     api.get("/delivery/status", { token, signal: controller.signal })
-      .then(({ profile }) => setIsOnline(Boolean(profile?.isOnline)))
+      .then(({ profile }) => {
+        setIsOnline(Boolean(profile?.isOnline));
+        setIsApproved(profile?.isApproved === true);
+      })
       .catch((error) => {
         if (error.name !== "AbortError") setToggleError(error.message);
       });
@@ -206,7 +210,7 @@ const DeliveryDashboard = () => {
                 <p className="text-xs font-bold uppercase tracking-[0.18em] text-blue-700">Delivery partner</p>
                 <h1 className="mt-1 text-3xl font-bold tracking-tight text-slate-950">Dashboard</h1>
               </div>
-              {isOnline !== null && (
+              {isOnline !== null && isApproved && (
                 <button
                   type="button"
                   onClick={toggleOnline}
@@ -216,6 +220,13 @@ const DeliveryDashboard = () => {
                 </button>
               )}
             </div>
+
+            {!isApproved && (
+              <p role="status" className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+                Your account is waiting for verification by Health Saathi. You can go online and take orders once your
+                driving license and vehicle details are approved.
+              </p>
+            )}
 
             {(toggleError || locationError || acceptError) && (
               <p role="alert" className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">

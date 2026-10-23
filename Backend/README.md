@@ -97,6 +97,29 @@ revoke already-issued tokens.
 - Payments, live inventory reservation, prescription upload/verification,
   delivery assignment/tracking, and AI assistant integration are not included.
 
+## Admin
+
+Admins cannot register through the website. Create one from `Backend/`:
+
+```bash
+npm run create-admin -- --email you@example.com --name "Your Name" --mobile 9876543210
+```
+
+The command asks for the password without showing it. Admin routes live under
+`/api/admin` (admin token only):
+
+| Method | Route | Purpose |
+| --- | --- | --- |
+| GET | `/admin/overview` | Counts of users, orders and pending verifications |
+| GET · PATCH | `/admin/doctors` · `/admin/doctors/:doctorId/listing` | Review doctors; list or unlist (`{ isListed }`) |
+| GET | `/admin/stores?status=pending\|approved` | Store registrations with their linked pharmacy |
+| POST | `/admin/stores/:storeId/approve` | Verify a store and place its pharmacy at `{ latitude, longitude, address }` (must be inside a service area) |
+| PATCH | `/admin/stores/:storeId/suspend` | Hide a store from customers |
+| GET · PATCH | `/admin/riders` · `/admin/riders/:riderId/approval` | Approve or suspend delivery partners (`{ isApproved }`); unapproved riders cannot go online |
+| GET · POST · PATCH | `/admin/service-areas` · `/admin/service-areas/:areaId` | Add cities, change radius, pause or resume |
+| GET | `/admin/orders?status=` | All orders |
+| GET · PATCH | `/admin/users?role=&search=` · `/admin/users/:userId/active` | Find users; block or unblock (`{ isActive }`) |
+
 ## Delivery flow
 
 `requested` → store accepts → `accepted` → a nearby online rider accepts →

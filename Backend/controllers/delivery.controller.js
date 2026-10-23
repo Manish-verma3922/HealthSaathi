@@ -22,7 +22,7 @@ const hasActiveDelivery = (req) =>
 
 export const getDeliveryStatus = async (req, res, next) => {
   try {
-    const profile = await myProfile(req).select("isOnline currentLocation vehicleType vehicleNumber").lean();
+    const profile = await myProfile(req).select("isApproved isOnline currentLocation vehicleType vehicleNumber").lean();
     const area = await findServiceArea(profile?.currentLocation);
     return res.json({ profile, serviceArea: publicArea(area) });
   } catch (error) {
@@ -34,6 +34,12 @@ export const setAvailability = async (req, res, next) => {
   try {
     if (typeof req.body?.isOnline !== "boolean") {
       return res.status(400).json({ message: "isOnline must be true or false." });
+    }
+    if (req.body.isOnline) {
+      const profile = await myProfile(req).select("isApproved").lean();
+      if (!profile?.isApproved) {
+        return res.status(403).json({ message: "Your delivery partner account is waiting for verification by Health Saathi." });
+      }
     }
     if (!req.body.isOnline && await hasActiveDelivery(req)) {
       return res.status(409).json({ message: "Finish your current delivery before going offline." });

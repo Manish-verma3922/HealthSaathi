@@ -16,7 +16,8 @@ const userSchema = new mongoose.Schema(
     password: { type: String, required: true, select: false },
     role: {
       type: String,
-      enum: ["patient", "doctor", "medical_store", "delivery_boy"],
+      // "admin" is never accepted at registration; create admins with npm run create-admin.
+      enum: ["patient", "doctor", "medical_store", "delivery_boy", "admin"],
       required: true,
     },
     profileImage: { type: String, default: "" },

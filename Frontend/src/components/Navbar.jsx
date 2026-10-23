@@ -15,6 +15,7 @@ import {
   Store,
   Bike,
   Pill,
+  ShieldCheck,
 } from "lucide-react";
 import { Link, NavLink } from "react-router-dom";
 import { useCart } from "../context/useCart.js";
@@ -53,6 +54,9 @@ const Navbar = () => {
       case "patient":
         return "Patient";
 
+      case "admin":
+        return "Admin";
+
       default:
         return "Guest";
     }
@@ -76,6 +80,10 @@ const Navbar = () => {
     ],
     delivery_boy: [
       { name: "Delivery Dashboard", icon: Bike, href: "/delivery" },
+      { name: "My Profile", icon: User, href: "/profile" },
+    ],
+    admin: [
+      { name: "Admin Panel", icon: ShieldCheck, href: "/admin" },
       { name: "My Profile", icon: User, href: "/profile" },
     ],
   };

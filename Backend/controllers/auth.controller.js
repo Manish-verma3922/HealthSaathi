@@ -108,7 +108,7 @@ export const login = async (req, res, next) => {
 export const getMe = async (req, res, next) => {
   try {
     const Model = profileModels[req.user.role];
-    const profile = await Model.findOne({ user: req.user._id }).select("-__v");
+    const profile = Model ? await Model.findOne({ user: req.user._id }).select("-__v") : null;
     return res.json({ user: req.user, profile });
   } catch (error) {
     return next(error);
@@ -132,6 +132,7 @@ export const updateMe = async (req, res, next) => {
     if (req.user.isModified()) await req.user.save();
 
     const Model = profileModels[req.user.role];
+    if (!Model) return res.json({ message: "Profile updated.", user: req.user, profile: null });
     const updates = pickFields(body.profile || {}, editableProfileFields[req.user.role]);
     if (req.user.role === "doctor") {
       updates.name = req.user.fullName;

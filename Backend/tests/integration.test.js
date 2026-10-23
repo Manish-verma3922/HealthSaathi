@@ -9,6 +9,7 @@ import Medicine from "../models/Medicine.js";
 import Pharmacy from "../models/Pharmacy.js";
 import DoctorProfile from "../models/DoctorProfile.js";
 import ServiceArea from "../models/ServiceArea.js";
+import User from "../models/User.js";
 
 const baseUri = process.env.TEST_MONGODB_URI;
 const skip = baseUri ? false : "set TEST_MONGODB_URI to run integration tests";
@@ -172,4 +173,63 @@ test("store owners manage only their own inventory", { skip }, async () => {
   const other = await Medicine.create({ name: "Other", brand: "B", category: "C", price: 1, originalPrice: 1, pharmacy: new mongoose.Types.ObjectId() });
   assert.equal((await request("PATCH", `/store/medicines/${other._id}`, { price: 2 }, token)).status, 404);
   assert.equal((await request("PATCH", `/store/medicines/${other._id}/stock`, { change: 5 }, token)).status, 409);
+});
+
+test("admins verify stores and riders, manage areas, and block users", { skip }, async () => {
+  await User.create({ fullName: "Admin", email: "admin@example.com", mobile: "9000009999", password: "admin-password", role: "admin" });
+  const admin = (await request("POST", "/auth/login", { email: "admin@example.com", password: "admin-password" })).body.token;
+  assert.equal((await request("GET", "/auth/me", undefined, admin)).status, 200, "admins have no role profile");
+
+  const blockedRegistration = await request("POST", "/auth/register", {
+    fullName: "Sneaky", email: "sneaky@example.com", mobile: "9000008888", password: "sneaky-pass", role: "admin",
+  });
+  assert.equal(blockedRegistration.status, 400, "nobody can register as admin");
+
+  const store = await request("POST", "/auth/register", {
+    fullName: "New Store", email: "newstore@example.com", mobile: "9876522222", password: "store-password", role: "medical_store",
+    profile: { storeName: "New Care Pharmacy", drugLicenseNumber: "DL-NEW", storeAddress: "Civil Lines", city: "Gorakhpur", state: "UP", pincode: "273001" },
+  });
+  assert.equal((await request("GET", "/admin/overview", undefined, store.body.token)).status, 403, "non-admins are refused");
+
+  const overview = await request("GET", "/admin/overview", undefined, admin);
+  assert.ok(overview.body.pending.stores >= 1);
+  const pendingStores = await request("GET", "/admin/stores?status=pending", undefined, admin);
+  const storeProfile = pendingStores.body.stores.find((item) => item.storeName === "New Care Pharmacy");
+  assert.equal(storeProfile.pharmacy, null);
+
+  const outside = await request("POST", `/admin/stores/${storeProfile._id}/approve`, { latitude: 28.61, longitude: 77.2 }, admin);
+  assert.equal(outside.status, 422, "stores must sit inside a service area");
+  const approved = await request("POST", `/admin/stores/${storeProfile._id}/approve`, { latitude: 26.765, longitude: 83.37 }, admin);
+  assert.equal(approved.status, 200);
+  assert.equal(approved.body.pharmacy.isActive, true);
+  assert.equal((await request("GET", "/store/medicines", undefined, store.body.token)).status, 200, "store is now linked");
+  const nearby = await request("GET", "/pharmacies?latitude=26.77&longitude=83.38");
+  assert.ok(nearby.body.pharmacies.some((pharmacy) => pharmacy.name === "New Care Pharmacy"));
+
+  await request("PATCH", `/admin/stores/${storeProfile._id}/suspend`, undefined, admin);
+  const afterSuspend = await request("GET", "/pharmacies?latitude=26.77&longitude=83.38");
+  assert.ok(!afterSuspend.body.pharmacies.some((pharmacy) => pharmacy.name === "New Care Pharmacy"));
+
+  const rider = await request("POST", "/auth/register", {
+    fullName: "New Rider", email: "rider@example.com", mobile: "9876533333", password: "rider-password", role: "delivery_boy",
+    profile: { address: "Rider Street", city: "Gorakhpur", state: "UP", pincode: "273001", drivingLicenseNumber: "DRV-1", vehicleType: "bike", vehicleNumber: "UP53XY0001" },
+  });
+  assert.equal((await request("PATCH", "/delivery/availability", { isOnline: true }, rider.body.token)).status, 403, "unapproved riders stay offline");
+  const riders = await request("GET", "/admin/riders?status=pending", undefined, admin);
+  const riderProfile = riders.body.riders.find((item) => item.user.email === "rider@example.com");
+  await request("PATCH", `/admin/riders/${riderProfile._id}/approval`, { isApproved: true }, admin);
+  assert.equal((await request("PATCH", "/delivery/availability", { isOnline: true }, rider.body.token)).status, 200);
+
+  const area = await request("POST", "/admin/service-areas", { name: "New Delhi", latitude: 28.61, longitude: 77.2, radiusKm: 12 }, admin);
+  assert.equal(area.status, 201);
+  assert.equal(area.body.serviceArea.areaId, "new-delhi");
+  const check = await request("GET", "/service-areas/check?latitude=28.62&longitude=77.21");
+  assert.equal(check.body.available, true, "new area takes effect immediately");
+  await request("PATCH", "/admin/service-areas/new-delhi", { isActive: false }, admin);
+  assert.equal((await request("GET", "/service-areas/check?latitude=28.62&longitude=77.21")).body.available, false);
+
+  await request("PATCH", `/admin/users/${rider.body.user._id}/active`, { isActive: false }, admin);
+  assert.equal((await request("GET", "/auth/me", undefined, rider.body.token)).status, 401, "blocked users are signed out");
+  const adminUser = await User.findOne({ email: "admin@example.com" });
+  assert.equal((await request("PATCH", `/admin/users/${adminUser._id}/active`, { isActive: false }, admin)).status, 400);
 });

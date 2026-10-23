@@ -176,6 +176,7 @@ const seed = async () => {
           drivingLicenseNumber: rider.license,
           vehicleType: "bike",
           vehicleNumber: rider.vehicleNumber,
+          isApproved: true,
         },
         $setOnInsert: {
           isOnline: false,

@@ -72,6 +72,7 @@ const roleNames = {
   doctor: "Doctor",
   medical_store: "Medical Store",
   delivery_boy: "Delivery Partner",
+  admin: "Admin",
 };
 
 const toFormValues = (fields, profile) =>
