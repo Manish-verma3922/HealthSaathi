@@ -185,8 +185,8 @@ const MedicineDetails = () => {
                     Prescription required
                   </p>
                   <p className="mt-1">
-                    The demo checkout asks for a PDF, JPG or PNG file. It does
-                    not verify prescriptions or dispense medicine.
+                    Upload a photo or PDF of your prescription at checkout.
+                    The pharmacist reviews it before accepting your order.
                   </p>
                 </div>
               )}

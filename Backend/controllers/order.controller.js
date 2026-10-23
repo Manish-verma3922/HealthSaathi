@@ -4,6 +4,7 @@ import Medicine from "../models/Medicine.js";
 import Pharmacy from "../models/Pharmacy.js";
 import PilotStation from "../models/PilotStation.js";
 import Order from "../models/Order.js";
+import Prescription from "../models/Prescription.js";
 import { getCoordinates } from "../utils/geo.js";
 import { findServiceArea } from "../utils/serviceArea.js";
 import { adjustStock, reserveStock } from "../utils/stock.js";
@@ -77,10 +78,18 @@ export const createOrder = async (req, res, next) => {
       if (medicine.stockQuantity < item.quantity) {
         return res.status(409).json({ message: `${medicine.name} does not have enough stock.` });
       }
-      if (medicine.prescriptionRequired) {
-        return res.status(422).json({
-          message: "This medicine requires prescription review. Prescription upload and verification are not implemented, so it cannot be ordered yet.",
-        });
+    }
+
+    // Prescription medicines need the patient’s own uploaded prescription.
+    const needsPrescription = medicines.some((medicine) => medicine.prescriptionRequired);
+    let prescription = null;
+    if (needsPrescription) {
+      const prescriptionId = req.body?.prescriptionId;
+      prescription = mongoose.isValidObjectId(prescriptionId)
+        ? await Prescription.findOne({ _id: prescriptionId, patient: req.user._id }).select("_id").lean()
+        : null;
+      if (!prescription) {
+        return res.status(422).json({ message: "Upload your prescription to order prescription medicines." });
       }
     }
 
@@ -172,6 +181,7 @@ export const createOrder = async (req, res, next) => {
       deliveryCode: String(randomInt(1000, 10000)),
       paymentMethod,
       paymentStatus: "unpaid",
+      ...(prescription && { prescription: prescription._id, prescriptionReview: { status: "pending" } }),
       ...(paymentMethod === "online" && { payment: { expiresAt: new Date(Date.now() + PAYMENT_WINDOW_MS) } }),
       isDemo: pharmacy.isDemo,
     }).catch(async (error) => {

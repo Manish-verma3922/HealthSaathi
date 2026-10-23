@@ -20,6 +20,7 @@ vi.mock("../api/client.js", () => ({
 
 describe("medicine prescription checkout", () => {
   beforeEach(() => {
+    localStorage.clear();
     vi.clearAllMocks();
     setupApiFixtures(api);
   });
@@ -28,7 +29,11 @@ describe("medicine prescription checkout", () => {
     cleanup();
   });
 
-  it("does not submit prescription medicines until prescription review is connected", async () => {
+  it("uploads a prescription before Rx medicines can be ordered", async () => {
+    localStorage.setItem("healthSaathiAuth", JSON.stringify({ token: "test-token", user: { role: "patient", fullName: "Test" } }));
+    api.post.mockResolvedValue({
+      prescription: { _id: "prescription-1", fileName: "prescription.pdf", mimeType: "application/pdf" },
+    });
     render(
       <AppProviders>
         <MemoryRouter initialEntries={["/medicines?checkout=1"]}>
@@ -43,33 +48,29 @@ describe("medicine prescription checkout", () => {
 
     expect(medicineCard).not.toBeNull();
     fireEvent.click(within(medicineCard).getByRole("button", { name: "Add to Cart" }));
-    const placeOrderButton = screen.getByRole("button", {
-      name: /Place order/,
-    });
+    const placeOrderButton = screen.getByRole("button", { name: /Place order/ });
     expect(placeOrderButton).toBeDisabled();
+    expect(screen.getByText("Upload your prescription for the medicines marked Rx.")).toBeInTheDocument();
 
     const prescriptionInput = screen.getByLabelText("Select prescription file");
     fireEvent.change(prescriptionInput, {
-      target: {
-        files: [new File(["not a prescription"], "notes.txt", { type: "text/plain" })],
-      },
+      target: { files: [new File(["not a prescription"], "notes.txt", { type: "text/plain" })] },
     });
-    expect(screen.getByRole("alert")).toHaveTextContent(
-      "PDF, JPG, ya PNG file select karein.",
-    );
-    expect(placeOrderButton).toBeDisabled();
+    expect(screen.getByRole("alert")).toHaveTextContent("Choose a PDF, JPG or PNG file.");
+    expect(api.post).not.toHaveBeenCalled();
 
     fireEvent.change(prescriptionInput, {
-      target: {
-        files: [
-          new File(["sample"], "prescription.pdf", { type: "application/pdf" }),
-        ],
-      },
+      target: { files: [new File(["%PDF-1.4 sample"], "prescription.pdf", { type: "application/pdf" })] },
     });
-    expect(placeOrderButton).toBeDisabled();
-    expect(screen.getByRole("status")).toHaveTextContent(
-      "Prescription-required items cannot be submitted yet",
+
+    expect(await screen.findByText("✓ Uploaded: prescription.pdf")).toBeInTheDocument();
+    expect(api.post).toHaveBeenCalledWith(
+      "/prescriptions",
+      expect.objectContaining({ fileName: "prescription.pdf", data: expect.stringMatching(/^data:application\/pdf;base64,/) }),
+      { token: "test-token" },
     );
+    // The prescription step is done; the next missing detail is the address.
+    expect(screen.getByText(/Enter your full delivery address/)).toBeInTheDocument();
   }, 15000);
 
   it("loads categories and filters products by API pharmacy id", async () => {

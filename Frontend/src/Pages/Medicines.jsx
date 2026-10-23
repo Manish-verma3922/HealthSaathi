@@ -126,6 +126,7 @@ const Medicines = () => {
   const [orderMessage, setOrderMessage] = useState("");
   const [isSubmittingOrder, setIsSubmittingOrder] = useState(false);
   const [prescriptionFile, setPrescriptionFile] = useState(null);
+  const [isUploadingPrescription, setIsUploadingPrescription] = useState(false);
   const [prescriptionError, setPrescriptionError] = useState("");
   const prescriptionInputRef = useRef(null);
   const [now, setNow] = useState(null);
@@ -391,6 +392,9 @@ const Medicines = () => {
   // The first thing stopping the order, in the words shown to the customer, or "" when ready.
   const orderBlocker = (() => {
     if (cart.length === 0) return "Add medicines to your cart.";
+    if (requiresPrescription && !prescriptionFile?._id) {
+      return isUploadingPrescription ? "Uploading your prescription..." : "Upload your prescription for the medicines marked Rx.";
+    }
     if (token && user?.role !== "patient") return "Only patient accounts can place orders.";
     if (deliveryMode === "address") {
       const addressLength = deliveryAddress.trim().length;
@@ -410,7 +414,7 @@ const Medicines = () => {
     if (!stationHasEnoughTime) return "The train arrives too soon for station handover. Choose address delivery instead.";
     return "";
   })();
-  const canPlaceDemoOrder = Boolean(token) && !requiresPrescription && !orderBlocker;
+  const canPlaceDemoOrder = Boolean(token) && !orderBlocker;
 
   const handleDemoOrder = async (event) => {
     event.preventDefault();
@@ -439,12 +443,14 @@ const Medicines = () => {
               trainArrival: new Date(trainArrival).toISOString(),
             },
         paymentMethod,
+        ...(requiresPrescription && { prescriptionId: prescriptionFile._id }),
       }, { token });
       // The order now exists (and holds its stock), so the cart is done either way.
       setDemoOrderPlaced(true);
       setLastOrderId(order._id);
       clearCart();
       setShowCheckout(false);
+      setPrescriptionFile(null);
       if (checkout) {
         try {
           await payForOrder({ orderId: order._id, checkout, token });
@@ -464,8 +470,9 @@ const Medicines = () => {
     }
   };
 
-  const handlePrescriptionChange = (event) => {
-    const file = event.target.files?.[0];
+  const handlePrescriptionChange = async (event) => {
+    const input = event.target;
+    const file = input.files?.[0];
     setPrescriptionError("");
     setPrescriptionFile(null);
     setDemoOrderPlaced(false);
@@ -474,21 +481,33 @@ const Medicines = () => {
 
     const supportedTypes = ["application/pdf", "image/jpeg", "image/png"];
     if (!supportedTypes.includes(file.type)) {
-      setPrescriptionError("PDF, JPG, ya PNG file select karein.");
-      event.target.value = "";
+      setPrescriptionError("Choose a PDF, JPG or PNG file.");
+      input.value = "";
       return;
     }
 
     if (file.size > 5 * 1024 * 1024) {
-      setPrescriptionError("Prescription file 5 MB se chhoti honi chahiye.");
-      event.target.value = "";
+      setPrescriptionError("Prescription files must be 5 MB or smaller.");
+      input.value = "";
       return;
     }
 
-    setPrescriptionFile(file);
-    setPrescriptionError(
-      "Prescription upload/verification API abhi connected nahi hai; is medicine ka order nahi ban sakta.",
-    );
+    setIsUploadingPrescription(true);
+    try {
+      const data = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error("The file could not be read. Try another file."));
+        reader.readAsDataURL(file);
+      });
+      const { prescription } = await api.post("/prescriptions", { fileName: file.name, data }, { token });
+      setPrescriptionFile(prescription);
+    } catch (error) {
+      setPrescriptionError(error.message);
+      input.value = "";
+    } finally {
+      setIsUploadingPrescription(false);
+    }
   };
 
   // =========================
@@ -923,9 +942,9 @@ const Medicines = () => {
                       Prescription required for an item in your cart
                     </h3>
                     <p className="mt-1 text-sm leading-6 text-orange-900">
-                      Choose a clear PDF, JPG, or PNG image (maximum 5 MB).
-                      This prototype checks file type and size only; it does
-                      not upload, save, or verify your prescription.
+                      Upload a clear photo or PDF of a valid prescription (JPG,
+                      PNG or PDF, up to 5 MB). The pharmacist checks it before
+                      accepting your order. Only you and that pharmacy can see it.
                     </p>
                     <label className="mt-4 block text-sm font-semibold text-slate-800">
                       Select prescription file
@@ -939,8 +958,8 @@ const Medicines = () => {
                     </label>
                     {prescriptionFile && (
                       <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white p-3 text-sm">
-                        <span className="break-all text-slate-700">
-                          Selected for this session: {prescriptionFile.name}
+                        <span className="break-all text-green-800">
+                          ✓ Uploaded: {prescriptionFile.fileName}
                         </span>
                         <button
                           type="button"
@@ -961,11 +980,8 @@ const Medicines = () => {
                         {prescriptionError}
                       </p>
                     )}
-                    {!prescriptionFile && !prescriptionError && (
-                      <p className="mt-3 text-sm font-semibold text-orange-900">
-                        Demo order remains disabled until you select an allowed
-                        file.
-                      </p>
+                    {isUploadingPrescription && (
+                      <p role="status" className="mt-3 text-sm font-semibold text-orange-900">Uploading prescription...</p>
                     )}
                   </section>
                 )}
@@ -984,18 +1000,13 @@ const Medicines = () => {
                           ? `Pay ₹${cartTotal} & place order`
                           : `Place order · ₹${cartTotal}`}
                   </button>
-                  {requiresPrescription && (
-                    <p role="status" className="text-sm text-amber-800">
-                      Prescription-required items cannot be submitted yet. Secure upload and prescription review are not connected.
-                    </p>
-                  )}
                   {!token && (
                     <p className="text-sm text-slate-600">
                       <Link className="font-semibold text-blue-800 underline" to="/login">Sign in</Link>
                       {" "}with a patient account before submitting an order request.
                     </p>
                   )}
-                  {!canPlaceDemoOrder && !requiresPrescription && token && !demoOrderPlaced && (
+                  {!canPlaceDemoOrder && token && !demoOrderPlaced && (
                     <p role="status" className="text-sm font-medium text-amber-800">
                       {orderBlocker}
                     </p>

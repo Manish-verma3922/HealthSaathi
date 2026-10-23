@@ -35,6 +35,12 @@ const schema = new mongoose.Schema(
       destination: pointSchema,
     },
     status: { type: String, enum: ORDER_STATUSES, default: "requested", index: true },
+    // Required when any item needs a prescription; the pharmacist reviews it before accepting.
+    prescription: { type: mongoose.Schema.Types.ObjectId, ref: "Prescription" },
+    prescriptionReview: {
+      status: { type: String, enum: ["pending", "approved", "rejected"] },
+      reviewedAt: Date,
+    },
     // Shown only to the patient; the delivery partner must enter it to finish.
     deliveryCode: { type: String, select: false },
     rejectionReason: { type: String, trim: true, maxlength: 300 },

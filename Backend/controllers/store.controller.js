@@ -63,7 +63,18 @@ const transition = async (req, res, from, update) => {
 
 export const acceptStoreOrder = async (req, res, next) => {
   try {
-    const order = await transition(req, res, "requested", { status: "accepted", acceptedAt: new Date() });
+    const now = new Date();
+    const hasPrescription = mongoose.isValidObjectId(req.params.orderId) && await Order.exists({
+      _id: req.params.orderId,
+      pharmacy: req.pharmacy._id,
+      prescription: { $exists: true },
+    });
+    // Accepting an order with a prescription records the pharmacist’s approval of it.
+    const order = await transition(req, res, "requested", {
+      status: "accepted",
+      acceptedAt: now,
+      ...(hasPrescription && { prescriptionReview: { status: "approved", reviewedAt: now } }),
+    });
     if (!order) return undefined;
     return res.json({ message: "Order accepted. Nearby delivery partners can now pick it up.", order });
   } catch (error) {
@@ -75,6 +86,10 @@ export const rejectStoreOrder = async (req, res, next) => {
   try {
     const reason = typeof req.body?.reason === "string" ? req.body.reason.trim().slice(0, 300) : "";
     const order = await transition(req, res, "requested", { status: "rejected", rejectionReason: reason });
+    if (order?.prescription) {
+      order.prescriptionReview = { status: "rejected", reviewedAt: new Date() };
+      await order.save();
+    }
     if (!order) return undefined;
     await adjustStock(order.items, 1);
     await refundIfPaid(order);

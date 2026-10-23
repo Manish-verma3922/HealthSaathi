@@ -97,6 +97,23 @@ revoke already-issued tokens.
 - Payments, live inventory reservation, prescription upload/verification,
   delivery assignment/tracking, and AI assistant integration are not included.
 
+## Prescriptions
+
+Medicines marked `prescriptionRequired` can be ordered only with a
+prescription the patient uploaded:
+
+1. `POST /prescriptions` (patient) with `{ fileName, data }`, where `data` is
+   the file in base64 (a `data:` URL is fine). JPG, PNG and PDF up to 5 MB are
+   accepted; the type is checked from the file's bytes, not its name. Files are
+   stored in the MongoDB GridFS bucket `prescriptions`.
+2. `POST /orders` with `prescriptionId`. The order's `prescriptionReview.status`
+   starts as `pending`.
+3. The pharmacy opens `GET /prescriptions/:id/file` and accepts the order
+   (review becomes `approved`) or rejects it (`rejected`).
+
+Only the patient, the pharmacy that received an order with the prescription,
+and admins can open the file; anyone else gets 404.
+
 ## Payments
 
 Customers choose **cash on delivery** or **online payment through Razorpay**

@@ -13,6 +13,7 @@ import deliveryRoutes from "./routes/delivery.routes.js";
 import adminRoutes from "./routes/admin.routes.js";
 import doctorRoutes from "./routes/doctor.routes.js";
 import paymentRoutes from "./routes/payment.routes.js";
+import prescriptionRoutes from "./routes/prescription.routes.js";
 import errorHandler from "./middleware/errorHandler.js";
 import requestLogger from "./middleware/requestLogger.js";
 
@@ -40,6 +41,8 @@ app.use(cors({
 }));
 // The Razorpay webhook signature covers the raw bytes, so that route skips JSON parsing.
 app.use("/api/payments/razorpay/webhook", express.raw({ type: "application/json", limit: "1mb" }));
+// Prescription uploads carry a base64 file of up to 5 MB.
+app.use("/api/prescriptions", express.json({ limit: "8mb" }));
 app.use(express.json({ limit: "1mb" }));
 app.use("/api", rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -67,6 +70,7 @@ app.use("/api/delivery", deliveryRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/doctor", doctorRoutes);
 app.use("/api/payments", paymentRoutes);
+app.use("/api/prescriptions", prescriptionRoutes);
 app.use((_req, res) => res.status(404).json({ message: "API route not found." }));
 app.use(errorHandler);
 

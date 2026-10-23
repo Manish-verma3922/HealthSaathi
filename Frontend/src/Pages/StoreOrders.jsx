@@ -5,6 +5,7 @@ import SignInRequired from "../components/account/SignInRequired";
 import StatusBadge from "../components/account/StatusBadge";
 import TrackingMap from "../components/delivery/TrackingMap";
 import PaymentInfo from "../components/account/PaymentInfo";
+import { openProtectedFile } from "../utils/openProtectedFile";
 import { useAuth } from "../context/useAuth";
 import { usePolling } from "../hooks/usePolling";
 import { api } from "../api/client";
@@ -128,6 +129,21 @@ const StoreOrders = () => {
                         </p>
                       )}
                       {order.rejectionReason && <p className="mt-2 text-sm text-red-700">Reason: {order.rejectionReason}</p>}
+                      {order.prescription && (
+                        <div className="mt-3 flex flex-wrap items-center gap-3 rounded-xl border border-orange-200 bg-orange-50 p-3 text-sm text-orange-950">
+                          <span className="font-semibold">
+                            Prescription {order.prescriptionReview?.status === "approved" ? "approved" : order.prescriptionReview?.status === "rejected" ? "rejected" : "needs your review"}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => openProtectedFile(`/prescriptions/${order.prescription}/file`, token).catch((error) => setActionError(error.message))}
+                            className="rounded-lg border border-orange-300 bg-white px-3 py-1.5 font-semibold hover:bg-orange-100"
+                          >
+                            View prescription
+                          </button>
+                          {order.status === "requested" && <span className="text-xs">Check it is valid and matches the medicines before accepting.</span>}
+                        </div>
+                      )}
 
                       <div className="mt-4 flex flex-wrap items-center gap-3">
                         <span className="mr-auto">
@@ -140,7 +156,7 @@ const StoreOrders = () => {
                               <X size={16} /> Reject
                             </button>
                             <button type="button" disabled={busyId === order._id} onClick={() => act(order._id, "accept")} className="inline-flex items-center gap-1.5 rounded-xl bg-green-600 px-4 py-2 text-sm font-semibold text-white hover:bg-green-700 disabled:opacity-60">
-                              <Check size={16} /> Accept
+                              <Check size={16} /> {order.prescription ? "Approve Rx & accept" : "Accept"}
                             </button>
                           </>
                         )}

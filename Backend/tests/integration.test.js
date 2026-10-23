@@ -331,3 +331,52 @@ test("forgot password emails a one-time link that resets the password", { skip }
     delete process.env.RESEND_API_URL;
   }
 });
+
+test("prescription medicines need an uploaded prescription that only the right people can open", { skip }, async () => {
+  const patientA = (await request("POST", "/auth/register", {
+    fullName: "Rx Patient", email: "rx@example.com", mobile: "9876577777", password: "rx-password", role: "patient",
+    profile: { address: "12 Test Street", city: "Gorakhpur", state: "UP", pincode: "273001" },
+  })).body.token;
+  const patientB = (await request("POST", "/auth/register", {
+    fullName: "Other Patient", email: "other@example.com", mobile: "9876588888", password: "other-password", role: "patient",
+    profile: { address: "12 Test Street", city: "Gorakhpur", state: "UP", pincode: "273001" },
+  })).body.token;
+  const rxMedicine = await Medicine.create({
+    name: "Azithromycin", brand: "T", category: "Antibiotics", price: 85, originalPrice: 100,
+    pharmacy: medicine.pharmacy, stockQuantity: 5, prescriptionRequired: true,
+  });
+
+  const png = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.from("rest of image")]);
+  assert.equal((await request("POST", "/prescriptions", { fileName: "virus.exe", data: Buffer.from("MZ fake program").toString("base64") }, patientA)).status, 415);
+  const upload = await request("POST", "/prescriptions", { fileName: "my rx.png", data: `data:image/png;base64,${png.toString("base64")}` }, patientA);
+  assert.equal(upload.status, 201);
+  assert.equal(upload.body.prescription.mimeType, "image/png");
+  const prescriptionId = upload.body.prescription._id;
+
+  const order = (prescription) => request("POST", "/orders", {
+    items: [{ medicineId: rxMedicine._id, quantity: 1 }],
+    delivery: { mode: "address", address: "12 Test Street, Gorakhpur", latitude: 26.77, longitude: 83.38 },
+    ...(prescription && { prescriptionId: prescription }),
+  }, patientA);
+  assert.equal((await order()).status, 422, "no prescription, no order");
+  const otherUpload = await request("POST", "/prescriptions", { fileName: "b.png", data: png.toString("base64") }, patientB);
+  assert.equal((await order(otherUpload.body.prescription._id)).status, 422, "cannot use someone else's prescription");
+  const placed = await order(prescriptionId);
+  assert.equal(placed.status, 201);
+  assert.equal(placed.body.order.prescriptionReview.status, "pending");
+
+  const download = async (token) => {
+    const response = await fetch(`${baseUrl}/prescriptions/${prescriptionId}/file`, { headers: { Authorization: `Bearer ${token}` } });
+    return { status: response.status, type: response.headers.get("content-type"), bytes: Buffer.from(await response.arrayBuffer()) };
+  };
+  const own = await download(patientA);
+  assert.equal(own.status, 200);
+  assert.equal(own.type, "image/png");
+  assert.ok(own.bytes.equals(png), "file comes back byte for byte");
+  assert.equal((await download(patientB)).status, 404, "other patients cannot open it");
+
+  const storeToken = (await request("POST", "/auth/login", { email: "store@example.com", password: "store-password" })).body.token;
+  assert.equal((await download(storeToken)).status, 200, "the receiving store can open it");
+  const accepted = await request("PATCH", `/store/orders/${placed.body.order._id}/accept`, undefined, storeToken);
+  assert.equal(accepted.body.order.prescriptionReview.status, "approved");
+});
