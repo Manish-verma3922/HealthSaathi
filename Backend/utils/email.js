@@ -32,6 +32,7 @@ ${footer ? `<tr><td style="padding-top:24px;font-size:12px;color:#64748b">${esca
 // provider cannot break the request that triggered the email.
 export const sendEmail = async ({ to, subject, html, text }) => {
   if (!isEmailEnabled()) {
+    if (process.env.NODE_ENV === "test") return false;
     if (process.env.NODE_ENV !== "production") {
       console.log(`\n[email not sent: RESEND_API_KEY missing]\nTo: ${to}\nSubject: ${subject}\n${text}\n`);
     } else {

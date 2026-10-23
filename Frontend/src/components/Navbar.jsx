@@ -22,6 +22,7 @@ import { useCart } from "../context/useCart.js";
 import { useAuth } from "../context/useAuth.js";
 import { useLocation } from "../context/useLocation.js";
 import { avatarFor } from "../utils/profileImage.js";
+import NotificationBell from "./NotificationBell.jsx";
 
 const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -260,6 +261,7 @@ const Navbar = () => {
             )}
           </NavLink>
 
+          <NotificationBell />
 
           {/* =================================================
               PROFILE
@@ -403,6 +405,7 @@ const Navbar = () => {
             <Navigation size={20} />
           </button>
 
+          <NotificationBell />
 
           {/* Menu */}
 

@@ -1,6 +1,7 @@
 import Order from "../models/Order.js";
 import { refundPayment } from "./razorpay.js";
 import { adjustStock } from "./stock.js";
+import { inBackground, notifyNewOrder } from "./notify.js";
 
 // How long a customer has to finish an online payment before the order is dropped.
 export const PAYMENT_WINDOW_MS = 30 * 60 * 1000;
@@ -22,7 +23,10 @@ export const markOnlineOrderPaid = async (razorpayOrderId, razorpayPaymentId) =>
     },
     { returnDocument: "after" },
   );
-  if (paid) return paid;
+  if (paid) {
+    inBackground(notifyNewOrder(paid));
+    return paid;
+  }
 
   // Money arrived for an order that already expired or was cancelled: send it back.
   const stale = await Order.findOne({

@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import Appointment from "../models/Appointment.js";
 import DoctorProfile from "../models/DoctorProfile.js";
+import { inBackground, notifyAppointmentCancelledByPatient, notifyAppointmentRequested } from "../utils/notify.js";
 import { BOOKING_WINDOW_DAYS, istDateOf, isScheduledSlot, slotsForDate } from "../utils/slots.js";
 
 const OPEN_STATUSES = ["requested", "confirmed"];
@@ -83,6 +84,7 @@ export const createAppointment = async (req, res, next) => {
       }
       throw error;
     }
+    inBackground(notifyAppointmentRequested(appointment, req.user.fullName));
     return res.status(201).json({
       message: "Appointment requested. You will see it confirmed once the doctor accepts.",
       appointment,
@@ -122,6 +124,7 @@ export const cancelMyAppointment = async (req, res, next) => {
     if (!appointment) {
       return res.status(409).json({ message: "Only your own upcoming appointments can be cancelled." });
     }
+    inBackground(notifyAppointmentCancelledByPatient(appointment, req.user.fullName));
     return res.json({ message: "Appointment cancelled.", appointment });
   } catch (error) {
     return next(error);

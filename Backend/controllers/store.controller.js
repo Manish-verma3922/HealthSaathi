@@ -3,6 +3,7 @@ import Order from "../models/Order.js";
 import Pharmacy from "../models/Pharmacy.js";
 import { adjustStock } from "../utils/stock.js";
 import { refundIfPaid } from "../utils/payments.js";
+import { inBackground, notifyOrderAccepted, notifyOrderRejected } from "../utils/notify.js";
 import { buildTracking } from "../utils/tracking.js";
 
 const PHARMACY_FIELDS = "name address city phone latitude longitude";
@@ -76,6 +77,7 @@ export const acceptStoreOrder = async (req, res, next) => {
       ...(hasPrescription && { prescriptionReview: { status: "approved", reviewedAt: now } }),
     });
     if (!order) return undefined;
+    inBackground(notifyOrderAccepted(order));
     return res.json({ message: "Order accepted. Nearby delivery partners can now pick it up.", order });
   } catch (error) {
     return next(error);
@@ -93,6 +95,7 @@ export const rejectStoreOrder = async (req, res, next) => {
     if (!order) return undefined;
     await adjustStock(order.items, 1);
     await refundIfPaid(order);
+    inBackground(notifyOrderRejected(order));
     return res.json({
       message: order.paymentMethod === "online" ? "Order rejected. Stock released and the customer refund started." : "Order rejected and stock released.",
       order,

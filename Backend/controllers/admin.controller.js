@@ -8,6 +8,7 @@ import ServiceArea from "../models/ServiceArea.js";
 import Order from "../models/Order.js";
 import { getCoordinates } from "../utils/geo.js";
 import { clearServiceAreaCache, findServiceArea } from "../utils/serviceArea.js";
+import { inBackground, notifyAccountVerified } from "../utils/notify.js";
 
 const USER_FIELDS = "fullName email mobile isActive isVerified createdAt";
 const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -76,6 +77,9 @@ export const setDoctorListing = async (req, res, next) => {
     ).populate("user", USER_FIELDS);
     if (!doctor) return res.status(404).json({ message: "Doctor was not found." });
     if (doctor.user) await User.updateOne({ _id: doctor.user._id }, { $set: { isVerified: req.body.isListed } });
+    if (doctor.user && req.body.isListed) {
+      inBackground(notifyAccountVerified(doctor.user._id, "Patients can now find you on Health Saathi. Set your consulting hours in the Doctor Dashboard to open bookings."));
+    }
     return res.json({ message: req.body.isListed ? "Doctor verified and listed." : "Doctor unlisted.", doctor });
   } catch (error) {
     return next(error);
@@ -142,6 +146,7 @@ export const approveStore = async (req, res, next) => {
     store.isListed = true;
     await store.save();
     await User.updateOne({ _id: store.user._id }, { $set: { isVerified: true } });
+    inBackground(notifyAccountVerified(store.user._id, `${store.storeName} is now live in ${area.name}. Add your medicines from Inventory to start receiving orders.`));
     return res.json({ message: `Store approved in ${area.name}.`, store, pharmacy });
   } catch (error) {
     return next(error);
@@ -195,6 +200,9 @@ export const setRiderApproval = async (req, res, next) => {
     ).populate("user", USER_FIELDS);
     if (!rider) return res.status(404).json({ message: "Delivery partner was not found." });
     await User.updateOne({ _id: rider.user._id }, { $set: { isVerified: req.body.isApproved } });
+    if (req.body.isApproved) {
+      inBackground(notifyAccountVerified(rider.user._id, "You can now go online in the Delivery Dashboard and start taking orders."));
+    }
     return res.json({ message: req.body.isApproved ? "Delivery partner approved." : "Delivery partner suspended.", rider });
   } catch (error) {
     return next(error);

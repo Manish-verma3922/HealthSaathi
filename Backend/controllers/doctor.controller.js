@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 import Appointment from "../models/Appointment.js";
 import DoctorProfile from "../models/DoctorProfile.js";
 import { normaliseAvailability } from "../utils/slots.js";
+import { inBackground, notifyAppointmentUpdate } from "../utils/notify.js";
 
 const PATIENT_FIELDS = "fullName mobile profileImage";
 
@@ -78,6 +79,7 @@ export const confirmAppointment = async (req, res, next) => {
     const appointment = await transition(req, res, ["requested"], { status: "confirmed", respondedAt: new Date() }, {
       scheduledAt: { $gt: new Date() },
     });
+    if (appointment) inBackground(notifyAppointmentUpdate(appointment, req.doctor.name));
     if (appointment) return res.json({ message: "Appointment confirmed.", appointment });
     return undefined;
   } catch (error) {
@@ -92,6 +94,7 @@ export const rejectAppointment = async (req, res, next) => {
       statusReason: readReason(req.body) || "The doctor is unavailable at this time.",
       respondedAt: new Date(),
     });
+    if (appointment) inBackground(notifyAppointmentUpdate(appointment, req.doctor.name));
     if (appointment) return res.json({ message: "Appointment declined. The patient can book another slot.", appointment });
     return undefined;
   } catch (error) {
@@ -104,6 +107,7 @@ export const cancelConfirmedAppointment = async (req, res, next) => {
     const reason = readReason(req.body);
     if (!reason) return res.status(400).json({ message: "Tell the patient why the appointment is cancelled." });
     const appointment = await transition(req, res, ["confirmed"], { status: "cancelled", statusReason: reason });
+    if (appointment) inBackground(notifyAppointmentUpdate(appointment, req.doctor.name));
     if (appointment) return res.json({ message: "Appointment cancelled.", appointment });
     return undefined;
   } catch (error) {
@@ -119,6 +123,7 @@ export const completeAppointment = async (req, res, next) => {
       doctorNote: note,
       completedAt: new Date(),
     }, { scheduledAt: { $lte: new Date() } });
+    if (appointment) inBackground(notifyAppointmentUpdate(appointment, req.doctor.name));
     if (appointment) return res.json({ message: "Consultation marked as completed.", appointment });
     return undefined;
   } catch (error) {

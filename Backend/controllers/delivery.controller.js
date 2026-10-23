@@ -4,6 +4,7 @@ import Order from "../models/Order.js";
 import { distanceFrom, getCoordinates } from "../utils/geo.js";
 import { findServiceArea, publicArea } from "../utils/serviceArea.js";
 import { buildTracking } from "../utils/tracking.js";
+import { inBackground, notifyOrderDelivered, notifyOrderPickedUp, notifyRiderAssigned } from "../utils/notify.js";
 
 const PICKUP_RADIUS_KM = Number(process.env.DELIVERY_PICKUP_RADIUS_KM || 10);
 const PHARMACY_FIELDS = "name address city phone latitude longitude";
@@ -131,6 +132,7 @@ export const acceptDelivery = async (req, res, next) => {
       { returnDocument: "after" },
     );
     if (!order) return res.status(409).json({ message: "This order was already taken or is no longer available." });
+    inBackground(notifyRiderAssigned(order, req.user.fullName));
     return res.json({ message: "Order assigned to you. Head to the pharmacy for pickup.", order });
   } catch (error) {
     return next(error);
@@ -146,6 +148,7 @@ export const markPickedUp = async (req, res, next) => {
       { returnDocument: "after" },
     );
     if (!order) return res.status(409).json({ message: "Only your assigned orders can be marked as picked up." });
+    inBackground(notifyOrderPickedUp(order));
     return res.json({ message: "Pickup confirmed. Deliver to the customer.", order });
   } catch (error) {
     return next(error);
@@ -173,6 +176,7 @@ export const markDelivered = async (req, res, next) => {
     order.status = "delivered";
     order.deliveredAt = new Date();
     await order.save();
+    inBackground(notifyOrderDelivered(order));
     return res.json({
       message: "Delivery completed.",
       order: { _id: order._id, status: order.status, deliveredAt: order.deliveredAt, paymentStatus: order.paymentStatus },

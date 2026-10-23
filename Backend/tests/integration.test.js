@@ -380,3 +380,44 @@ test("prescription medicines need an uploaded prescription that only the right p
   const accepted = await request("PATCH", `/store/orders/${placed.body.order._id}/accept`, undefined, storeToken);
   assert.equal(accepted.body.order.prescriptionReview.status, "approved");
 });
+
+test("orders notify the pharmacy and the patient", { skip }, async () => {
+  const patient = (await request("POST", "/auth/register", {
+    fullName: "Notified Patient", email: "notified@example.com", mobile: "9876599999", password: "notify-password", role: "patient",
+    profile: { address: "12 Test Street", city: "Gorakhpur", state: "UP", pincode: "273001" },
+  })).body.token;
+  const store = (await request("POST", "/auth/login", { email: "store@example.com", password: "store-password" })).body.token;
+  // Notifications are written in the background, so poll briefly for them.
+  const waitFor = async (token, type) => {
+    for (let attempt = 0; attempt < 40; attempt += 1) {
+      const { body } = await request("GET", "/notifications", undefined, token);
+      const match = body.notifications.find((item) => item.type === type);
+      if (match) return { match, body };
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+    throw new Error(`No ${type} notification arrived`);
+  };
+
+  const placed = await request("POST", "/orders", {
+    items: [{ medicineId: medicine._id, quantity: 1 }],
+    delivery: { mode: "address", address: "12 Test Street, Gorakhpur", latitude: 26.77, longitude: 83.38 },
+  }, patient);
+  assert.equal(placed.status, 201);
+
+  const storeNew = await waitFor(store, "order.new");
+  assert.match(storeNew.match.title, /New order/);
+  assert.equal(storeNew.match.link, "/store/orders");
+  assert.ok(storeNew.body.unreadCount >= 1);
+  await waitFor(patient, "order.placed");
+
+  await request("PATCH", `/store/orders/${placed.body.order._id}/accept`, undefined, store);
+  const accepted = await waitFor(patient, "order.accepted");
+  assert.equal(accepted.match.link, `/my-orders/${placed.body.order._id}/track`);
+
+  assert.equal((await request("PATCH", `/notifications/${accepted.match._id}/read`, undefined, store)).status, 200);
+  assert.equal((await request("GET", "/notifications", undefined, patient)).body.unreadCount, 2, "others cannot mark my notifications read");
+  await request("PATCH", `/notifications/${accepted.match._id}/read`, undefined, patient);
+  assert.equal((await request("GET", "/notifications", undefined, patient)).body.unreadCount, 1);
+  await request("PATCH", "/notifications/read-all", undefined, patient);
+  assert.equal((await request("GET", "/notifications", undefined, patient)).body.unreadCount, 0);
+});

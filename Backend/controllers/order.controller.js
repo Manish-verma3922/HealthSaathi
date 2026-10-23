@@ -10,6 +10,7 @@ import { findServiceArea } from "../utils/serviceArea.js";
 import { adjustStock, reserveStock } from "../utils/stock.js";
 import { buildTracking } from "../utils/tracking.js";
 import { PAYMENT_WINDOW_MS, markOnlineOrderPaid, refundIfPaid } from "../utils/payments.js";
+import { inBackground, notifyNewOrder, notifyOrderCancelledByCustomer } from "../utils/notify.js";
 import {
   createPaymentOrder,
   isOnlinePaymentEnabled,
@@ -208,6 +209,7 @@ export const createOrder = async (req, res, next) => {
       }
     }
 
+    if (paymentMethod === "cod") inBackground(notifyNewOrder(created));
     const order = await Order.findById(created._id).select("+deliveryCode").populate("pharmacy", PHARMACY_FIELDS);
     return res.status(201).json({
       message: paymentMethod === "online"
@@ -277,6 +279,8 @@ export const cancelMyOrder = async (req, res, next) => {
     }
     await adjustStock(order.items, 1);
     await refundIfPaid(order);
+    // The pharmacy only knew about orders that had reached it (cash orders, or paid online ones).
+    if (order.paymentMethod === "cod" || order.paymentStatus !== "unpaid") inBackground(notifyOrderCancelledByCustomer(order));
     return res.json({
       message: order.paymentStatus === "unpaid" ? "Order cancelled." : "Order cancelled. Your refund has been started.",
       order,

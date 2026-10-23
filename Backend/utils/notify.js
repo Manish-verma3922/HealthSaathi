@@ -1,0 +1,199 @@
+import Notification from "../models/Notification.js";
+import Pharmacy from "../models/Pharmacy.js";
+import DoctorProfile from "../models/DoctorProfile.js";
+import DeliveryBoyProfile from "../models/DeliveryBoyProfile.js";
+import User from "../models/User.js";
+import { clientUrl, renderEmail, sendEmail } from "./email.js";
+import { distanceFrom } from "./geo.js";
+
+const PICKUP_RADIUS_KM = Number(process.env.DELIVERY_PICKUP_RADIUS_KM || 10);
+const shortId = (id) => String(id).slice(-6).toUpperCase();
+// Accepts an id or a populated document.
+const idOf = (value) => value?._id ?? value;
+
+// Runs a notification without making the caller wait for it (emails can be slow).
+export const inBackground = (promise) => {
+  promise.catch((error) => console.error("Background notification failed:", error.message));
+};
+
+// Saves an in-app notification for each user and, when `email` is true, also emails them.
+// Never throws: a notification problem must not undo the action that caused it.
+export const notify = async (userIds, { type, title, body = "", link = "", email = false }) => {
+  const ids = [...new Set((Array.isArray(userIds) ? userIds : [userIds]).filter(Boolean).map((id) => String(idOf(id))))];
+  if (!ids.length) return;
+  try {
+    await Notification.insertMany(ids.map((user) => ({ user, type, title, body, link })));
+    if (email) {
+      const users = await User.find({ _id: { $in: ids }, isActive: true }).select("email fullName").lean();
+      await Promise.all(users.map((user) => {
+        const { html, text } = renderEmail({
+          heading: title,
+          paragraphs: [`Hi ${user.fullName},`, body].filter(Boolean),
+          button: link ? { label: "Open Health Saathi", url: `${clientUrl()}${link}` } : undefined,
+        });
+        return sendEmail({ to: user.email, subject: title, html, text });
+      }));
+    }
+  } catch (error) {
+    console.error(`Notification "${type}" failed:`, error.message);
+  }
+};
+
+const storeOwnerOf = async (pharmacy) => (await Pharmacy.findById(idOf(pharmacy)).select("owner").lean())?.owner;
+const doctorUserOf = async (doctor) => (await DoctorProfile.findById(idOf(doctor)).select("user").lean())?.user;
+
+// ---------- Orders ----------
+
+// A new order the pharmacy must act on (cash orders at once, online orders once paid).
+export const notifyNewOrder = async (order) => {
+  await notify(await storeOwnerOf(order.pharmacy), {
+    type: "order.new",
+    title: `New order #${shortId(order._id)} · ₹${order.subtotal}`,
+    body: `${order.items.length} item${order.items.length === 1 ? "" : "s"}${order.prescription ? " · prescription to review" : ""}. Accept or reject it from Store Orders.`,
+    link: "/store/orders",
+    email: true,
+  });
+  await notify(order.customer, {
+    type: "order.placed",
+    title: "Order placed",
+    body: order.paymentMethod === "online"
+      ? `Payment of ₹${order.subtotal} received. The pharmacy will confirm your order shortly.`
+      : `Keep ₹${order.subtotal} ready for cash on delivery. The pharmacy will confirm your order shortly.`,
+    link: `/my-orders/${order._id}/track`,
+  });
+};
+
+export const notifyOrderAccepted = async (order) => {
+  await notify(order.customer, {
+    type: "order.accepted",
+    title: "Your order is confirmed",
+    body: "The pharmacy confirmed your order. A delivery partner will pick it up soon.",
+    link: `/my-orders/${order._id}/track`,
+    email: true,
+  });
+  // Offer the job to approved, online riders close to the pharmacy.
+  const pharmacy = await Pharmacy.findById(idOf(order.pharmacy)).select("name latitude longitude").lean();
+  const riders = await DeliveryBoyProfile.find({ isApproved: true, isOnline: true }).select("user currentLocation").lean();
+  const nearby = riders.filter((rider) => {
+    const distance = distanceFrom(rider.currentLocation, pharmacy);
+    return distance !== null && distance <= PICKUP_RADIUS_KM;
+  });
+  await notify(nearby.map((rider) => rider.user), {
+    type: "delivery.available",
+    title: "New delivery near you",
+    body: `Pickup from ${pharmacy?.name ?? "a pharmacy"} · ₹${order.subtotal} order.`,
+    link: "/delivery",
+  });
+};
+
+export const notifyOrderRejected = async (order) => {
+  await notify(order.customer, {
+    type: "order.rejected",
+    title: "The pharmacy could not take your order",
+    body: `${order.rejectionReason || "The pharmacy rejected the order."}${order.paymentMethod === "online" ? " Your payment is being refunded." : ""}`,
+    link: "/my-orders",
+    email: true,
+  });
+};
+
+export const notifyOrderCancelledByCustomer = async (order) => {
+  await notify(await storeOwnerOf(order.pharmacy), {
+    type: "order.cancelled",
+    title: `Order #${shortId(order._id)} was cancelled by the customer`,
+    body: "No action is needed. The stock has been released.",
+    link: "/store/orders",
+  });
+};
+
+export const notifyRiderAssigned = async (order, riderName) => {
+  await notify(order.customer, {
+    type: "order.assigned",
+    title: "Delivery partner assigned",
+    body: `${riderName} is heading to the pharmacy to collect your order.`,
+    link: `/my-orders/${order._id}/track`,
+  });
+  await notify(await storeOwnerOf(order.pharmacy), {
+    type: "order.assigned",
+    title: `Rider coming for order #${shortId(order._id)}`,
+    body: `${riderName} will pick it up shortly. Keep the parcel ready.`,
+    link: "/store/orders",
+  });
+};
+
+export const notifyOrderPickedUp = async (order) => {
+  await notify(order.customer, {
+    type: "order.picked_up",
+    title: "Out for delivery",
+    body: "Your medicines are on the way. Keep your 4-digit delivery code ready.",
+    link: `/my-orders/${order._id}/track`,
+  });
+};
+
+export const notifyOrderDelivered = async (order) => {
+  await notify(order.customer, {
+    type: "order.delivered",
+    title: "Order delivered",
+    body: "Your medicines have been delivered. Get well soon!",
+    link: "/my-orders",
+    email: true,
+  });
+  await notify(await storeOwnerOf(order.pharmacy), {
+    type: "order.delivered",
+    title: `Order #${shortId(order._id)} delivered`,
+    link: "/store/orders",
+  });
+};
+
+// ---------- Appointments ----------
+
+const formatSlot = (date) =>
+  new Date(date).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" });
+
+export const notifyAppointmentRequested = async (appointment, patientName) => {
+  await notify(await doctorUserOf(appointment.doctor), {
+    type: "appointment.requested",
+    title: "New appointment request",
+    body: `${patientName} asked for ${formatSlot(appointment.scheduledAt)}. Confirm or decline it.`,
+    link: "/doctor",
+    email: true,
+  });
+};
+
+export const notifyAppointmentUpdate = async (appointment, doctorName) => {
+  const messages = {
+    confirmed: ["Appointment confirmed", `${doctorName} confirmed your appointment on ${formatSlot(appointment.scheduledAt)}.`],
+    rejected: ["Appointment declined", `${doctorName} could not take the ${formatSlot(appointment.scheduledAt)} slot. ${appointment.statusReason || ""} Please book another time.`],
+    cancelled: ["Appointment cancelled", `${doctorName} cancelled your appointment on ${formatSlot(appointment.scheduledAt)}. ${appointment.statusReason || ""}`],
+    completed: ["Consultation completed", appointment.doctorNote ? `${doctorName} added advice for you.` : `Your visit with ${doctorName} is complete.`],
+  };
+  const message = messages[appointment.status];
+  if (!message) return;
+  await notify(appointment.patient, {
+    type: `appointment.${appointment.status}`,
+    title: message[0],
+    body: message[1].trim(),
+    link: "/my-appointments",
+    email: appointment.status !== "completed",
+  });
+};
+
+export const notifyAppointmentCancelledByPatient = async (appointment, patientName) => {
+  await notify(await doctorUserOf(appointment.doctor), {
+    type: "appointment.cancelled",
+    title: "Appointment cancelled by patient",
+    body: `${patientName} cancelled the ${formatSlot(appointment.scheduledAt)} appointment. The slot is open again.`,
+    link: "/doctor",
+  });
+};
+
+// ---------- Accounts ----------
+
+export const notifyAccountVerified = async (userId, what) => {
+  await notify(userId, {
+    type: "account.verified",
+    title: "Your account is verified",
+    body: what,
+    link: "/profile",
+    email: true,
+  });
+};
