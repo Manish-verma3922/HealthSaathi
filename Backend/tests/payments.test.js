@@ -65,6 +65,8 @@ before(async () => {
     JWT_SECRET: process.env.JWT_SECRET || "integration-test-secret-with-at-least-32-chars",
     NODE_ENV: "test",
     AUTH_RATE_LIMIT: "1000",
+    // Most tests sign people up directly; the OTP flow has its own test.
+    SIGNUP_VERIFICATION: "",
     RAZORPAY_KEY_ID: "rzp_test_key",
     RAZORPAY_KEY_SECRET: KEY_SECRET,
     RAZORPAY_WEBHOOK_SECRET: WEBHOOK_SECRET,

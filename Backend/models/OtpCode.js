@@ -1,0 +1,24 @@
+import mongoose from "mongoose";
+
+// A one-time code sent to an email address or mobile number to prove the person owns it.
+const schema = new mongoose.Schema(
+  {
+    channel: { type: String, enum: ["email", "mobile"], required: true },
+    target: { type: String, required: true, trim: true },
+    // Only a keyed hash of the code is stored.
+    codeHash: { type: String, required: true },
+    expiresAt: { type: Date, required: true },
+    attempts: { type: Number, default: 0 },
+    lastSentAt: { type: Date, required: true },
+    // Codes sent in the current one-hour window, to stop SMS/email flooding.
+    sentInWindow: { type: Number, default: 1 },
+    windowStartedAt: { type: Date, required: true },
+  },
+  { timestamps: true },
+);
+
+schema.index({ channel: 1, target: 1 }, { unique: true });
+// Records disappear a day after their last use.
+schema.index({ updatedAt: 1 }, { expireAfterSeconds: 24 * 60 * 60 });
+
+export default mongoose.model("OtpCode", schema);

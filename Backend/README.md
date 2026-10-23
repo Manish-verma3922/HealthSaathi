@@ -97,6 +97,24 @@ revoke already-issued tokens.
 - Payments, live inventory reservation, prescription upload/verification,
   delivery assignment/tracking, and AI assistant integration are not included.
 
+## Sign-up verification (OTP)
+
+Every new account must prove its email address and mobile number with a
+6-digit code (set `SIGNUP_VERIFICATION` to change which channels are needed).
+
+1. `POST /auth/otp/send` with `{ channel: "email" | "mobile", target }`. Codes
+   expire after 10 minutes; one code per minute and five per hour per address,
+   plus a per-IP limit. Registered addresses are refused.
+2. `POST /auth/otp/verify` with `{ channel, target, code }` returns a
+   `verificationToken` valid for 30 minutes. Five wrong tries cancel the code.
+3. `POST /auth/register` with `verification: { email, mobile }` set to those
+   tokens. Each token only works for the exact address it was issued for.
+
+Email codes go through Resend. SMS codes go through MSG91 once
+`MSG91_AUTH_KEY` and `MSG91_OTP_TEMPLATE_ID` are set; until then development
+prints them in the backend terminal. Only keyed hashes of codes are stored.
+`GET /auth/otp/config` tells the website which channels are required.
+
 ## Prescriptions
 
 Medicines marked `prescriptionRequired` can be ordered only with a

@@ -7,6 +7,7 @@ import { LEGAL_VERSION, createAccessToken, validateCredentials } from "../utils/
 import { validateProfileImage } from "../utils/image.js";
 import { createHash, randomBytes } from "node:crypto";
 import { clientUrl, renderEmail, sendEmail } from "../utils/email.js";
+import { isValidVerificationProof, normaliseTarget, requiredChannels } from "../utils/otp.js";
 
 const RESET_WINDOW_MS = 30 * 60 * 1000;
 const hashToken = (token) => createHash("sha256").update(token).digest("hex");
@@ -48,6 +49,15 @@ export const register = async (req, res, next) => {
   const imageError = body.profileImage === undefined ? "" : validateProfileImage(body.profileImage);
   if (imageError) errors.push(imageError);
   if (body.acceptedTerms !== true) errors.push("Please accept the Terms of Service and Privacy Policy.");
+  // Each required channel needs the proof returned by POST /auth/otp/verify for that exact value.
+  const verifiedAt = {};
+  for (const channel of requiredChannels()) {
+    if (isValidVerificationProof(body.verification?.[channel], channel, normaliseTarget(channel, body[channel]))) {
+      verifiedAt[channel] = new Date();
+    } else {
+      errors.push(`Please verify your ${channel === "email" ? "email address" : "mobile number"} with the code we send you.`);
+    }
+  }
   if (errors.length) return res.status(400).json({ message: "Please check the registration details.", errors });
 
   let user;
@@ -60,6 +70,8 @@ export const register = async (req, res, next) => {
       role: body.role,
       profileImage: body.profileImage || "",
       termsAcceptedAt: new Date(),
+      emailVerifiedAt: verifiedAt.email,
+      mobileVerifiedAt: verifiedAt.mobile,
       termsVersion: LEGAL_VERSION,
     });
 

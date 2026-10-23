@@ -1,8 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import PageNavigation from "../components/PageNavigation";
 import { useAuth } from "../context/useAuth";
 import { toProfileImage } from "../utils/profileImage";
+import OtpVerifier from "../components/account/OtpVerifier";
+import { api } from "../api/client";
 
 const Register = () => {
   const navigate = useNavigate();
@@ -48,6 +50,19 @@ const Register = () => {
 
   const [profileImage, setProfileImage] = useState("");
   const [acceptedTerms, setAcceptedTerms] = useState(false);
+  // Proofs from /auth/otp/verify, keyed by channel; cleared when the field changes.
+  const [verification, setVerification] = useState({ email: "", mobile: "" });
+  const [requiredChannels, setRequiredChannels] = useState(["email", "mobile"]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    api.get("/auth/otp/config", { signal: controller.signal })
+      .then(({ required }) => {
+        if (Array.isArray(required)) setRequiredChannels(required);
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, []);
   const [formNotice, setFormNotice] = useState("");
   const [formError, setFormError] = useState("");
 
@@ -87,6 +102,9 @@ const Register = () => {
       ...prev,
       [name]: value,
     }));
+    if (name === "email" || name === "mobile") {
+      setVerification((current) => ({ ...current, [name]: "" }));
+    }
   };
 
   const handlePhotoChange = async (event) => {
@@ -110,6 +128,13 @@ const Register = () => {
 
     if (formData.password !== formData.confirmPassword) {
       setFormError("Passwords do not match. Please check both password fields.");
+      setFormNotice("");
+      return;
+    }
+
+    const unverified = requiredChannels.filter((channel) => !verification[channel]);
+    if (unverified.length) {
+      setFormError(`Please verify your ${unverified.map((channel) => (channel === "email" ? "email" : "mobile number")).join(" and ")} with the OTP first.`);
       setFormNotice("");
       return;
     }
@@ -170,6 +195,7 @@ const Register = () => {
         profile,
         ...(profileImage ? { profileImage } : {}),
         acceptedTerms: true,
+        verification,
       });
       navigate("/");
     } catch (error) {
@@ -181,6 +207,7 @@ const Register = () => {
 
   const resetForm = () => {
     setRole("");
+    setVerification({ email: "", mobile: "" });
     setProfileImage("");
     setFormData({
       fullName: "",
@@ -358,6 +385,14 @@ const Register = () => {
                   required
                   className="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                 />
+                {requiredChannels.includes("email") && (
+                  <OtpVerifier
+                    channel="email"
+                    value={formData.email}
+                    isVerified={Boolean(verification.email)}
+                    onVerified={(token) => setVerification((current) => ({ ...current, email: token }))}
+                  />
+                )}
               </div>
 
               {/* Mobile */}
@@ -376,6 +411,14 @@ const Register = () => {
                   required
                   className="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                 />
+                {requiredChannels.includes("mobile") && (
+                  <OtpVerifier
+                    channel="mobile"
+                    value={formData.mobile}
+                    isVerified={Boolean(verification.mobile)}
+                    onVerified={(token) => setVerification((current) => ({ ...current, mobile: token }))}
+                  />
+                )}
               </div>
 
               {/* Password */}

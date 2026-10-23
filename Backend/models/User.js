@@ -25,6 +25,9 @@ const userSchema = new mongoose.Schema(
     isActive: { type: Boolean, default: true },
     // When and which version of the Terms and Privacy Policy the user accepted at sign-up.
     termsAcceptedAt: Date,
+    // Set when the person proved ownership with a one-time code at sign-up.
+    emailVerifiedAt: Date,
+    mobileVerifiedAt: Date,
     termsVersion: String,
     passwordChangedAt: { type: Date, select: false },
     tokenVersion: { type: Number, default: 0, select: false },

@@ -52,6 +52,8 @@ before(async () => {
   process.env.JWT_SECRET ||= "integration-test-secret-with-at-least-32-chars";
   process.env.NODE_ENV = "test";
   process.env.AUTH_RATE_LIMIT ||= "1000";
+  // Most tests sign people up directly; the OTP flow has its own test below.
+  process.env.SIGNUP_VERIFICATION = "";
   await mongoose.connect(baseUri, { dbName: `healthsathi_test_${Date.now()}` });
   const { default: app } = await import("../app.js");
   server = await new Promise((resolve) => {
@@ -436,4 +438,71 @@ test("sign-up requires accepting the Terms and records the version", { skip }, a
   const saved = await User.findOne({ email: "terms@example.com" }).lean();
   assert.ok(saved.termsAcceptedAt instanceof Date);
   assert.match(saved.termsVersion, /^\d{4}-\d{2}-\d{2}$/);
+});
+
+test("sign-up needs email and mobile verified with one-time codes", { skip }, async () => {
+  const outbox = [];
+  const realFetch = globalThis.fetch;
+  Object.assign(process.env, {
+    SIGNUP_VERIFICATION: "email,mobile",
+    RESEND_API_KEY: "re_test",
+    RESEND_API_URL: "https://resend.test",
+    MSG91_AUTH_KEY: "msg91_test",
+    MSG91_OTP_TEMPLATE_ID: "template_1",
+    MSG91_API_URL: "https://msg91.test/api/v5",
+  });
+  // Capture the codes that would be emailed and texted.
+  globalThis.fetch = async (url, options) => {
+    const text = String(url);
+    if (text.startsWith("https://resend.test")) {
+      outbox.push({ channel: "email", code: /\b(\d{6})\b/.exec(JSON.parse(options.body).subject)[1] });
+      return new Response(JSON.stringify({ id: "email" }), { status: 200 });
+    }
+    if (text.startsWith("https://msg91.test")) {
+      const params = new URL(text).searchParams;
+      outbox.push({ channel: "mobile", code: params.get("otp"), mobile: params.get("mobile") });
+      return new Response(JSON.stringify({ type: "success" }), { status: 200 });
+    }
+    return realFetch(url, options);
+  };
+  const lastCode = (channel) => outbox.filter((item) => item.channel === channel).at(-1);
+  try {
+    const account = {
+      fullName: "Verified Person", email: "Verified@Example.com", mobile: "9876500077", password: "verify-password", role: "patient",
+      profile: { address: "12 Test Street", city: "Gorakhpur", state: "UP", pincode: "273001" },
+    };
+    assert.deepEqual((await request("GET", "/auth/otp/config")).body.required, ["email", "mobile"]);
+    const blocked = await request("POST", "/auth/register", account);
+    assert.equal(blocked.status, 400);
+    assert.match(blocked.body.errors.join(" "), /verify your email address/);
+
+    assert.equal((await request("POST", "/auth/otp/send", { channel: "email", target: "taken@example.com".replace("taken", "store") })).status, 409, "registered emails are refused");
+    assert.equal((await request("POST", "/auth/otp/send", { channel: "email", target: account.email })).status, 200);
+    assert.equal((await request("POST", "/auth/otp/send", { channel: "email", target: account.email })).status, 429, "one code per minute");
+    const emailCode = lastCode("email").code;
+
+    const wrongCode = emailCode === "000000" ? "111111" : "000000";
+    const wrong = await request("POST", "/auth/otp/verify", { channel: "email", target: account.email, code: wrongCode });
+    assert.equal(wrong.status, 400);
+    assert.match(wrong.body.message, /4 attempts left/);
+    const emailProof = (await request("POST", "/auth/otp/verify", { channel: "email", target: account.email, code: emailCode })).body.verificationToken;
+    assert.ok(emailProof);
+    assert.equal((await request("POST", "/auth/otp/verify", { channel: "email", target: account.email, code: emailCode })).status, 400, "codes work once");
+
+    await request("POST", "/auth/otp/send", { channel: "mobile", target: account.mobile });
+    assert.equal(lastCode("mobile").mobile, "919876500077", "Indian numbers get the 91 prefix");
+    const mobileProof = (await request("POST", "/auth/otp/verify", { channel: "mobile", target: account.mobile, code: lastCode("mobile").code })).body.verificationToken;
+
+    const swapped = await request("POST", "/auth/register", { ...account, email: "someone.else@example.com", verification: { email: emailProof, mobile: mobileProof } });
+    assert.equal(swapped.status, 400, "a proof only works for the address it was issued for");
+
+    const created = await request("POST", "/auth/register", { ...account, verification: { email: emailProof, mobile: mobileProof } });
+    assert.equal(created.status, 201);
+    const saved = await User.findOne({ email: "verified@example.com" }).lean();
+    assert.ok(saved.emailVerifiedAt && saved.mobileVerifiedAt);
+  } finally {
+    globalThis.fetch = realFetch;
+    process.env.SIGNUP_VERIFICATION = "";
+    for (const key of ["RESEND_API_KEY", "RESEND_API_URL", "MSG91_AUTH_KEY", "MSG91_OTP_TEMPLATE_ID", "MSG91_API_URL"]) delete process.env[key];
+  }
 });
