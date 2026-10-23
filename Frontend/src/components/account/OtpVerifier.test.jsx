@@ -4,39 +4,43 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import OtpVerifier from "./OtpVerifier.jsx";
 import { api } from "../../api/client.js";
-import { sendPhoneCode } from "../../utils/firebasePhone.js";
 
 vi.mock("../../api/client.js", () => ({ api: { post: vi.fn() } }));
-vi.mock("../../utils/firebasePhone.js", () => ({ sendPhoneCode: vi.fn() }));
 
-describe("mobile verification through Firebase", () => {
+describe("email verification", () => {
   afterEach(cleanup);
   beforeEach(() => vi.clearAllMocks());
 
-  it("sends the SMS with Firebase and exchanges its token for a sign-up proof", async () => {
-    const checkCode = vi.fn().mockResolvedValue("firebase-id-token");
-    sendPhoneCode.mockResolvedValue(checkCode);
-    api.post.mockResolvedValue({ verificationToken: "proof-mobile" });
+  it("emails a code and returns the proof once it is verified", async () => {
+    api.post.mockImplementation((path) => Promise.resolve(
+      path === "/auth/otp/send"
+        ? { message: "We sent a 6-digit code to your email address.", resendAfterSeconds: 60 }
+        : { verificationToken: "proof-email" },
+    ));
     const onVerified = vi.fn();
-    render(<OtpVerifier channel="mobile" provider="firebase" value="9876543210" isVerified={false} onVerified={onVerified} />);
+    render(<OtpVerifier email=" me@example.com " isVerified={false} onVerified={onVerified} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Send OTP to verify mobile number" }));
-    expect(await screen.findByText("We sent a 6-digit code by SMS.")).toBeInTheDocument();
-    expect(sendPhoneCode).toHaveBeenCalledWith("9876543210", "mobile-recaptcha");
-    expect(api.post).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Send OTP to verify email" }));
+    expect(await screen.findByText("We sent a 6-digit code to your email address.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Resend in 60s" })).toBeDisabled();
 
-    fireEvent.change(screen.getByLabelText("mobile number verification code"), { target: { value: "123456" } });
+    fireEvent.change(screen.getByLabelText("Email verification code"), { target: { value: "12a3456" } });
+    expect(screen.getByLabelText("Email verification code")).toHaveValue("123456");
     fireEvent.click(screen.getByRole("button", { name: "Verify" }));
 
-    await vi.waitFor(() => expect(onVerified).toHaveBeenCalledWith("proof-mobile"));
-    expect(checkCode).toHaveBeenCalledWith("123456");
-    expect(api.post).toHaveBeenCalledWith("/auth/otp/firebase", { target: "9876543210", idToken: "firebase-id-token" });
+    await vi.waitFor(() => expect(onVerified).toHaveBeenCalledWith("proof-email"));
+    expect(api.post).toHaveBeenCalledWith("/auth/otp/send", { email: "me@example.com" });
+    expect(api.post).toHaveBeenCalledWith("/auth/otp/verify", { email: "me@example.com", code: "123456" });
   });
 
-  it("shows Firebase errors in plain words", async () => {
-    sendPhoneCode.mockRejectedValue(new Error("That mobile number does not look right. Check it and try again."));
-    render(<OtpVerifier channel="mobile" provider="firebase" value="12" isVerified={false} onVerified={vi.fn()} />);
-    fireEvent.click(screen.getByRole("button", { name: "Send OTP to verify mobile number" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent("does not look right");
+  it("shows why a code was refused", async () => {
+    api.post.mockImplementation((path) => (path === "/auth/otp/send"
+      ? Promise.resolve({ message: "Sent.", resendAfterSeconds: 60 })
+      : Promise.reject(new Error("That code is not correct. 4 attempts left."))));
+    render(<OtpVerifier email="me@example.com" isVerified={false} onVerified={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Send OTP to verify email" }));
+    fireEvent.change(await screen.findByLabelText("Email verification code"), { target: { value: "000000" } });
+    fireEvent.click(screen.getByRole("button", { name: "Verify" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("4 attempts left");
   });
 });

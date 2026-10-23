@@ -97,23 +97,22 @@ revoke already-issued tokens.
 - Payments, live inventory reservation, prescription upload/verification,
   delivery assignment/tracking, and AI assistant integration are not included.
 
-## Sign-up verification (OTP)
+## Sign-up email verification (OTP)
 
-Every new account must prove its email address and mobile number with a
-6-digit code (set `SIGNUP_VERIFICATION` to change which channels are needed).
+Every new account must prove its email address with a 6-digit code (set
+`SIGNUP_VERIFICATION=` to empty to turn this off). Mobile numbers are not
+verified.
 
-1. `POST /auth/otp/send` with `{ channel: "email" | "mobile", target }`. Codes
-   expire after 10 minutes; one code per minute and five per hour per address,
-   plus a per-IP limit. Registered addresses are refused.
-2. `POST /auth/otp/verify` with `{ channel, target, code }` returns a
+1. `POST /auth/otp/send` with `{ email }`. Codes expire after 10 minutes;
+   one code per minute and five per hour per address, plus a per-IP limit.
+   Registered addresses are refused.
+2. `POST /auth/otp/verify` with `{ email, code }` returns a
    `verificationToken` valid for 30 minutes. Five wrong tries cancel the code.
-3. `POST /auth/register` with `verification: { email, mobile }` set to those
-   tokens. Each token only works for the exact address it was issued for.
+3. `POST /auth/register` with `verification: { email: <token> }`. The token
+   only works for the exact address it was issued for.
 
-Email codes go through Resend. SMS codes go through MSG91 once
-`MSG91_AUTH_KEY` and `MSG91_OTP_TEMPLATE_ID` are set; until then development
-prints them in the backend terminal. Only keyed hashes of codes are stored.
-`GET /auth/otp/config` tells the website which channels are required.
+Codes are emailed through Resend; in development, codes that cannot be
+delivered are printed in the backend terminal. Only keyed hashes are stored.
 
 ## Prescriptions
 
