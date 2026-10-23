@@ -53,12 +53,14 @@ const Register = () => {
   // Proofs from /auth/otp/verify, keyed by channel; cleared when the field changes.
   const [verification, setVerification] = useState({ email: "", mobile: "" });
   const [requiredChannels, setRequiredChannels] = useState(["email", "mobile"]);
+  const [mobileProvider, setMobileProvider] = useState("server");
 
   useEffect(() => {
     const controller = new AbortController();
     api.get("/auth/otp/config", { signal: controller.signal })
-      .then(({ required }) => {
+      .then(({ required, mobileProvider: provider }) => {
         if (Array.isArray(required)) setRequiredChannels(required);
+        if (provider === "firebase") setMobileProvider("firebase");
       })
       .catch(() => {});
     return () => controller.abort();
@@ -414,6 +416,7 @@ const Register = () => {
                 {requiredChannels.includes("mobile") && (
                   <OtpVerifier
                     channel="mobile"
+                    provider={mobileProvider}
                     value={formData.mobile}
                     isVerified={Boolean(verification.mobile)}
                     onVerified={(token) => setVerification((current) => ({ ...current, mobile: token }))}

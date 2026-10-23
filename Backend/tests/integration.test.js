@@ -506,3 +506,53 @@ test("sign-up needs email and mobile verified with one-time codes", { skip }, as
     for (const key of ["RESEND_API_KEY", "RESEND_API_URL", "MSG91_AUTH_KEY", "MSG91_OTP_TEMPLATE_ID", "MSG91_API_URL"]) delete process.env[key];
   }
 });
+
+test("Firebase phone verification is accepted only for our project and the same number", { skip }, async () => {
+  const { generateKeyPairSync } = await import("node:crypto");
+  const { default: jwt } = await import("jsonwebtoken");
+  const { clearFirebaseCertCache } = await import("../utils/firebaseAuth.js");
+  const google = generateKeyPairSync("rsa", { modulusLength: 2048 });
+  const stranger = generateKeyPairSync("rsa", { modulusLength: 2048 });
+  const pem = (keys) => keys.publicKey.export({ type: "spki", format: "pem" });
+  const realFetch = globalThis.fetch;
+  Object.assign(process.env, {
+    SIGNUP_VERIFICATION: "mobile",
+    SMS_PROVIDER: "firebase",
+    FIREBASE_PROJECT_ID: "health-saathi-test",
+    FIREBASE_CERTS_URL: "https://google-certs.test/",
+  });
+  clearFirebaseCertCache();
+  // Stand-in for Google's public certificate endpoint.
+  globalThis.fetch = async (url, options) => (String(url).startsWith("https://google-certs.test")
+    ? new Response(JSON.stringify({ key1: pem(google) }), { status: 200, headers: { "Cache-Control": "public, max-age=600" } })
+    : realFetch(url, options));
+  const idToken = (phone, { keys = google, audience = "health-saathi-test" } = {}) => jwt.sign(
+    { phone_number: phone, auth_time: Math.floor(Date.now() / 1000) },
+    keys.privateKey.export({ type: "pkcs8", format: "pem" }),
+    { algorithm: "RS256", keyid: "key1", audience, issuer: `https://securetoken.google.com/${audience}`, subject: "firebase-uid-1", expiresIn: "1h" },
+  );
+  try {
+    assert.equal((await request("GET", "/auth/otp/config")).body.mobileProvider, "firebase");
+    assert.equal((await request("POST", "/auth/otp/send", { channel: "mobile", target: "9876512345" })).status, 400, "the browser sends SMS through Firebase");
+
+    const verifyWith = (token, target = "9876512345") => request("POST", "/auth/otp/firebase", { target, idToken: token });
+    assert.equal((await verifyWith(idToken("+919876500000"))).status, 400, "a different verified number is refused");
+    assert.equal((await verifyWith(idToken("+919876512345", { keys: stranger }))).status, 400, "tokens not signed by Google are refused");
+    assert.equal((await verifyWith(idToken("+919876512345", { audience: "someone-elses-project" }))).status, 400, "tokens for other projects are refused");
+
+    const proof = (await verifyWith(idToken("+919876512345"))).body.verificationToken;
+    assert.ok(proof);
+    const created = await request("POST", "/auth/register", {
+      fullName: "Firebase Person", email: "firebase@example.com", mobile: "9876512345", password: "firebase-password", role: "patient",
+      profile: { address: "12 Test Street", city: "Gorakhpur", state: "UP", pincode: "273001" },
+      verification: { mobile: proof },
+    });
+    assert.equal(created.status, 201);
+    assert.ok((await User.findOne({ mobile: "9876512345" }).lean()).mobileVerifiedAt);
+  } finally {
+    globalThis.fetch = realFetch;
+    process.env.SIGNUP_VERIFICATION = "";
+    for (const key of ["SMS_PROVIDER", "FIREBASE_PROJECT_ID", "FIREBASE_CERTS_URL"]) delete process.env[key];
+    clearFirebaseCertCache();
+  }
+});

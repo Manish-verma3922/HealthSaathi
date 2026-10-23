@@ -7,6 +7,8 @@ import {
   OTP_RESEND_AFTER_MS,
   OTP_TTL_MS,
   createVerificationProof,
+  mobileProvider,
+  toE164,
   generateOtp,
   hashOtp,
   isValidTarget,
@@ -15,6 +17,7 @@ import {
   requiredChannels,
 } from "../utils/otp.js";
 import { isSmsEnabled, sendOtpSms } from "../utils/sms.js";
+import { isFirebaseConfigured, verifyFirebaseIdToken } from "../utils/firebaseAuth.js";
 
 const HOUR_MS = 60 * 60 * 1000;
 const labels = { email: "email address", mobile: "mobile number" };
@@ -28,7 +31,12 @@ const readRequest = (body) => {
 };
 
 export const getOtpConfig = (_req, res) =>
-  res.json({ required: requiredChannels(), smsEnabled: isSmsEnabled(), resendAfterSeconds: OTP_RESEND_AFTER_MS / 1000 });
+  res.json({
+    required: requiredChannels(),
+    mobileProvider: mobileProvider(),
+    smsEnabled: mobileProvider() === "firebase" ? isFirebaseConfigured() : isSmsEnabled(),
+    resendAfterSeconds: OTP_RESEND_AFTER_MS / 1000,
+  });
 
 const deliver = async (channel, target, code) => {
   if (channel === "mobile") return sendOtpSms(target, code);
@@ -54,6 +62,9 @@ export const sendOtp = async (req, res, next) => {
   try {
     const { channel, target, error } = readRequest(req.body);
     if (error) return res.status(400).json({ message: error });
+    if (channel === "mobile" && mobileProvider() === "firebase") {
+      return res.status(400).json({ message: "Mobile numbers are verified through Firebase on this site." });
+    }
     if (await User.exists({ [channel]: target })) {
       return res.status(409).json({ message: `This ${labels[channel]} is already registered. Sign in instead.` });
     }
@@ -119,6 +130,35 @@ export const verifyOtp = async (req, res, next) => {
     }
     await OtpCode.deleteOne({ _id: record._id });
     return res.json({ message: `Your ${labels[channel]} is verified.`, verificationToken: createVerificationProof(channel, target) });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+// Firebase Phone Auth: the browser sends the SMS and confirms the code with Firebase,
+// then hands us the resulting ID token. We check it belongs to our project and to
+// this exact number before issuing the same sign-up proof as the other channels.
+export const verifyFirebasePhone = async (req, res, next) => {
+  try {
+    if (mobileProvider() !== "firebase" || !isFirebaseConfigured()) {
+      return res.status(400).json({ message: "Firebase phone verification is not enabled." });
+    }
+    const target = normaliseTarget("mobile", req.body?.target);
+    if (!isValidTarget("mobile", target)) return res.status(400).json({ message: `Enter a valid ${labels.mobile}.` });
+    if (await User.exists({ mobile: target })) {
+      return res.status(409).json({ message: `This ${labels.mobile} is already registered. Sign in instead.` });
+    }
+    let claims;
+    try {
+      claims = await verifyFirebaseIdToken(req.body?.idToken);
+    } catch (error) {
+      console.error("Firebase token rejected:", error.message);
+      return res.status(400).json({ message: "Phone verification could not be confirmed. Please try again." });
+    }
+    if (claims.phone_number !== toE164(target)) {
+      return res.status(400).json({ message: "The verified phone number does not match the number you entered." });
+    }
+    return res.json({ message: `Your ${labels.mobile} is verified.`, verificationToken: createVerificationProof("mobile", target) });
   } catch (error) {
     return next(error);
   }

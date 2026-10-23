@@ -1,12 +1,17 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CheckCircle2 } from "lucide-react";
 import { api } from "../../api/client";
+import { sendPhoneCode } from "../../utils/firebasePhone";
 
 const labels = { email: "email", mobile: "mobile number" };
 
 // Sends a one-time code to an email or mobile number and reports the proof once verified.
+// With provider="firebase" (mobile only), Firebase sends and checks the SMS code.
 // The parent clears `isVerified` whenever the value changes.
-const OtpVerifier = ({ channel, value, isVerified, onVerified }) => {
+const OtpVerifier = ({ channel, value, isVerified, onVerified, provider = "server" }) => {
+  const usesFirebase = channel === "mobile" && provider === "firebase";
+  const firebaseCheck = useRef(null);
+  const recaptchaId = `${channel}-recaptcha`;
   const [step, setStep] = useState("idle"); // idle | sent
   const [code, setCode] = useState("");
   const [message, setMessage] = useState({ text: "", isError: false });
@@ -27,7 +32,12 @@ const OtpVerifier = ({ channel, value, isVerified, onVerified }) => {
     setBusy(true);
     setMessage({ text: "", isError: false });
     try {
-      const result = await api.post("/auth/otp/send", { channel, target: value.trim() });
+      if (usesFirebase) {
+        firebaseCheck.current = await sendPhoneCode(value.trim(), recaptchaId);
+      }
+      const result = usesFirebase
+        ? { message: "We sent a 6-digit code by SMS.", resendAfterSeconds: 60 }
+        : await api.post("/auth/otp/send", { channel, target: value.trim() });
       setStep("sent");
       setSentTo(value.trim());
       setCode("");
@@ -43,7 +53,9 @@ const OtpVerifier = ({ channel, value, isVerified, onVerified }) => {
   const verify = async () => {
     setBusy(true);
     try {
-      const result = await api.post("/auth/otp/verify", { channel, target: value.trim(), code });
+      const result = usesFirebase
+        ? await api.post("/auth/otp/firebase", { target: value.trim(), idToken: await firebaseCheck.current(code) })
+        : await api.post("/auth/otp/verify", { channel, target: value.trim(), code });
       onVerified(result.verificationToken);
       setStep("idle");
       setMessage({ text: "", isError: false });
@@ -64,6 +76,7 @@ const OtpVerifier = ({ channel, value, isVerified, onVerified }) => {
 
   return (
     <div className="mt-2">
+      {usesFirebase && <div id={recaptchaId} />}
       {!codeIsForCurrentValue ? (
         <button
           type="button"

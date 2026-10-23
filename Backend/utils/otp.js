@@ -16,6 +16,24 @@ export const requiredChannels = () =>
     .map((channel) => channel.trim())
     .filter((channel) => ["email", "mobile"].includes(channel));
 
+// Who sends mobile codes: "firebase" (Firebase Phone Auth in the browser), "msg91",
+// or "console" (development only: codes are printed in the backend terminal).
+export const mobileProvider = () => {
+  const chosen = (process.env.SMS_PROVIDER || "").trim().toLowerCase();
+  if (chosen === "firebase" || chosen === "msg91") return chosen;
+  return process.env.MSG91_AUTH_KEY ? "msg91" : "console";
+};
+
+// "+919876543210" style number for comparing with Firebase's phone_number claim.
+export const toE164 = (mobile) => {
+  const trimmed = String(mobile || "").trim();
+  const digits = trimmed.replace(/\D/g, "");
+  if (trimmed.startsWith("+")) return `+${digits}`;
+  if (digits.length === 10) return `+91${digits}`;
+  if (digits.length === 12 && digits.startsWith("91")) return `+${digits}`;
+  return `+${digits}`;
+};
+
 export const normaliseTarget = (channel, value) =>
   typeof value !== "string" ? "" : channel === "email" ? value.trim().toLowerCase() : value.trim();
 

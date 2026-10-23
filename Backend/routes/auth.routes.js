@@ -2,7 +2,7 @@ import express from "express";
 import rateLimit from "express-rate-limit";
 import { register, login, getMe, updateMe, changePassword, forgotPassword, resetPassword, logout } from "../controllers/auth.controller.js";
 import { requireAuth } from "../middleware/auth.js";
-import { getOtpConfig, sendOtp, verifyOtp } from "../controllers/otp.controller.js";
+import { getOtpConfig, sendOtp, verifyFirebasePhone, verifyOtp } from "../controllers/otp.controller.js";
 
 const router = express.Router();
 const authLimiter = rateLimit({
@@ -25,6 +25,7 @@ const otpSendLimiter = rateLimit({
 router.get("/otp/config", getOtpConfig);
 router.post("/otp/send", otpSendLimiter, sendOtp);
 router.post("/otp/verify", authLimiter, verifyOtp);
+router.post("/otp/firebase", authLimiter, verifyFirebasePhone);
 router.post("/register", authLimiter, register);
 router.post("/login", authLimiter, login);
 router.post("/forgot-password", authLimiter, forgotPassword);
