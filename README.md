@@ -53,3 +53,12 @@ local database URL, and shuts down gracefully on `SIGTERM`.
 3. Add a rewrite so every path serves `index.html` (single-page app routing).
 
 Serve both over HTTPS.
+
+## Before launch: legal pages
+
+The Privacy Policy (`/privacy`) and Terms of Service (`/terms`) are drafts.
+Fill in the company name, address, support email, Grievance Officer and court
+city in `Frontend/src/data/legal.js` (the pages show a "Draft" notice until
+then) and have a lawyer review both documents. If you change them in a way
+users must accept again, update `version` there and `LEGAL_VERSION` in
+`Backend/utils/auth.js`; sign-up records which version each user accepted.

@@ -23,6 +23,9 @@ const userSchema = new mongoose.Schema(
     profileImage: { type: String, default: "" },
     isVerified: { type: Boolean, default: false },
     isActive: { type: Boolean, default: true },
+    // When and which version of the Terms and Privacy Policy the user accepted at sign-up.
+    termsAcceptedAt: Date,
+    termsVersion: String,
     passwordChangedAt: { type: Date, select: false },
     tokenVersion: { type: Number, default: 0, select: false },
     // Only a SHA-256 hash of the emailed reset token is stored.

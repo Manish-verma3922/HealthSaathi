@@ -25,6 +25,8 @@ const everyDay = { slotMinutes: 30, weekly: [0, 1, 2, 3, 4, 5, 6].map((day) => (
 const tomorrowIst = () => new Date(Date.now() + 86_400_000 + 330 * 60_000).toISOString().slice(0, 10);
 
 const request = async (method, path, body, token) => {
+  // Sign-ups in tests accept the Terms unless a test says otherwise.
+  if (path === "/auth/register" && body && typeof body === "object" && body.acceptedTerms === undefined) body = { ...body, acceptedTerms: true };
   const response = await fetch(`${baseUrl}${path}`, {
     method,
     headers: {
@@ -420,4 +422,18 @@ test("orders notify the pharmacy and the patient", { skip }, async () => {
   assert.equal((await request("GET", "/notifications", undefined, patient)).body.unreadCount, 1);
   await request("PATCH", "/notifications/read-all", undefined, patient);
   assert.equal((await request("GET", "/notifications", undefined, patient)).body.unreadCount, 0);
+});
+
+test("sign-up requires accepting the Terms and records the version", { skip }, async () => {
+  const account = {
+    fullName: "Terms Reader", email: "terms@example.com", mobile: "9876511112", password: "terms-password", role: "patient",
+    profile: { address: "12 Test Street", city: "Gorakhpur", state: "UP", pincode: "273001" },
+  };
+  const refused = await request("POST", "/auth/register", { ...account, acceptedTerms: false });
+  assert.equal(refused.status, 400);
+  assert.match(refused.body.errors.join(" "), /Terms of Service/);
+  assert.equal((await request("POST", "/auth/register", account)).status, 201);
+  const saved = await User.findOne({ email: "terms@example.com" }).lean();
+  assert.ok(saved.termsAcceptedAt instanceof Date);
+  assert.match(saved.termsVersion, /^\d{4}-\d{2}-\d{2}$/);
 });

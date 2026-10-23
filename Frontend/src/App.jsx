@@ -27,6 +27,8 @@ const AdminPanel = lazy(() => import("./Pages/AdminPanel.jsx"));
 const DoctorDashboard = lazy(() => import("./Pages/DoctorDashboard.jsx"));
 const ForgotPassword = lazy(() => import("./Pages/ForgotPassword.jsx"));
 const ResetPassword = lazy(() => import("./Pages/ResetPassword.jsx"));
+const Privacy = lazy(() => import("./Pages/Privacy.jsx"));
+const Terms = lazy(() => import("./Pages/Terms.jsx"));
 const NotFound = lazy(() => import("./Pages/NotFound.jsx"));
 
 const PageLoading = () => (
@@ -53,6 +55,8 @@ const App = () => (
               <Route path="/cart" element={<Cart />} />
               <Route path="/ai-assistant" element={<AIAssistant />} />
               <Route path="/about" element={<About />} />
+                <Route path="/privacy" element={<Privacy />} />
+                <Route path="/terms" element={<Terms />} />
               <Route path="/profile" element={<Profile />} />
               <Route path="/my-orders" element={<MyOrders />} />
                 <Route path="/my-orders/:orderId/track" element={<TrackOrder />} />

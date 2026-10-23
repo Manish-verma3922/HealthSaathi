@@ -43,6 +43,10 @@ describe("registration", () => {
       target: { value: "first-password" },
     });
     fireEvent.submit(container.querySelector("form"));
+    expect(screen.getByRole("alert")).toHaveTextContent("Please accept the Terms of Service");
+
+    fireEvent.click(screen.getByRole("checkbox", { name: /I agree to the Terms of Service/ }));
+    fireEvent.submit(container.querySelector("form"));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Registration details were rejected.",

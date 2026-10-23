@@ -3,7 +3,7 @@ import PatientProfile from "../models/PatientProfile.js";
 import DoctorProfile from "../models/DoctorProfile.js";
 import MedicalStoreProfile from "../models/MedicalStoreProfile.js";
 import DeliveryBoyProfile from "../models/DeliveryBoyProfile.js";
-import { createAccessToken, validateCredentials } from "../utils/auth.js";
+import { LEGAL_VERSION, createAccessToken, validateCredentials } from "../utils/auth.js";
 import { validateProfileImage } from "../utils/image.js";
 import { createHash, randomBytes } from "node:crypto";
 import { clientUrl, renderEmail, sendEmail } from "../utils/email.js";
@@ -47,6 +47,7 @@ export const register = async (req, res, next) => {
   const errors = validateCredentials(body);
   const imageError = body.profileImage === undefined ? "" : validateProfileImage(body.profileImage);
   if (imageError) errors.push(imageError);
+  if (body.acceptedTerms !== true) errors.push("Please accept the Terms of Service and Privacy Policy.");
   if (errors.length) return res.status(400).json({ message: "Please check the registration details.", errors });
 
   let user;
@@ -58,6 +59,8 @@ export const register = async (req, res, next) => {
       password: body.password,
       role: body.role,
       profileImage: body.profileImage || "",
+      termsAcceptedAt: new Date(),
+      termsVersion: LEGAL_VERSION,
     });
 
     const profileFields = pickFields(body.profile || {}, [

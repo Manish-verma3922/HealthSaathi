@@ -47,6 +47,7 @@ const Register = () => {
   });
 
   const [profileImage, setProfileImage] = useState("");
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [formNotice, setFormNotice] = useState("");
   const [formError, setFormError] = useState("");
 
@@ -113,6 +114,12 @@ const Register = () => {
       return;
     }
 
+    if (!acceptedTerms) {
+      setFormError("Please accept the Terms of Service and Privacy Policy to continue.");
+      setFormNotice("");
+      return;
+    }
+
     const commonFields = ["fullName", "email", "mobile", "password"];
     const roleFields = {
       patient: ["dateOfBirth", "gender", "address", "city", "state", "pincode"],
@@ -162,6 +169,7 @@ const Register = () => {
         role,
         profile,
         ...(profileImage ? { profileImage } : {}),
+        acceptedTerms: true,
       });
       navigate("/");
     } catch (error) {
@@ -766,6 +774,27 @@ const Register = () => {
                 />
               </div>
             </div>
+
+            {/* ================= TERMS ================= */}
+
+            <label className="mt-8 flex items-start gap-3 text-sm text-slate-700">
+              <input
+                type="checkbox"
+                checked={acceptedTerms}
+                onChange={(event) => {
+                  setAcceptedTerms(event.target.checked);
+                  setFormError("");
+                }}
+                className="mt-0.5 h-4 w-4 shrink-0 accent-blue-600"
+              />
+              <span>
+                I am 18 or older and I agree to the{" "}
+                <Link to="/terms" target="_blank" className="font-semibold text-blue-700 underline">Terms of Service</Link>
+                {" "}and{" "}
+                <Link to="/privacy" target="_blank" className="font-semibold text-blue-700 underline">Privacy Policy</Link>
+                , including the use of my health information to provide the service.
+              </span>
+            </label>
 
             {/* ================= SUBMIT ================= */}
 

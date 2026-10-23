@@ -28,6 +28,8 @@ let patientToken;
 const razorpayCalls = [];
 
 const request = async (method, path, body, token, headers = {}) => {
+  // Sign-ups in tests accept the Terms unless a test says otherwise.
+  if (path === "/auth/register" && body && typeof body === "object" && body.acceptedTerms === undefined) body = { ...body, acceptedTerms: true };
   const response = await fetch(`${baseUrl}${path}`, {
     method,
     headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}), ...headers },

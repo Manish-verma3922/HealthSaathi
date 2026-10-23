@@ -48,6 +48,8 @@ const SiteFooter = () => (
           <li><Link className="transition hover:text-white" to="/login">Sign in</Link></li>
           <li><Link className="transition hover:text-white" to="/register">Create account</Link></li>
           <li><Link className="transition hover:text-white" to="/about">How it works</Link></li>
+          <li><Link className="transition hover:text-white" to="/privacy">Privacy Policy</Link></li>
+          <li><Link className="transition hover:text-white" to="/terms">Terms of Service</Link></li>
         </ul>
       </div>
 
