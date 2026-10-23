@@ -12,6 +12,10 @@ vi.mock("../api/client.js", () => ({
   api: { get: vi.fn(), post: vi.fn() },
 }));
 
+// The picker opens on today; the fixture offers 10:00 and 10:20 IST, the second already booked.
+const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+const slotStarts = [`${today}T04:30:00.000Z`, `${today}T04:50:00.000Z`];
+
 describe("doctor directory", () => {
   afterEach(cleanup);
 
@@ -20,7 +24,7 @@ describe("doctor directory", () => {
     vi.clearAllMocks();
     setupApiFixtures(api);
     api.post.mockResolvedValue({
-      appointment: { _id: "appointment-1" },
+      appointment: { _id: "appointment-1", scheduledAt: slotStarts[0] },
     });
   });
 
@@ -62,24 +66,22 @@ describe("doctor directory", () => {
     );
     expect(screen.getByRole("heading", { name: "Request an appointment" }))
       .toBeInTheDocument();
-    const scheduledAt = new Date(
-      Date.now() + 60 * 60 * 1000 - new Date().getTimezoneOffset() * 60_000,
-    )
-      .toISOString()
-      .slice(0, 16);
-    fireEvent.change(screen.getByLabelText("Preferred date and time"), {
-      target: { value: scheduledAt },
-    });
     const submitButton = screen.getByRole("button", { name: "Submit request" });
+    expect(submitButton).toBeDisabled();
+    fireEvent.click(await screen.findByRole("button", { name: "10:00 am" }));
+    expect(screen.getByRole("button", { name: "10:20 am" })).toBeDisabled();
     expect(submitButton).toBeEnabled();
-    fireEvent.submit(screen.getByLabelText("Preferred date and time").closest("form"));
+    fireEvent.click(screen.getByText("Online call"));
+    fireEvent.click(submitButton);
 
-    expect(await screen.findByRole("status")).toHaveTextContent(
-      "Appointment request appointment-1 submitted",
-    );
+    expect(await screen.findByText(/Appointment requested with Dr. Asha Verma/)).toBeInTheDocument();
     expect(api.post).toHaveBeenCalledWith(
       "/appointments",
-      expect.objectContaining({ doctorId: "64c000000000000000000001" }),
+      expect.objectContaining({
+        doctorId: "64c000000000000000000001",
+        scheduledAt: slotStarts[0],
+        consultationMode: "online",
+      }),
       { token: "test-token" },
     );
   });

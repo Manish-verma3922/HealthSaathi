@@ -10,7 +10,12 @@ const styles = {
   cancelled: "bg-slate-100 text-slate-600 ring-slate-200",
 };
 
-const statusLabels = {
+const appointmentLabels = {
+  requested: "Awaiting confirmation",
+  rejected: "Declined",
+};
+
+const orderLabels = {
   requested: "Waiting for pharmacy",
   accepted: "Finding delivery partner",
   assigned: "Rider on the way to store",
@@ -18,13 +23,14 @@ const statusLabels = {
   delivered: "Delivered",
 };
 
-const StatusBadge = ({ status }) => (
+// kind: "order" (default) or "appointment"; statuses without a label show as-is.
+const StatusBadge = ({ status, kind = "order" }) => (
   <span
     className={`inline-flex rounded-full px-3 py-1 text-xs font-bold capitalize ring-1 ${
       styles[status] ?? styles.cancelled
     }`}
   >
-    {statusLabels[status] ?? status}
+    {(kind === "appointment" ? appointmentLabels : orderLabels)[status] ?? status}
   </span>
 );
 

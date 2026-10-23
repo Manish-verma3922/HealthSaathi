@@ -97,6 +97,21 @@ revoke already-issued tokens.
 - Payments, live inventory reservation, prescription upload/verification,
   delivery assignment/tracking, and AI assistant integration are not included.
 
+## Doctors and appointments
+
+Doctors set weekly consulting hours in Indian Standard Time; patients can book
+only a free slot inside those hours, up to 30 days ahead. A database index
+guarantees one open booking per doctor per slot.
+
+| Method | Route | Authentication | Purpose |
+| --- | --- | --- | --- |
+| GET | `/doctors/:doctorId/slots?date=YYYY-MM-DD` | No | The doctor's slots that day, each with `isAvailable` |
+| GET · PUT | `/doctor/availability` | Doctor token | Read or replace `{ slotMinutes, weekly: [{ day, start, end }] }` (day 0 = Sunday) |
+| GET | `/doctor/appointments?status=&from=&to=` | Doctor token | The doctor's appointments with patient contact |
+| PATCH | `/doctor/appointments/:id/confirm` · `reject` | Doctor token | Answer a request (`reject` takes an optional `reason`) |
+| PATCH | `/doctor/appointments/:id/cancel` | Doctor token | Cancel a confirmed visit; `reason` is required |
+| PATCH | `/doctor/appointments/:id/complete` | Doctor token | After the visit time, complete it with optional advice (`note`) shown to the patient |
+
 ## Admin
 
 Admins cannot register through the website. Create one from `Backend/`:

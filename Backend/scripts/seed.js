@@ -58,6 +58,14 @@ const doctors = [
   clinicName: `${name.replace("Dr. ", "")} Clinic (sample)`,
   clinicAddress: "Sample clinic address",
   profileImage: `https://images.unsplash.com/photo-${imageId}?auto=format&fit=crop&w=800&q=80`,
+  // Monday–Saturday, 10:00–13:00 and 17:00–20:00 IST, 20-minute slots.
+  availability: {
+    slotMinutes: 20,
+    weekly: [1, 2, 3, 4, 5, 6].flatMap((day) => [
+      { day, start: "10:00", end: "13:00" },
+      { day, start: "17:00", end: "20:00" },
+    ]),
+  },
   isListed: true,
   isDemo: true,
 }));

@@ -5,6 +5,7 @@ import Navbar from "../components/Navbar";
 import DoctorCard from "../components/DoctorCard";
 import { useAuth } from "../context/useAuth";
 import { api } from "../api/client";
+import SlotPicker from "../components/SlotPicker";
 
 const feeOptions = [
   { label: "Any price", value: "" },
@@ -141,9 +142,8 @@ const Doctors = () => {
   const [scheduledAt, setScheduledAt] = useState("");
   const [bookingError, setBookingError] = useState("");
   const [isSubmittingBooking, setIsSubmittingBooking] = useState(false);
-  const [minimumBookingDateTime] = useState(
-    () => new Date(Date.now() + 60_000).toISOString().slice(0, 16),
-  );
+  const [consultationMode, setConsultationMode] = useState("in_person");
+  const [patientNote, setPatientNote] = useState("");
 
   useEffect(() => {
     const controller = new AbortController();
@@ -258,6 +258,8 @@ const Doctors = () => {
     setBookingNotice("");
     setBookingError("");
     setScheduledAt("");
+    setConsultationMode("in_person");
+    setPatientNote("");
     setBookingDoctor(doctor);
   };
 
@@ -269,10 +271,17 @@ const Doctors = () => {
     try {
       const { appointment } = await api.post("/appointments", {
         doctorId: bookingDoctor.id,
-        scheduledAt: new Date(scheduledAt).toISOString(),
+        scheduledAt,
+        consultationMode,
+        patientNote: patientNote.trim(),
       }, { token });
+      const when = new Date(appointment.scheduledAt).toLocaleString("en-IN", {
+        timeZone: "Asia/Kolkata",
+        dateStyle: "medium",
+        timeStyle: "short",
+      });
       setBookingNotice(
-        `Appointment request ${appointment._id} submitted for ${bookingDoctor.name}. It is waiting for doctor confirmation.`,
+        `Appointment requested with ${bookingDoctor.name} for ${when}. You will see it confirmed once the doctor accepts.`,
       );
       setBookingDoctor(null);
     } catch (error) {
@@ -346,7 +355,7 @@ const Doctors = () => {
           </p>
         )}
         {bookingDoctor && (
-          <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/50 p-4">
+          <div className="fixed inset-0 z-[60] flex items-start justify-center overflow-y-auto bg-slate-950/50 p-4 sm:items-center">
             <form
               onSubmit={handleAppointmentSubmit}
               className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl"
@@ -371,19 +380,40 @@ const Doctors = () => {
                   {bookingError}
                 </p>
               )}
-              <label className="mt-5 block text-sm font-semibold text-slate-700">
-                Preferred date and time
-                <input
-                  type="datetime-local"
-                  required
-                  min={minimumBookingDateTime}
-                  value={scheduledAt}
-                  onChange={(event) => setScheduledAt(event.target.value)}
-                  className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-3"
+              <div className="mt-5">
+                <SlotPicker doctorId={bookingDoctor.id} value={scheduledAt} onChange={setScheduledAt} />
+              </div>
+              <fieldset className="mt-4">
+                <legend className="text-sm font-semibold text-slate-700">Consultation</legend>
+                <div className="mt-2 flex gap-2">
+                  {[["in_person", "At clinic"], ["online", "Online call"]].map(([mode, label]) => (
+                    <label key={mode} className={`cursor-pointer rounded-xl border px-3 py-2 text-sm ${consultationMode === mode ? "border-blue-600 bg-blue-50 text-blue-800" : "border-slate-200"}`}>
+                      <input
+                        type="radio"
+                        name="consultation-mode"
+                        value={mode}
+                        checked={consultationMode === mode}
+                        onChange={() => setConsultationMode(mode)}
+                        className="sr-only"
+                      />
+                      {label}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+              <label className="mt-4 block text-sm font-semibold text-slate-700">
+                Reason for visit (optional)
+                <textarea
+                  rows={2}
+                  maxLength={1000}
+                  value={patientNote}
+                  onChange={(event) => setPatientNote(event.target.value)}
+                  placeholder="e.g. fever for 3 days"
+                  className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2 font-normal"
                 />
               </label>
               <p className="mt-3 text-xs leading-5 text-slate-500">
-                This submits a request only. It is not confirmed until the doctor accepts it.
+                The doctor confirms or declines your request. You can follow it in My Appointments.
               </p>
               <div className="mt-5 flex justify-end gap-3">
                 <button type="button" onClick={() => setBookingDoctor(null)} className="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold">
@@ -391,7 +421,7 @@ const Doctors = () => {
                 </button>
                 <button
                   type="submit"
-                  disabled={!token || user?.role !== "patient" || isSubmittingBooking}
+                  disabled={!token || user?.role !== "patient" || !scheduledAt || isSubmittingBooking}
                   className="rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
                 >
                   {isSubmittingBooking ? "Submitting..." : "Submit request"}

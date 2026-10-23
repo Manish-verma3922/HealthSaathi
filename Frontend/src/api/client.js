@@ -43,6 +43,8 @@ export const api = {
   get: (path, options) => apiRequest(path, options),
   post: (path, body, options = {}) =>
     apiRequest(path, { ...options, method: "POST", body: JSON.stringify(body) }),
+  put: (path, body, options = {}) =>
+    apiRequest(path, { ...options, method: "PUT", body: JSON.stringify(body) }),
   patch: (path, body, options = {}) =>
     apiRequest(path, {
       ...options,

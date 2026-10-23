@@ -10,11 +10,13 @@ import {
   getPilotStations,
 } from "../controllers/catalogue.controller.js";
 import { checkServiceArea, listServiceAreas } from "../controllers/serviceArea.controller.js";
+import { getDoctorSlots } from "../controllers/appointment.controller.js";
 
 const router = express.Router();
 
 router.get("/doctors", getDoctors);
 router.get("/doctors/:doctorId", getDoctor);
+router.get("/doctors/:doctorId/slots", getDoctorSlots);
 router.get("/medicines/categories", getCategories);
 router.get("/medicines", getMedicines);
 router.get("/medicines/:medicineId", getMedicine);

@@ -24,6 +24,7 @@ const StoreOrders = lazy(() => import("./Pages/StoreOrders.jsx"));
 const StoreInventory = lazy(() => import("./Pages/StoreInventory.jsx"));
 const DeliveryDashboard = lazy(() => import("./Pages/DeliveryDashboard.jsx"));
 const AdminPanel = lazy(() => import("./Pages/AdminPanel.jsx"));
+const DoctorDashboard = lazy(() => import("./Pages/DoctorDashboard.jsx"));
 const NotFound = lazy(() => import("./Pages/NotFound.jsx"));
 
 const PageLoading = () => (
@@ -55,6 +56,7 @@ const App = () => (
                 <Route path="/store/inventory" element={<StoreInventory />} />
                 <Route path="/delivery" element={<DeliveryDashboard />} />
                 <Route path="/admin" element={<AdminPanel />} />
+                <Route path="/doctor" element={<DoctorDashboard />} />
               <Route path="/my-appointments" element={<MyAppointments />} />
               <Route path="*" element={<NotFound />} />
             </Routes>

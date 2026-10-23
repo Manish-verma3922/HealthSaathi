@@ -66,7 +66,7 @@ const MyAppointments = () => {
             </p>
             <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-950">My appointments</h1>
             <p className="mt-2 text-sm text-slate-600">
-              Appointment requests stay pending until the doctor confirms them.
+              Requests show “awaiting confirmation” until the doctor confirms or declines them.
             </p>
 
             {error && (
@@ -108,7 +108,7 @@ const MyAppointments = () => {
                           <h2 className="font-bold text-slate-950">
                             {appointment.doctor?.name ?? "Doctor unavailable"}
                           </h2>
-                          <StatusBadge status={appointment.status} />
+                          <StatusBadge status={appointment.status} kind="appointment" />
                         </div>
                         <p className="mt-1 text-sm text-slate-600">
                           {appointment.doctor?.specialization}
@@ -120,6 +120,14 @@ const MyAppointments = () => {
                           {formatDateTime(appointment.scheduledAt)} ·{" "}
                           {appointment.consultationMode === "online" ? "Online" : "In person"}
                         </p>
+                        {appointment.statusReason && (
+                          <p className="mt-2 text-sm text-red-700">Doctor’s note: {appointment.statusReason}</p>
+                        )}
+                        {appointment.doctorNote && (
+                          <p className="mt-2 rounded-lg bg-green-50 p-3 text-sm text-green-900">
+                            <strong>Doctor’s advice:</strong> {appointment.doctorNote}
+                          </p>
+                        )}
                       </div>
                       {["requested", "confirmed"].includes(appointment.status) && (
                         <button

@@ -9,6 +9,7 @@ import Medicine from "../models/Medicine.js";
 import Pharmacy from "../models/Pharmacy.js";
 import DoctorProfile from "../models/DoctorProfile.js";
 import ServiceArea from "../models/ServiceArea.js";
+import Appointment from "../models/Appointment.js";
 import User from "../models/User.js";
 
 const baseUri = process.env.TEST_MONGODB_URI;
@@ -18,6 +19,10 @@ let server;
 let baseUrl;
 let medicine;
 let doctor;
+
+// Open every day, 06:00–22:00 IST, so tests always find a future slot.
+const everyDay = { slotMinutes: 30, weekly: [0, 1, 2, 3, 4, 5, 6].map((day) => ({ day, start: "06:00", end: "22:00" })) };
+const tomorrowIst = () => new Date(Date.now() + 86_400_000 + 330 * 60_000).toISOString().slice(0, 10);
 
 const request = async (method, path, body, token) => {
   const response = await fetch(`${baseUrl}${path}`, {
@@ -54,7 +59,7 @@ before(async () => {
   await ServiceArea.create({ areaId: "gorakhpur", name: "Gorakhpur", latitude: 26.76, longitude: 83.37, radiusKm: 15 });
   const pharmacy = await Pharmacy.create({ name: "Test Pharmacy", address: "Station Road", stationId: "gorakhpur", latitude: 26.76, longitude: 83.37 });
   medicine = await Medicine.create({ name: "Paracetamol", brand: "Test", category: "Pain Relief", price: 35, originalPrice: 40, pharmacy: pharmacy._id, stockQuantity: 3 });
-  doctor = await DoctorProfile.create({ name: "Dr. Test", registrationNumber: "T-1", specialization: "ENT", qualification: "MBBS", experience: 4, consultationFee: 400, isListed: true });
+  doctor = await DoctorProfile.create({ name: "Dr. Test", registrationNumber: "T-1", specialization: "ENT", qualification: "MBBS", experience: 4, consultationFee: 400, isListed: true, availability: everyDay });
 });
 
 after(async () => {
@@ -90,7 +95,10 @@ test("patient journey: register, order with stock reservation, cancel, appointme
   assert.equal((await Medicine.findById(medicine._id)).stockQuantity, 3);
   assert.equal((await request("PATCH", `/orders/${order.body.order._id}/cancel`, undefined, token)).status, 409);
 
-  const scheduledAt = new Date(Date.now() + 86_400_000).toISOString();
+  const offSlot = new Date(Date.now() + 86_400_000).toISOString();
+  assert.equal((await request("POST", "/appointments", { doctorId: doctor._id, scheduledAt: offSlot }, token)).status, 400, "only real slots can be booked");
+  const slots = await request("GET", `/doctors/${doctor._id}/slots?date=${tomorrowIst()}`);
+  const scheduledAt = slots.body.slots.find((slot) => slot.isAvailable).startsAt;
   const booked = await request("POST", "/appointments", { doctorId: doctor._id, scheduledAt }, token);
   assert.equal(booked.status, 201);
   assert.equal((await request("POST", "/appointments", { doctorId: doctor._id, scheduledAt }, token)).status, 409);
@@ -232,4 +240,51 @@ test("admins verify stores and riders, manage areas, and block users", { skip },
   assert.equal((await request("GET", "/auth/me", undefined, rider.body.token)).status, 401, "blocked users are signed out");
   const adminUser = await User.findOne({ email: "admin@example.com" });
   assert.equal((await request("PATCH", `/admin/users/${adminUser._id}/active`, { isActive: false }, admin)).status, 400);
+});
+
+test("doctors set hours and handle appointment requests", { skip }, async () => {
+  const signup = await request("POST", "/auth/register", {
+    fullName: "Dr. Dashboard", email: "drdash@example.com", mobile: "9876544444", password: "doctor-password", role: "doctor",
+    profile: { registrationNumber: "REG-DASH", specialization: "General Physician", qualification: "MBBS", experience: 5, consultationFee: 300 },
+  });
+  const doctorToken = signup.body.token;
+  const profile = await DoctorProfile.findOneAndUpdate({ registrationNumber: "REG-DASH" }, { $set: { isListed: true } }, { returnDocument: "after" });
+
+  const closed = await request("GET", `/doctors/${profile._id}/slots?date=${tomorrowIst()}`);
+  assert.equal(closed.body.hasSchedule, false);
+  assert.equal((await request("PUT", "/doctor/availability", { slotMinutes: 7, weekly: [] }, doctorToken)).status, 400);
+  const saved = await request("PUT", "/doctor/availability", everyDay, doctorToken);
+  assert.equal(saved.status, 200);
+
+  const patient = await request("POST", "/auth/register", {
+    fullName: "Slot Patient", email: "slotpatient@example.com", mobile: "9876555555", password: "patient-password", role: "patient",
+    profile: { address: "12 Test Street", city: "Gorakhpur", state: "UP", pincode: "273001" },
+  });
+  const slots = await request("GET", `/doctors/${profile._id}/slots?date=${tomorrowIst()}`);
+  const slot = slots.body.slots.find((item) => item.isAvailable);
+  const requested = await request("POST", "/appointments", { doctorId: profile._id, scheduledAt: slot.startsAt }, patient.body.token);
+  assert.equal(requested.status, 201);
+  const after = await request("GET", `/doctors/${profile._id}/slots?date=${tomorrowIst()}`);
+  assert.equal(after.body.slots.find((item) => item.startsAt === slot.startsAt).isAvailable, false, "booked slot is no longer free");
+
+  const inbox = await request("GET", "/doctor/appointments?status=requested", undefined, doctorToken);
+  assert.equal(inbox.body.appointments[0].patient.fullName, "Slot Patient");
+  const id = requested.body.appointment._id;
+  assert.equal((await request("PATCH", `/doctor/appointments/${id}/complete`, { note: "x" }, doctorToken)).status, 409, "cannot complete before confirming");
+  const confirmed = await request("PATCH", `/doctor/appointments/${id}/confirm`, undefined, doctorToken);
+  assert.equal(confirmed.body.appointment.status, "confirmed");
+  assert.equal((await request("PATCH", `/doctor/appointments/${id}/complete`, { note: "x" }, doctorToken)).status, 409, "cannot complete a future visit");
+  assert.equal((await request("PATCH", `/doctor/appointments/${id}/cancel`, {}, doctorToken)).status, 400, "a reason is required");
+  const cancelled = await request("PATCH", `/doctor/appointments/${id}/cancel`, { reason: "Emergency surgery" }, doctorToken);
+  assert.equal(cancelled.body.appointment.statusReason, "Emergency surgery");
+  const reopened = await request("GET", `/doctors/${profile._id}/slots?date=${tomorrowIst()}`);
+  assert.equal(reopened.body.slots.find((item) => item.startsAt === slot.startsAt).isAvailable, true, "cancelled slot opens again");
+
+  // A past confirmed visit can be completed with advice for the patient.
+  const past = await Appointment.create({ patient: patient.body.user._id, doctor: profile._id, scheduledAt: new Date(Date.now() - 3_600_000), status: "confirmed" });
+  const done = await request("PATCH", `/doctor/appointments/${past._id}/complete`, { note: "Drink plenty of water." }, doctorToken);
+  assert.equal(done.body.appointment.status, "completed");
+  const mine = await request("GET", "/appointments", undefined, patient.body.token);
+  assert.equal(mine.body.appointments.find((item) => item._id === String(past._id)).doctorNote, "Drink plenty of water.");
+  assert.equal((await request("GET", "/doctor/appointments", undefined, patient.body.token)).status, 403);
 });

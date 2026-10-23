@@ -1,0 +1,24 @@
+import express from "express";
+import {
+  cancelConfirmedAppointment,
+  completeAppointment,
+  confirmAppointment,
+  getDoctorAppointments,
+  getMyAvailability,
+  loadMyDoctorProfile,
+  rejectAppointment,
+  setMyAvailability,
+} from "../controllers/doctor.controller.js";
+import { requireAuth, requireRole } from "../middleware/auth.js";
+
+const router = express.Router();
+router.use(requireAuth, requireRole("doctor"), loadMyDoctorProfile);
+router.get("/availability", getMyAvailability);
+router.put("/availability", setMyAvailability);
+router.get("/appointments", getDoctorAppointments);
+router.patch("/appointments/:appointmentId/confirm", confirmAppointment);
+router.patch("/appointments/:appointmentId/reject", rejectAppointment);
+router.patch("/appointments/:appointmentId/cancel", cancelConfirmedAppointment);
+router.patch("/appointments/:appointmentId/complete", completeAppointment);
+
+export default router;

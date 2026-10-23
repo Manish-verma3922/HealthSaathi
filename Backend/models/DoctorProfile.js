@@ -12,6 +12,16 @@ const schema = new mongoose.Schema(
     clinicName: { type: String, default: "", trim: true, maxlength: 160 },
     clinicAddress: { type: String, default: "", trim: true, maxlength: 300 },
     consultationFee: { type: Number, required: true, min: 0, max: 100000 },
+    // Weekly consulting hours in IST; patients can book only these slots.
+    availability: {
+      slotMinutes: { type: Number, default: 20 },
+      weekly: [{
+        _id: false,
+        day: { type: Number, min: 0, max: 6, required: true },
+        start: { type: String, required: true },
+        end: { type: String, required: true },
+      }],
+    },
     isListed: { type: Boolean, default: false },
     isDemo: { type: Boolean, default: false },
   },

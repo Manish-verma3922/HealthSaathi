@@ -183,6 +183,18 @@ export const setupApiFixtures = (api) => {
     if (path.startsWith("/pilot-stations")) {
       return Promise.resolve({ stations: pilotStations });
     }
+    if (/^\/doctors\/[^/]+\/slots/.test(path)) {
+      // Two morning slots on any requested day; the second is already booked.
+      const date = new URLSearchParams(path.split("?")[1]).get("date");
+      return Promise.resolve({
+        date,
+        hasSchedule: true,
+        slots: [
+          { startsAt: `${date}T04:30:00.000Z`, isAvailable: true },
+          { startsAt: `${date}T04:50:00.000Z`, isAvailable: false },
+        ],
+      });
+    }
     if (path.startsWith("/doctors")) {
       const query = new URLSearchParams(path.split("?")[1] || "");
       const search = query.get("search")?.toLowerCase();

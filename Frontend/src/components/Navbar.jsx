@@ -73,6 +73,10 @@ const Navbar = () => {
       { name: "My Orders", icon: ShoppingBag, href: "/my-orders" },
       { name: "AI Assistant", icon: Bot, href: "/ai-assistant" },
     ],
+    doctor: [
+      { name: "Doctor Dashboard", icon: CalendarDays, href: "/doctor" },
+      { name: "My Profile", icon: User, href: "/profile" },
+    ],
     medical_store: [
       { name: "Store Orders", icon: Store, href: "/store/orders" },
       { name: "Inventory", icon: Pill, href: "/store/inventory" },

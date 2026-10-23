@@ -11,6 +11,7 @@ import locationRoutes from "./routes/location.routes.js";
 import storeRoutes from "./routes/store.routes.js";
 import deliveryRoutes from "./routes/delivery.routes.js";
 import adminRoutes from "./routes/admin.routes.js";
+import doctorRoutes from "./routes/doctor.routes.js";
 import errorHandler from "./middleware/errorHandler.js";
 import requestLogger from "./middleware/requestLogger.js";
 
@@ -61,6 +62,7 @@ app.use("/api/location", locationRoutes);
 app.use("/api/store", storeRoutes);
 app.use("/api/delivery", deliveryRoutes);
 app.use("/api/admin", adminRoutes);
+app.use("/api/doctor", doctorRoutes);
 app.use((_req, res) => res.status(404).json({ message: "API route not found." }));
 app.use(errorHandler);
 

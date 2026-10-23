@@ -12,8 +12,20 @@ const schema = new mongoose.Schema(
       enum: ["requested", "confirmed", "rejected", "cancelled", "completed"],
       default: "requested",
     },
+    // Shown to the patient when the doctor rejects or cancels.
+    statusReason: { type: String, default: "", trim: true, maxlength: 300 },
+    // Advice the doctor shares with the patient when completing the consultation.
+    doctorNote: { type: String, default: "", trim: true, maxlength: 2000 },
+    respondedAt: Date,
+    completedAt: Date,
   },
   { timestamps: true },
+);
+
+// One open booking per doctor per slot, even when two patients book at the same instant.
+schema.index(
+  { doctor: 1, scheduledAt: 1 },
+  { unique: true, partialFilterExpression: { status: { $in: ["requested", "confirmed"] } } },
 );
 
 export default mongoose.model("Appointment", schema);
