@@ -2,6 +2,7 @@ import "dotenv/config";
 import mongoose from "mongoose";
 import app from "./app.js";
 import connectDB from "./config/db.js";
+import { expireUnpaidOrders } from "./utils/payments.js";
 
 const validateEnvironment = () => {
   const problems = [];
@@ -23,6 +24,12 @@ const startServer = async () => {
   await connectDB();
   const port = Number(process.env.PORT || 5000);
   const server = app.listen(port, () => console.log(`Health Saathi API listening on port ${port}`));
+
+  // Drop online orders whose payment was never finished, returning their stock.
+  const expiryTimer = setInterval(() => {
+    expireUnpaidOrders().catch((error) => console.error("Order expiry failed:", error.message));
+  }, 60_000);
+  expiryTimer.unref();
 
   // Finish in-flight requests, then close the database, when the host stops the process.
   const shutdown = (signal) => {

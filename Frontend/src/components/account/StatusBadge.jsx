@@ -1,4 +1,5 @@
 const styles = {
+  payment_pending: "bg-amber-50 text-amber-800 ring-amber-200",
   requested: "bg-amber-50 text-amber-800 ring-amber-200",
   confirmed: "bg-blue-50 text-blue-800 ring-blue-200",
   accepted: "bg-blue-50 text-blue-800 ring-blue-200",
@@ -16,6 +17,7 @@ const appointmentLabels = {
 };
 
 const orderLabels = {
+  payment_pending: "Payment pending",
   requested: "Waiting for pharmacy",
   accepted: "Finding delivery partner",
   assigned: "Rider on the way to store",

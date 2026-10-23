@@ -6,6 +6,7 @@ import SignInRequired from "../components/account/SignInRequired";
 import StatusBadge from "../components/account/StatusBadge";
 import OrderProgress from "../components/delivery/OrderProgress";
 import TrackingMap from "../components/delivery/TrackingMap";
+import PaymentInfo from "../components/account/PaymentInfo";
 import { useAuth } from "../context/useAuth";
 import { usePolling } from "../hooks/usePolling";
 import { api } from "../api/client";
@@ -104,6 +105,12 @@ const TrackOrder = () => {
                       <p className="mt-3 flex justify-between border-t border-slate-100 pt-3 text-sm font-bold">
                         <span>Total</span><span>₹{order.subtotal}</span>
                       </p>
+                      <PaymentInfo order={order} className="mt-1 block" />
+                      {order.status === "payment_pending" && (
+                        <Link to="/my-orders" className="mt-2 inline-block text-sm font-semibold text-blue-700 underline">
+                          Finish payment in My Orders
+                        </Link>
+                      )}
                     </section>
                   </aside>
                 </div>

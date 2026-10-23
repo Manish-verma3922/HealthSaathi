@@ -97,6 +97,28 @@ revoke already-issued tokens.
 - Payments, live inventory reservation, prescription upload/verification,
   delivery assignment/tracking, and AI assistant integration are not included.
 
+## Payments
+
+Customers choose **cash on delivery** or **online payment through Razorpay**
+(`paymentMethod: "cod" | "online"` on `POST /orders`).
+
+- **Cash on delivery** orders go straight to the pharmacy. The rider must send
+  `cashCollected: true` with the delivery code, which marks the order paid.
+- **Online** orders start as `payment_pending` and stay hidden from the
+  pharmacy until paid. `POST /orders` returns `checkout` details for Razorpay
+  Checkout; the browser then calls `POST /orders/:id/payment/verify` with
+  Razorpay's `razorpayOrderId`, `razorpayPaymentId` and `signature`, which the
+  API checks with HMAC-SHA256. `POST /orders/:id/payment` reopens checkout.
+- The webhook `POST /payments/razorpay/webhook` (signed with
+  `RAZORPAY_WEBHOOK_SECRET`) confirms payments even if the browser closes, and
+  records completed refunds.
+- Unpaid online orders expire after 30 minutes and release their stock.
+- Rejected or cancelled paid orders are refunded automatically
+  (`paymentStatus`: `refund_pending` → `refunded`, or `refund_failed` for
+  manual follow-up).
+- `GET /payments/config` tells the website which methods are available. Online
+  payment is off until `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` are set.
+
 ## Doctors and appointments
 
 Doctors set weekly consulting hours in Indian Standard Time; patients can book

@@ -54,6 +54,7 @@ import { distanceInKm } from "../utils/geo";
 
 import MedicineCard from "../components/medical/MedicineCard";
 import ServiceUnavailable from "../components/ServiceUnavailable";
+import { payForOrder } from "../utils/razorpayCheckout";
 import MedicalStoreCard from "../components/medical/MedicalStoreCard";
 import MedicineSearch from "../components/medical/MedicineSearch";
 import MedicalFilter from "../components/medical/MedicalFilter";
@@ -100,6 +101,16 @@ const Medicines = () => {
     () => searchParams.get("checkout") === "1",
   );
   const [deliveryMode, setDeliveryMode] = useState("address");
+  const [paymentMethod, setPaymentMethod] = useState("cod");
+  const [isOnlinePaymentAvailable, setIsOnlinePaymentAvailable] = useState(false);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    api.get("/payments/config", { signal: controller.signal })
+      .then(({ methods }) => setIsOnlinePaymentAvailable(Boolean(methods?.online)))
+      .catch(() => setIsOnlinePaymentAvailable(false));
+    return () => controller.abort();
+  }, []);
   const [deliveryAddress, setDeliveryAddress] = useState("");
   const [selectedStationId, setSelectedStationId] = useState("");
   const [trainNumber, setTrainNumber] = useState("");
@@ -408,7 +419,7 @@ const Medicines = () => {
     setCartError("");
     setOrderMessage("");
     try {
-      const { order } = await api.post("/orders", {
+      const { order, checkout } = await api.post("/orders", {
         items: cart.map((item) => ({
           medicineId: String(item.id),
           quantity: item.quantity,
@@ -427,14 +438,25 @@ const Medicines = () => {
               coachNumber: coachNumber.trim(),
               trainArrival: new Date(trainArrival).toISOString(),
             },
+        paymentMethod,
       }, { token });
+      // The order now exists (and holds its stock), so the cart is done either way.
       setDemoOrderPlaced(true);
       setLastOrderId(order._id);
-      setOrderMessage(
-        "Order placed! The pharmacy will confirm it shortly, then a nearby delivery partner picks it up.",
-      );
       clearCart();
       setShowCheckout(false);
+      if (checkout) {
+        try {
+          await payForOrder({ orderId: order._id, checkout, token });
+          setOrderMessage("Payment received! The pharmacy will confirm your order shortly.");
+        } catch (paymentError) {
+          setOrderMessage(paymentError.message);
+        }
+      } else {
+        setOrderMessage(
+          `Order placed! Keep ₹${order.subtotal} ready for cash on delivery. The pharmacy will confirm it shortly.`,
+        );
+      }
     } catch (error) {
       setCartError(error.message);
     } finally {
@@ -862,10 +884,37 @@ const Medicines = () => {
                   </div>
                 )}
 
-                <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-950">
+                <fieldset>
+                  <legend className="font-semibold text-slate-900">Payment</legend>
+                  <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                    {[
+                      ["cod", "Cash on delivery", `Pay ₹${cartTotal} in cash when the medicines arrive.`, true],
+                      ["online", "Pay online", isOnlinePaymentAvailable ? "UPI, cards, netbanking and wallets via Razorpay." : "Not available right now.", isOnlinePaymentAvailable],
+                    ].map(([method, title, hint, enabled]) => (
+                      <label
+                        key={method}
+                        className={`rounded-2xl border p-4 ${!enabled ? "cursor-not-allowed opacity-50" : "cursor-pointer"} ${paymentMethod === method ? "border-blue-600 bg-blue-50" : "border-slate-200 bg-white"}`}
+                      >
+                        <input
+                          type="radio"
+                          name="payment-method"
+                          value={method}
+                          checked={paymentMethod === method}
+                          disabled={!enabled}
+                          onChange={() => setPaymentMethod(method)}
+                          className="sr-only"
+                        />
+                        <span className="block font-semibold text-slate-900">{title}</span>
+                        <span className="mt-1 block text-sm text-slate-600">{hint}</span>
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+
+                <div className="rounded-xl border border-blue-100 bg-blue-50 p-4 text-sm leading-6 text-blue-950">
                   The pharmacy confirms your order, then a nearby delivery
-                  partner picks it up and you can track it live. Online payment
-                  and prescription upload are not available yet.
+                  partner picks it up and you can track it live. Prescription
+                  upload is not available yet.
                 </div>
 
                 {requiresPrescription && (
@@ -928,10 +977,12 @@ const Medicines = () => {
                     className="rounded-xl bg-blue-700 px-6 py-3 font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:bg-slate-300"
                   >
                     {isSubmittingOrder
-                      ? "Saving order request..."
+                      ? "Placing order..."
                       : demoOrderPlaced
-                        ? "Order request saved"
-                        : "Submit order request"}
+                        ? "Order placed"
+                        : paymentMethod === "online"
+                          ? `Pay ₹${cartTotal} & place order`
+                          : `Place order · ₹${cartTotal}`}
                   </button>
                   {requiresPrescription && (
                     <p role="status" className="text-sm text-amber-800">

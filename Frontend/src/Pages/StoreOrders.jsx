@@ -4,6 +4,7 @@ import Navbar from "../components/Navbar";
 import SignInRequired from "../components/account/SignInRequired";
 import StatusBadge from "../components/account/StatusBadge";
 import TrackingMap from "../components/delivery/TrackingMap";
+import PaymentInfo from "../components/account/PaymentInfo";
 import { useAuth } from "../context/useAuth";
 import { usePolling } from "../hooks/usePolling";
 import { api } from "../api/client";
@@ -129,7 +130,10 @@ const StoreOrders = () => {
                       {order.rejectionReason && <p className="mt-2 text-sm text-red-700">Reason: {order.rejectionReason}</p>}
 
                       <div className="mt-4 flex flex-wrap items-center gap-3">
-                        <span className="mr-auto font-bold text-slate-950">₹{order.subtotal}</span>
+                        <span className="mr-auto">
+                          <span className="font-bold text-slate-950">₹{order.subtotal}</span>{" "}
+                          <PaymentInfo order={order} />
+                        </span>
                         {order.status === "requested" && (
                           <>
                             <button type="button" disabled={busyId === order._id} onClick={() => reject(order._id)} className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50 disabled:opacity-60">

@@ -5,6 +5,8 @@ import {
   getMyOrder,
   getMyOrderTracking,
   cancelMyOrder,
+  resumeMyPayment,
+  verifyMyPayment,
 } from "../controllers/order.controller.js";
 import { requireAuth, requireRole } from "../middleware/auth.js";
 
@@ -15,5 +17,7 @@ router.post("/", createOrder);
 router.get("/:orderId", getMyOrder);
 router.get("/:orderId/tracking", getMyOrderTracking);
 router.patch("/:orderId/cancel", cancelMyOrder);
+router.post("/:orderId/payment", resumeMyPayment);
+router.post("/:orderId/payment/verify", verifyMyPayment);
 
 export default router;

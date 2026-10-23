@@ -63,3 +63,45 @@ describe("my orders", () => {
     expect(screen.queryByRole("button", { name: "Cancel order" })).not.toBeInTheDocument();
   });
 });
+
+describe("paying for a pending online order", () => {
+  afterEach(() => {
+    cleanup();
+    delete window.Razorpay;
+  });
+
+  it("opens Razorpay, verifies the payment and shows it as paid", async () => {
+    localStorage.clear();
+    vi.clearAllMocks();
+    localStorage.setItem("healthSaathiAuth", JSON.stringify({ token: "test-token", user: patient }));
+    const pending = { ...order, status: "payment_pending", paymentMethod: "online", paymentStatus: "unpaid" };
+    api.get.mockImplementation((path) =>
+      Promise.resolve(path === "/auth/me" ? { user: patient } : { orders: [pending] }));
+    api.post.mockImplementation((path) => Promise.resolve(
+      path.endsWith("/payment/verify")
+        ? { order: { ...pending, status: "requested", paymentStatus: "paid" } }
+        : { checkout: { keyId: "rzp_test", razorpayOrderId: "order_rzp_1", amount: 7000, currency: "INR" } },
+    ));
+    // Stand-in for Razorpay Checkout that approves the payment straight away.
+    window.Razorpay = vi.fn(function Razorpay(options) {
+      this.on = vi.fn();
+      this.open = () => options.handler({
+        razorpay_order_id: options.order_id,
+        razorpay_payment_id: "pay_1",
+        razorpay_signature: "signature",
+      });
+    });
+    renderPage();
+
+    fireEvent.click(await screen.findByRole("button", { name: "Pay now" }));
+
+    expect(await screen.findByText("Paid online")).toBeInTheDocument();
+    expect(window.Razorpay).toHaveBeenCalledWith(expect.objectContaining({ key: "rzp_test", order_id: "order_rzp_1", amount: 7000 }));
+    expect(api.post).toHaveBeenCalledWith(
+      "/orders/order-1/payment/verify",
+      { razorpayOrderId: "order_rzp_1", razorpayPaymentId: "pay_1", signature: "signature" },
+      { token: "test-token" },
+    );
+    expect(screen.queryByRole("button", { name: "Pay now" })).not.toBeInTheDocument();
+  });
+});

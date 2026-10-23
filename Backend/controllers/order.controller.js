@@ -8,6 +8,13 @@ import { getCoordinates } from "../utils/geo.js";
 import { findServiceArea } from "../utils/serviceArea.js";
 import { adjustStock, reserveStock } from "../utils/stock.js";
 import { buildTracking } from "../utils/tracking.js";
+import { PAYMENT_WINDOW_MS, markOnlineOrderPaid, refundIfPaid } from "../utils/payments.js";
+import {
+  createPaymentOrder,
+  isOnlinePaymentEnabled,
+  isValidCheckoutSignature,
+  publicKeyId,
+} from "../utils/razorpay.js";
 
 const PHARMACY_FIELDS = "name address city phone latitude longitude";
 const PARTNER_FIELDS = "fullName mobile";
@@ -18,9 +25,26 @@ const findMyOrder = (req) =>
     .populate("pharmacy", PHARMACY_FIELDS)
     .populate("deliveryPartner", PARTNER_FIELDS);
 
+// What the browser needs to open Razorpay Checkout for a pending order.
+const checkoutDetails = (order, user) => ({
+  keyId: publicKeyId(),
+  razorpayOrderId: order.payment.razorpayOrderId,
+  amount: Math.round(order.subtotal * 100),
+  currency: "INR",
+  expiresAt: order.payment.expiresAt,
+  prefill: { name: user.fullName, email: user.email, contact: user.mobile },
+});
+
 export const createOrder = async (req, res, next) => {
   try {
     const { items, delivery } = req.body || {};
+    const paymentMethod = req.body?.paymentMethod ?? "cod";
+    if (!["cod", "online"].includes(paymentMethod)) {
+      return res.status(400).json({ message: "Choose cash on delivery or online payment." });
+    }
+    if (paymentMethod === "online" && !isOnlinePaymentEnabled()) {
+      return res.status(422).json({ message: "Online payment is not available right now. Please choose cash on delivery." });
+    }
     if (!Array.isArray(items) || items.length === 0 || items.length > 20) {
       return res.status(400).json({ message: "An order must contain between 1 and 20 different items." });
     }
@@ -143,19 +167,44 @@ export const createOrder = async (req, res, next) => {
       items: orderItems,
       subtotal,
       delivery: normalizedDelivery,
-      status: "requested",
+      // Online orders wait for payment before the pharmacy sees them.
+      status: paymentMethod === "online" ? "payment_pending" : "requested",
       deliveryCode: String(randomInt(1000, 10000)),
+      paymentMethod,
       paymentStatus: "unpaid",
+      ...(paymentMethod === "online" && { payment: { expiresAt: new Date(Date.now() + PAYMENT_WINDOW_MS) } }),
       isDemo: pharmacy.isDemo,
     }).catch(async (error) => {
       await adjustStock(orderItems, 1);
       throw error;
     });
 
+    if (paymentMethod === "online") {
+      try {
+        const razorpayOrder = await createPaymentOrder({
+          amount: subtotal,
+          receipt: String(created._id),
+          notes: { orderId: String(created._id) },
+        });
+        created.payment.razorpayOrderId = razorpayOrder.id;
+        await created.save();
+      } catch (error) {
+        created.status = "cancelled";
+        created.rejectionReason = "Online payment could not be started.";
+        await created.save();
+        await adjustStock(orderItems, 1);
+        console.error("Razorpay order creation failed:", error.message);
+        return res.status(502).json({ message: "Online payment could not be started. Please try again or choose cash on delivery." });
+      }
+    }
+
     const order = await Order.findById(created._id).select("+deliveryCode").populate("pharmacy", PHARMACY_FIELDS);
     return res.status(201).json({
-      message: "Order placed. The pharmacy will confirm it shortly.",
+      message: paymentMethod === "online"
+        ? "Complete the payment to send your order to the pharmacy."
+        : "Order placed. The pharmacy will confirm it shortly.",
       order,
+      ...(paymentMethod === "online" && { checkout: checkoutDetails(order, req.user) }),
     });
   } catch (error) {
     return next(error);
@@ -209,7 +258,7 @@ export const cancelMyOrder = async (req, res, next) => {
       return res.status(400).json({ message: "Order identifier is invalid." });
     }
     const order = await Order.findOneAndUpdate(
-      { _id: req.params.orderId, customer: req.user._id, status: "requested" },
+      { _id: req.params.orderId, customer: req.user._id, status: { $in: ["payment_pending", "requested"] } },
       { $set: { status: "cancelled" } },
       { returnDocument: "after" },
     ).select("+deliveryCode").populate("pharmacy", PHARMACY_FIELDS);
@@ -217,7 +266,59 @@ export const cancelMyOrder = async (req, res, next) => {
       return res.status(409).json({ message: "Orders can be cancelled only before the pharmacy accepts them." });
     }
     await adjustStock(order.items, 1);
-    return res.json({ message: "Order cancelled.", order });
+    await refundIfPaid(order);
+    return res.json({
+      message: order.paymentStatus === "unpaid" ? "Order cancelled." : "Order cancelled. Your refund has been started.",
+      order,
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+// Checkout success: verify Razorpay's signature, then release the order to the pharmacy.
+export const verifyMyPayment = async (req, res, next) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.orderId)) {
+      return res.status(400).json({ message: "Order identifier is invalid." });
+    }
+    const { razorpayOrderId, razorpayPaymentId, signature } = req.body || {};
+    const order = await Order.findOne({ _id: req.params.orderId, customer: req.user._id });
+    if (!order || order.paymentMethod !== "online") return res.status(404).json({ message: "Online order was not found." });
+    if (order.payment.razorpayOrderId !== razorpayOrderId || !razorpayPaymentId
+      || !isValidCheckoutSignature({ razorpayOrderId, razorpayPaymentId, signature })) {
+      return res.status(400).json({ message: "Payment could not be verified. If money was deducted it will be refunded automatically." });
+    }
+    await markOnlineOrderPaid(razorpayOrderId, razorpayPaymentId);
+    const updated = await findMyOrder(req).lean();
+    if (updated.status === "cancelled") {
+      return res.status(409).json({
+        message: "This order had already expired, so your payment is being refunded. Please place the order again.",
+        order: updated,
+      });
+    }
+    return res.json({ message: "Payment received. Your order is on its way to the pharmacy.", order: updated });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+// Re-open checkout for an order whose payment was not finished yet.
+export const resumeMyPayment = async (req, res, next) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.orderId)) {
+      return res.status(400).json({ message: "Order identifier is invalid." });
+    }
+    const order = await Order.findOne({
+      _id: req.params.orderId,
+      customer: req.user._id,
+      status: "payment_pending",
+      "payment.expiresAt": { $gt: new Date() },
+    });
+    if (!order?.payment?.razorpayOrderId) {
+      return res.status(409).json({ message: "This order is no longer waiting for payment." });
+    }
+    return res.json({ checkout: checkoutDetails(order, req.user) });
   } catch (error) {
     return next(error);
   }

@@ -54,6 +54,8 @@ const ActiveDelivery = ({ order, token, onChange }) => {
   const { data } = usePolling(load, 10_000);
   const tracking = data?.tracking;
   const [code, setCode] = useState("");
+  const [cashCollected, setCashCollected] = useState(false);
+  const isCashOrder = order.paymentMethod !== "online";
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const nextStop = order.status === "assigned" ? tracking?.store : tracking?.destination;
@@ -119,10 +121,18 @@ const ActiveDelivery = ({ order, token, onChange }) => {
           <form
             onSubmit={(event) => {
               event.preventDefault();
-              run("deliver", { code });
+              run("deliver", { code, ...(isCashOrder && { cashCollected }) });
             }}
-            className="flex gap-2"
+            className="flex flex-wrap items-center gap-2"
           >
+            {isCashOrder ? (
+              <label className="flex w-full items-center gap-2 rounded-xl bg-amber-50 p-3 text-sm font-semibold text-amber-900">
+                <input type="checkbox" checked={cashCollected} onChange={(event) => setCashCollected(event.target.checked)} className="h-4 w-4 accent-green-600" />
+                I collected ₹{order.subtotal} in cash
+              </label>
+            ) : (
+              <p className="w-full text-sm font-medium text-green-700">Already paid online — do not collect cash.</p>
+            )}
             <label htmlFor="delivery-code" className="sr-only">Delivery code</label>
             <input
               id="delivery-code"
@@ -134,7 +144,7 @@ const ActiveDelivery = ({ order, token, onChange }) => {
               minLength={4}
               className="w-32 rounded-xl border border-slate-300 px-3 py-2.5 text-center font-mono tracking-widest"
             />
-            <button type="submit" disabled={busy || code.length !== 4} className="rounded-xl bg-green-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-green-700 disabled:opacity-60">
+            <button type="submit" disabled={busy || code.length !== 4 || (isCashOrder && !cashCollected)} className="rounded-xl bg-green-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-green-700 disabled:opacity-60">
               Complete delivery
             </button>
           </form>

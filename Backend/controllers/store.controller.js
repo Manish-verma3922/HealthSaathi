@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 import Order from "../models/Order.js";
 import Pharmacy from "../models/Pharmacy.js";
 import { adjustStock } from "../utils/stock.js";
+import { refundIfPaid } from "../utils/payments.js";
 import { buildTracking } from "../utils/tracking.js";
 
 const PHARMACY_FIELDS = "name address city phone latitude longitude";
@@ -31,9 +32,10 @@ export const getMyPharmacy = (req, res) => res.json({ pharmacy: req.pharmacy });
 
 export const getStoreOrders = async (req, res, next) => {
   try {
+    // Orders still waiting for online payment are not the pharmacy’s concern yet.
     const filter = typeof req.query.status === "string" && req.query.status
-      ? { status: { $in: req.query.status.split(",") } }
-      : {};
+      ? { status: { $in: req.query.status.split(",").filter((status) => status !== "payment_pending") } }
+      : { status: { $ne: "payment_pending" } };
     const orders = await storeOrders(req, filter).sort({ createdAt: -1 }).limit(100).lean();
     return res.json({ count: orders.length, orders });
   } catch (error) {
@@ -75,7 +77,11 @@ export const rejectStoreOrder = async (req, res, next) => {
     const order = await transition(req, res, "requested", { status: "rejected", rejectionReason: reason });
     if (!order) return undefined;
     await adjustStock(order.items, 1);
-    return res.json({ message: "Order rejected and stock released.", order });
+    await refundIfPaid(order);
+    return res.json({
+      message: order.paymentMethod === "online" ? "Order rejected. Stock released and the customer refund started." : "Order rejected and stock released.",
+      order,
+    });
   } catch (error) {
     return next(error);
   }

@@ -44,7 +44,7 @@ describe("medicine prescription checkout", () => {
     expect(medicineCard).not.toBeNull();
     fireEvent.click(within(medicineCard).getByRole("button", { name: "Add to Cart" }));
     const placeOrderButton = screen.getByRole("button", {
-      name: "Submit order request",
+      name: /Place order/,
     });
     expect(placeOrderButton).toBeDisabled();
 

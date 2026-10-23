@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Phone } from "lucide-react";
 import { api } from "../../api/client";
 import StatusBadge from "../account/StatusBadge";
+import PaymentInfo from "../account/PaymentInfo";
 import { EmptyState, Notice, StatusFilter } from "./shared";
 import { formatDate, useAdminData } from "./adminData";
 
@@ -179,7 +180,7 @@ export const OrdersTab = ({ token }) => {
         <div className="mt-4 overflow-x-auto rounded-2xl border border-slate-200 bg-white">
           <table className="w-full min-w-[720px] text-left text-sm">
             <thead className="bg-slate-50 text-xs uppercase text-slate-500">
-              <tr><th className="p-3">Placed</th><th className="p-3">Customer</th><th className="p-3">Pharmacy</th><th className="p-3">Rider</th><th className="p-3">Total</th><th className="p-3">Status</th></tr>
+              <tr><th className="p-3">Placed</th><th className="p-3">Customer</th><th className="p-3">Pharmacy</th><th className="p-3">Rider</th><th className="p-3">Total</th><th className="p-3">Payment</th><th className="p-3">Status</th></tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {data.orders.map((order) => (
@@ -189,6 +190,7 @@ export const OrdersTab = ({ token }) => {
                   <td className="p-3">{order.pharmacy?.name}<br /><span className="text-xs text-slate-500">{order.pharmacy?.city}</span></td>
                   <td className="p-3">{order.deliveryPartner?.fullName ?? "—"}</td>
                   <td className="p-3 font-semibold">₹{order.subtotal}</td>
+                  <td className="p-3"><PaymentInfo order={order} className="text-xs" /></td>
                   <td className="p-3"><StatusBadge status={order.status} /></td>
                 </tr>
               ))}

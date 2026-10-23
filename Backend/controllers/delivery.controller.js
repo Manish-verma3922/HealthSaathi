@@ -162,12 +162,20 @@ export const markDelivered = async (req, res, next) => {
     if (!code || code !== order.deliveryCode) {
       return res.status(400).json({ message: "The delivery code is incorrect. Ask the customer for the 4-digit code." });
     }
+    if (order.paymentMethod === "cod") {
+      if (req.body?.cashCollected !== true) {
+        return res.status(400).json({ message: `Collect ₹${order.subtotal} in cash and confirm it before completing the delivery.` });
+      }
+      order.paymentStatus = "paid";
+      order.payment.paidAt = new Date();
+      order.payment.cashCollectedAt = new Date();
+    }
     order.status = "delivered";
     order.deliveredAt = new Date();
     await order.save();
     return res.json({
       message: "Delivery completed.",
-      order: { _id: order._id, status: order.status, deliveredAt: order.deliveredAt },
+      order: { _id: order._id, status: order.status, deliveredAt: order.deliveredAt, paymentStatus: order.paymentStatus },
     });
   } catch (error) {
     return next(error);

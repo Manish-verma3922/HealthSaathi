@@ -5,9 +5,11 @@ const pointSchema = {
   longitude: { type: Number, min: -180, max: 180 },
 };
 
-// requested → accepted (store) → assigned (delivery partner) → picked_up → delivered.
+// [payment_pending →] requested → accepted (store) → assigned (delivery partner) → picked_up → delivered.
+// Online-paid orders start in payment_pending and reach the store only once paid.
 // A store may reject a requested order; a patient may cancel it before acceptance.
-export const ORDER_STATUSES = ["requested", "accepted", "assigned", "picked_up", "delivered", "rejected", "cancelled"];
+export const ORDER_STATUSES = ["payment_pending", "requested", "accepted", "assigned", "picked_up", "delivered", "rejected", "cancelled"];
+export const PAYMENT_STATUSES = ["unpaid", "paid", "refund_pending", "refunded", "refund_failed"];
 
 const schema = new mongoose.Schema(
   {
@@ -40,7 +42,17 @@ const schema = new mongoose.Schema(
     assignedAt: Date,
     pickedUpAt: Date,
     deliveredAt: Date,
-    paymentStatus: { type: String, enum: ["unpaid", "paid", "refunded"], default: "unpaid" },
+    paymentMethod: { type: String, enum: ["cod", "online"], default: "cod" },
+    paymentStatus: { type: String, enum: PAYMENT_STATUSES, default: "unpaid" },
+    payment: {
+      razorpayOrderId: { type: String, index: true, sparse: true },
+      razorpayPaymentId: String,
+      refundId: String,
+      paidAt: Date,
+      // For cash on delivery: the rider confirmed collecting the amount.
+      cashCollectedAt: Date,
+      expiresAt: Date,
+    },
     isDemo: { type: Boolean, default: false },
   },
   { timestamps: true },

@@ -4,6 +4,8 @@ import { Link } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import SignInRequired from "../components/account/SignInRequired";
 import StatusBadge from "../components/account/StatusBadge";
+import PaymentInfo from "../components/account/PaymentInfo";
+import { resumePayment } from "../utils/razorpayCheckout";
 import { useAuth } from "../context/useAuth";
 import { api } from "../api/client";
 
@@ -34,6 +36,19 @@ const MyOrders = () => {
       });
     return () => controller.abort();
   }, [isPatient, token]);
+
+  const payNow = async (orderId) => {
+    setCancellingId(orderId);
+    setError("");
+    try {
+      const order = await resumePayment({ orderId, token });
+      setOrders((current) => current.map((item) => (item._id === orderId ? { ...item, ...order } : item)));
+    } catch (requestError) {
+      setError(requestError.message);
+    } finally {
+      setCancellingId("");
+    }
+  };
 
   const cancelOrder = async (orderId) => {
     setCancellingId(orderId);
@@ -133,7 +148,20 @@ const MyOrders = () => {
                           )}
                         </p>
                         <div className="flex items-center gap-4">
-                          <p className="text-sm font-bold text-slate-950">Subtotal ₹{order.subtotal}</p>
+                          <div className="text-right">
+                            <p className="text-sm font-bold text-slate-950">Subtotal ₹{order.subtotal}</p>
+                            <PaymentInfo order={order} className="text-xs" />
+                          </div>
+                          {order.status === "payment_pending" && (
+                            <button
+                              type="button"
+                              onClick={() => payNow(order._id)}
+                              disabled={cancellingId === order._id}
+                              className="rounded-lg bg-green-600 px-3 py-2 text-sm font-semibold text-white hover:bg-green-700 disabled:opacity-60"
+                            >
+                              Pay now
+                            </button>
+                          )}
                           {["requested", "accepted", "assigned", "picked_up"].includes(order.status) && (
                             <Link
                               to={`/my-orders/${order._id}/track`}
@@ -142,7 +170,7 @@ const MyOrders = () => {
                               Track order
                             </Link>
                           )}
-                          {order.status === "requested" && (
+                          {["payment_pending", "requested"].includes(order.status) && (
                             <button
                               type="button"
                               onClick={() => cancelOrder(order._id)}
