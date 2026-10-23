@@ -1,0 +1,98 @@
+import mongoose from "mongoose";
+import Order from "../models/Order.js";
+import Pharmacy from "../models/Pharmacy.js";
+import { adjustStock } from "../utils/stock.js";
+import { buildTracking } from "../utils/tracking.js";
+
+const PHARMACY_FIELDS = "name address city phone latitude longitude";
+
+// Loads the pharmacy owned by the signed-in medical-store account.
+export const loadMyPharmacy = async (req, res, next) => {
+  try {
+    const pharmacy = await Pharmacy.findOne({ owner: req.user._id }).lean();
+    if (!pharmacy) {
+      return res.status(404).json({
+        message: "No pharmacy is linked to this account yet. It is linked once your store is verified.",
+      });
+    }
+    req.pharmacy = pharmacy;
+    return next();
+  } catch (error) {
+    return next(error);
+  }
+};
+
+const storeOrders = (req, filter = {}) =>
+  Order.find({ pharmacy: req.pharmacy._id, ...filter })
+    .populate("customer", "fullName mobile")
+    .populate("deliveryPartner", "fullName mobile");
+
+export const getMyPharmacy = (req, res) => res.json({ pharmacy: req.pharmacy });
+
+export const getStoreOrders = async (req, res, next) => {
+  try {
+    const filter = typeof req.query.status === "string" && req.query.status
+      ? { status: { $in: req.query.status.split(",") } }
+      : {};
+    const orders = await storeOrders(req, filter).sort({ createdAt: -1 }).limit(100).lean();
+    return res.json({ count: orders.length, orders });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+// Moves one of this pharmacy's orders out of `from`; responds and returns null if it cannot.
+const transition = async (req, res, from, update) => {
+  if (!mongoose.isValidObjectId(req.params.orderId)) {
+    res.status(400).json({ message: "Order identifier is invalid." });
+    return null;
+  }
+  const order = await Order.findOneAndUpdate(
+    { _id: req.params.orderId, pharmacy: req.pharmacy._id, status: from },
+    { $set: update },
+    { returnDocument: "after" },
+  ).populate("customer", "fullName mobile").populate("deliveryPartner", "fullName mobile");
+  if (!order) {
+    res.status(409).json({ message: `Only ${from} orders of your pharmacy can be updated this way.` });
+    return null;
+  }
+  return order;
+};
+
+export const acceptStoreOrder = async (req, res, next) => {
+  try {
+    const order = await transition(req, res, "requested", { status: "accepted", acceptedAt: new Date() });
+    if (!order) return undefined;
+    return res.json({ message: "Order accepted. Nearby delivery partners can now pick it up.", order });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+export const rejectStoreOrder = async (req, res, next) => {
+  try {
+    const reason = typeof req.body?.reason === "string" ? req.body.reason.trim().slice(0, 300) : "";
+    const order = await transition(req, res, "requested", { status: "rejected", rejectionReason: reason });
+    if (!order) return undefined;
+    await adjustStock(order.items, 1);
+    return res.json({ message: "Order rejected and stock released.", order });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+export const getStoreOrderTracking = async (req, res, next) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.orderId)) {
+      return res.status(400).json({ message: "Order identifier is invalid." });
+    }
+    const order = await storeOrders(req, { _id: req.params.orderId })
+      .populate("pharmacy", PHARMACY_FIELDS)
+      .findOne()
+      .lean();
+    if (!order) return res.status(404).json({ message: "Order was not found." });
+    return res.json({ order, tracking: await buildTracking(order) });
+  } catch (error) {
+    return next(error);
+  }
+};

@@ -1,0 +1,112 @@
+# Health Saathi API
+
+Node.js (ES modules), Express and MongoDB/Mongoose REST API following the
+separated `routes/`, `controllers/` and `models/` structure in the FutureHealth
+reference. `app.js` builds the Express app and `server.js` connects to MongoDB
+and starts listening.
+The API uses environment-configured JWT authentication and keeps the sample
+catalogue clearly marked as demo data.
+
+## Run locally
+
+1. Install Node.js 20 or newer and run `npm install` in `Backend/`.
+2. Copy `.env.example` to `.env`, set a private `JWT_SECRET` of at least 32
+   characters, and configure `MONGODB_URI`.
+3. Start a local MongoDB service or use a MongoDB deployment you control.
+4. Run `npm run seed` to load the illustrative doctors, pharmacies, stations,
+   and medicines.
+5. Run `npm run dev`; the API listens on port 5000 by default.
+
+Set `CLIENT_ORIGIN` to the exact frontend origin. For multiple origins, use a
+comma-separated list. Never commit `.env` or use real patient/medical details
+while testing the current prototype.
+
+## API routes
+
+All routes are prefixed with `/api`.
+
+| Method | Route | Authentication | Purpose |
+| --- | --- | --- | --- |
+| GET | `/health` | No | API and database readiness |
+| POST | `/auth/register` | No | Create a patient, doctor, store, or delivery-partner account/profile |
+| POST | `/auth/login` | No | Sign in with email or mobile and receive a bearer token |
+| GET | `/auth/me` | Bearer token | Return the signed-in account and role profile |
+| PATCH | `/auth/me` | Bearer token | Update the full name, profile photo and editable role-profile fields |
+| PATCH | `/auth/password` | Bearer token | Change password; returns a new token and revokes older ones |
+| POST | `/auth/logout` | Bearer token | Logout acknowledgement; the client must discard its token |
+| GET | `/doctors` | No | Search/filter listed doctors |
+| GET | `/doctors/:doctorId` | No | Read one listed doctor |
+| GET | `/medicines` | No | Search/filter active medicine listings |
+| GET | `/medicines/categories` | No | Return catalogue categories |
+| GET | `/medicines/:medicineId` | No | Read one active medicine; optional coordinates return distance only when pharmacy GPS is configured |
+| GET | `/pharmacies` | No | List active pharmacies, optionally by `stationId` |
+| GET | `/pilot-stations` | No | List supported handover stations |
+| GET | `/location/reverse` | No | Coordinates → place name (OpenStreetMap, cached, 20/min per IP) |
+| GET | `/location/search?q=` | No | Pincode, area or city → up to five places in India |
+| GET | `/service-areas` | No | Cities we deliver to |
+| GET | `/service-areas/check` | No | Whether `latitude`/`longitude` is inside a service area |
+| GET | `/medicines/:medicineId/availability` | No | In-stock pharmacies for the same medicine, nearest first |
+| GET | `/orders/:orderId/tracking` | Patient token | Order, delivery code, rider position and road route |
+| GET | `/store/orders` | Store token | Orders for the store owner's pharmacy (`?status=`) |
+| PATCH | `/store/orders/:orderId/accept` · `reject` | Store token | Accept, or reject and release stock |
+| GET | `/store/orders/:orderId/tracking` | Store token | Map data for one of the store's orders |
+| GET · PATCH | `/delivery/status` · `/delivery/availability` | Rider token | Read status; go online or offline |
+| POST | `/delivery/location` | Rider token | Report the rider's live position |
+| GET | `/delivery/orders/available` | Rider token | Accepted orders within 10 km, nearest store first |
+| GET | `/delivery/orders/mine` | Rider token | The rider's current and past deliveries |
+| PATCH | `/delivery/orders/:orderId/accept` · `pickup` · `deliver` | Rider token | Take an order, confirm pickup, finish with the customer's 4-digit code |
+| GET | `/delivery/orders/:orderId/tracking` | Rider token | Map data and customer contact for the rider's order |
+| POST | `/appointments` | Patient token | Submit an appointment request |
+| GET | `/appointments` | Patient token | List the signed-in patient's appointment requests |
+| PATCH | `/appointments/:appointmentId/cancel` | Patient token | Cancel a requested or confirmed appointment |
+| POST | `/orders` | Patient token | Save an order request from one pharmacy |
+| GET | `/orders` | Patient token | List the signed-in patient's order requests |
+| GET | `/orders/:orderId` | Patient token | Read one of the signed-in patient's orders |
+| PATCH | `/orders/:orderId/cancel` | Patient token | Cancel an order that is still requested |
+
+Catalogue query parameters include `search`, `category`, `storeId`,
+`maxPrice`, `maxDistance`, `inStock`, `latitude`/`longitude`,
+`specialization`, and `sortBy`.
+
+Registration identity fields (`fullName`, `email`, `mobile`, `password`, and
+`role`) are top-level JSON fields. Role-specific fields go inside `profile`.
+Listing, verification and demo flags are ignored, so new doctor and store
+profiles stay unlisted until reviewed. For example, a patient profile contains `address`, `city`, `state`, and
+`pincode`; a doctor profile contains `registrationNumber`, `specialization`,
+`qualification`, `experience`, `clinicName`, `clinicAddress`, and
+`consultationFee`.
+
+Send protected requests with `Authorization: Bearer <token>`. The order API
+stores a **request** with unpaid status and reserves the ordered stock
+(cancelling releases it); it does not charge a customer or confirm pharmacy
+fulfilment. Prescription-required medicines are
+rejected because secure upload and professional prescription verification are
+not implemented. Appointment requests also remain unconfirmed until a future
+doctor/staff workflow is added. The logout route is stateless and does not
+revoke already-issued tokens.
+
+## Current limitations
+
+- Seeded doctor, pharmacy, medicine, and station data is illustrative only.
+- New doctor/store profiles are not publicly listed or license-verified by
+  default. Review and verification/admin workflows are still required.
+- Payments, live inventory reservation, prescription upload/verification,
+  delivery assignment/tracking, and AI assistant integration are not included.
+
+## Delivery flow
+
+`requested` → store accepts → `accepted` → a nearby online rider accepts →
+`assigned` → rider confirms pickup → `picked_up` → rider enters the patient's
+4-digit code → `delivered`. Stores may reject a `requested` order (stock is
+released); patients may cancel until the store accepts. Orders are accepted
+only when the delivery point and the pharmacy are in the same service area.
+
+Routes come from the public OSRM demo server and addresses from OpenStreetMap
+Nominatim, both cached and rate-limited. Set `OSRM_URL` / `NOMINATIM_URL` to
+your own or a paid provider before heavy production use. Rider positions are
+polled every 10–15 seconds.
+
+`npm run seed` creates demo store logins (`store.<key>@demo.healthsaathi.in`)
+and riders (`rider.gorakhpur@…`, `rider.lucknow@…`) with password
+`SEED_DEMO_PASSWORD` (default `HealthSaathi@123`). Do not seed demo accounts
+into a production database.

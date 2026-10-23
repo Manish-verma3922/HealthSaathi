@@ -1,0 +1,178 @@
+import User from "../models/User.js";
+import PatientProfile from "../models/PatientProfile.js";
+import DoctorProfile from "../models/DoctorProfile.js";
+import MedicalStoreProfile from "../models/MedicalStoreProfile.js";
+import DeliveryBoyProfile from "../models/DeliveryBoyProfile.js";
+import { createAccessToken, validateCredentials } from "../utils/auth.js";
+import { validateProfileImage } from "../utils/image.js";
+
+const profileModels = {
+  patient: PatientProfile,
+  doctor: DoctorProfile,
+  medical_store: MedicalStoreProfile,
+  delivery_boy: DeliveryBoyProfile,
+};
+
+// Profile fields a user may change after registration. Listing, verification
+// and demo flags are deliberately excluded so accounts cannot self-approve.
+const editableProfileFields = {
+  patient: ["dateOfBirth", "gender", "address", "city", "state", "pincode"],
+  doctor: ["specialization", "qualification", "experience", "clinicName", "clinicAddress", "consultationFee"],
+  medical_store: ["storeName", "gstNumber", "storeAddress", "city", "state", "pincode"],
+  delivery_boy: ["dateOfBirth", "gender", "address", "city", "state", "pincode", "vehicleType", "vehicleNumber"],
+};
+
+// License identifiers are accepted only once, at registration.
+const registrationOnlyFields = {
+  patient: [],
+  doctor: ["registrationNumber"],
+  medical_store: ["drugLicenseNumber"],
+  delivery_boy: ["drivingLicenseNumber"],
+};
+
+const pickFields = (source, fields) =>
+  Object.fromEntries(
+    fields
+      .filter((field) => source[field] !== undefined && source[field] !== "")
+      .map((field) => [field, source[field]]),
+  );
+
+export const register = async (req, res, next) => {
+  const body = req.body || {};
+  const errors = validateCredentials(body);
+  const imageError = body.profileImage === undefined ? "" : validateProfileImage(body.profileImage);
+  if (imageError) errors.push(imageError);
+  if (errors.length) return res.status(400).json({ message: "Please check the registration details.", errors });
+
+  let user;
+  try {
+    user = await User.create({
+      fullName: body.fullName.trim(),
+      email: body.email.trim().toLowerCase(),
+      mobile: body.mobile.trim(),
+      password: body.password,
+      role: body.role,
+      profileImage: body.profileImage || "",
+    });
+
+    const profileFields = pickFields(body.profile || {}, [
+      ...editableProfileFields[body.role],
+      ...registrationOnlyFields[body.role],
+    ]);
+    if (body.role === "doctor") {
+      profileFields.name = user.fullName;
+      profileFields.profileImage = user.profileImage;
+    }
+    await profileModels[body.role].create({ ...profileFields, user: user._id });
+
+    const token = createAccessToken(user._id);
+    return res.status(201).json({ message: "Registration successful.", token, user });
+  } catch (error) {
+    if (user) {
+      await Promise.all([
+        User.deleteOne({ _id: user._id }),
+        ...Object.values(profileModels).map((Model) => Model.deleteOne({ user: user._id })),
+      ]);
+    }
+    return next(error);
+  }
+};
+
+export const login = async (req, res, next) => {
+  try {
+    const { email, mobile, password } = req.body || {};
+    const identity = typeof email === "string"
+      ? { email: email.trim().toLowerCase() }
+      : typeof mobile === "string"
+        ? { mobile: mobile.trim() }
+        : null;
+    if (!identity || typeof password !== "string" || password.length === 0) {
+      return res.status(400).json({ message: "Provide an email or mobile number and password." });
+    }
+
+    const user = await User.findOne(identity).select("+password");
+    if (!user || !user.isActive || !(await user.comparePassword(password))) {
+      return res.status(401).json({ message: "The supplied credentials are not valid." });
+    }
+
+    return res.json({
+      message: "Login successful.",
+      token: createAccessToken(user._id),
+      user: user.toJSON(),
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+export const getMe = async (req, res, next) => {
+  try {
+    const Model = profileModels[req.user.role];
+    const profile = await Model.findOne({ user: req.user._id }).select("-__v");
+    return res.json({ user: req.user, profile });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+export const updateMe = async (req, res, next) => {
+  try {
+    const body = req.body || {};
+    if (body.fullName !== undefined) {
+      if (typeof body.fullName !== "string" || body.fullName.trim().length < 2) {
+        return res.status(400).json({ message: "Full name must contain at least 2 characters." });
+      }
+      req.user.fullName = body.fullName.trim();
+    }
+    if (body.profileImage !== undefined) {
+      const imageError = validateProfileImage(body.profileImage);
+      if (imageError) return res.status(400).json({ message: imageError });
+      req.user.profileImage = body.profileImage;
+    }
+    if (req.user.isModified()) await req.user.save();
+
+    const Model = profileModels[req.user.role];
+    const updates = pickFields(body.profile || {}, editableProfileFields[req.user.role]);
+    if (req.user.role === "doctor") {
+      updates.name = req.user.fullName;
+      updates.profileImage = req.user.profileImage;
+    }
+    const profile = await Model.findOneAndUpdate(
+      { user: req.user._id },
+      { $set: updates },
+      { returnDocument: "after", runValidators: true },
+    ).select("-__v");
+
+    return res.json({ message: "Profile updated.", user: req.user, profile });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+export const changePassword = async (req, res, next) => {
+  try {
+    const { currentPassword, newPassword } = req.body || {};
+    if (typeof currentPassword !== "string" || typeof newPassword !== "string") {
+      return res.status(400).json({ message: "Provide your current password and a new password." });
+    }
+    if (newPassword.length < 8 || newPassword.length > 128) {
+      return res.status(400).json({ message: "New password must be between 8 and 128 characters." });
+    }
+    const user = await User.findById(req.user._id).select("+password");
+    if (!(await user.comparePassword(currentPassword))) {
+      return res.status(401).json({ message: "Your current password is incorrect." });
+    }
+    if (await user.comparePassword(newPassword)) {
+      return res.status(400).json({ message: "Choose a password different from your current one." });
+    }
+    user.password = newPassword;
+    await user.save();
+    // Older tokens are now rejected, so hand back a fresh one for this device.
+    return res.json({ message: "Password changed.", token: createAccessToken(user._id) });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+export const logout = (_req, res) =>
+  res.json({ message: "Logout successful. Remove the bearer token from the client." });
