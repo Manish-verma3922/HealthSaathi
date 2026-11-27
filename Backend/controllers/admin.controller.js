@@ -3,6 +3,10 @@ import User from "../models/User.js";
 import DoctorProfile from "../models/DoctorProfile.js";
 import MedicalStoreProfile from "../models/MedicalStoreProfile.js";
 import DeliveryBoyProfile from "../models/DeliveryBoyProfile.js";
+import LabPartnerProfile from "../models/LabPartnerProfile.js";
+import AmbulanceProviderProfile from "../models/AmbulanceProviderProfile.js";
+import AmbulanceVehicle from "../models/AmbulanceVehicle.js";
+import AmbulanceBooking, { ACTIVE_STATUSES as AMBULANCE_ACTIVE } from "../models/AmbulanceBooking.js";
 import Pharmacy from "../models/Pharmacy.js";
 import ServiceArea from "../models/ServiceArea.js";
 import Order from "../models/Order.js";
@@ -25,13 +29,18 @@ export const getOverview = async (_req, res, next) => {
   try {
     const startOfDay = new Date();
     startOfDay.setHours(0, 0, 0, 0);
-    const [usersByRole, ordersByStatus, pendingDoctors, pendingStores, pendingRiders, ordersToday, activeAreas] =
+    const [usersByRole, ordersByStatus, pendingDoctors, pendingStores, pendingRiders, pendingLabs, pendingAmbulanceProviders, pendingAmbulances, activeAmbulanceTrips, openSafetyAlerts, ordersToday, activeAreas] =
       await Promise.all([
         User.aggregate([{ $group: { _id: "$role", count: { $sum: 1 } } }]),
         Order.aggregate([{ $group: { _id: "$status", count: { $sum: 1 } } }]),
         DoctorProfile.countDocuments({ isListed: false, user: { $exists: true } }),
         MedicalStoreProfile.countDocuments({ isListed: false }),
         DeliveryBoyProfile.countDocuments({ isApproved: { $ne: true } }),
+        LabPartnerProfile.countDocuments({ isListed: false }),
+        AmbulanceProviderProfile.countDocuments({ isApproved: false }),
+        AmbulanceVehicle.countDocuments({ status: "pending" }),
+        AmbulanceBooking.countDocuments({ status: { $in: AMBULANCE_ACTIVE } }),
+        AmbulanceBooking.countDocuments({ safetyAlerts: { $elemMatch: { resolvedAt: null } } }),
         Order.countDocuments({ createdAt: { $gte: startOfDay } }),
         ServiceArea.countDocuments({ isActive: true }),
       ]);
@@ -40,7 +49,8 @@ export const getOverview = async (_req, res, next) => {
       users: toMap(usersByRole),
       orders: toMap(ordersByStatus),
       ordersToday,
-      pending: { doctors: pendingDoctors, stores: pendingStores, riders: pendingRiders },
+      pending: { doctors: pendingDoctors, stores: pendingStores, riders: pendingRiders, labs: pendingLabs, ambulanceProviders: pendingAmbulanceProviders, ambulances: pendingAmbulances },
+      ambulance: { activeTrips: activeAmbulanceTrips, openSafetyAlerts },
       activeServiceAreas: activeAreas,
     });
   } catch (error) {

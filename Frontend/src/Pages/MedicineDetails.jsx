@@ -6,6 +6,11 @@ import { useCart } from "../context/useCart.js";
 import { useLocation } from "../context/useLocation";
 import { api } from "../api/client";
 import NearbyAvailability from "../components/medical/NearbyAvailability";
+import ReviewsList from "../components/reviews/ReviewsList";
+import ReviewForm from "../components/reviews/ReviewForm";
+import { useAuth } from "../context/useAuth";
+import ProductImage from "../components/medical/ProductImage";
+import { useDocumentTitle } from "../hooks/useDocumentTitle";
 
 const MedicineDetails = () => {
   const { medicineId } = useParams();
@@ -16,6 +21,9 @@ const MedicineDetails = () => {
   const { addItem, itemCount } = useCart();
   const { location } = useLocation();
   const [cartMessage, setCartMessage] = useState("");
+  const { token, user } = useAuth();
+  const [reviewsVersion, setReviewsVersion] = useState(0);
+  useDocumentTitle(medicine?.name ?? (loadError ? "Product not found" : "Medicine"));
 
   useEffect(() => {
     const controller = new AbortController();
@@ -48,7 +56,7 @@ const MedicineDetails = () => {
     return () => controller.abort();
   }, [medicineId, location]);
 
-  if (isLoading || medicine?.id !== medicineId) {
+  if (isLoading || (medicine && medicine.id !== medicineId)) {
     return (
       <>
         <Navbar />
@@ -86,7 +94,7 @@ const MedicineDetails = () => {
 
   const handleAddToCart = () => {
     const error = addItem(medicine);
-    setCartMessage(error || `${medicine.name} added to your demo cart.`);
+    setCartMessage(error || `${medicine.name} added to your cart.`);
   };
 
   return (
@@ -113,11 +121,7 @@ const MedicineDetails = () => {
                   Prescription required
                 </span>
               )}
-              <img
-                src={medicine.image}
-                alt={medicine.name}
-                className="max-h-80 w-full object-contain"
-              />
+              <ProductImage src={medicine.image} alt={medicine.name} className="h-80 w-full rounded-2xl" iconSize={64} />
             </section>
 
             <section className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8">
@@ -148,7 +152,7 @@ const MedicineDetails = () => {
                       ₹{medicine.originalPrice}
                     </span>
                     <span className="text-sm font-semibold text-emerald-700">
-                      Sample price
+                      {Math.round((1 - medicine.price / medicine.originalPrice) * 100)}% off
                     </span>
                   </>
                 )}
@@ -238,6 +242,21 @@ const MedicineDetails = () => {
             </section>
           </div>
           <NearbyAvailability medicine={medicine} />
+          <section className="mt-6 rounded-3xl border border-slate-200 bg-white p-6 sm:p-8">
+            <h2 className="text-xl font-bold text-slate-950">Ratings & reviews</h2>
+            {token && user?.role === "patient" && (
+              <ReviewForm
+                targetType="medicine"
+                target={medicine.id}
+                token={token}
+                title="Rate this medicine"
+                onSaved={() => setReviewsVersion((version) => version + 1)}
+              />
+            )}
+            <div className="mt-5">
+              <ReviewsList targetType="medicine" target={medicine.id} refreshKey={reviewsVersion} />
+            </div>
+          </section>
         </div>
       </main>
     </>

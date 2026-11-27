@@ -8,6 +8,7 @@ import {
   loadMyDoctorProfile,
   rejectAppointment,
   setMyAvailability,
+  setInstantAvailability,
 } from "../controllers/doctor.controller.js";
 import { requireAuth, requireRole } from "../middleware/auth.js";
 
@@ -15,6 +16,7 @@ const router = express.Router();
 router.use(requireAuth, requireRole("doctor"), loadMyDoctorProfile);
 router.get("/availability", getMyAvailability);
 router.put("/availability", setMyAvailability);
+router.patch("/instant", setInstantAvailability);
 router.get("/appointments", getDoctorAppointments);
 router.patch("/appointments/:appointmentId/confirm", confirmAppointment);
 router.patch("/appointments/:appointmentId/reject", rejectAppointment);

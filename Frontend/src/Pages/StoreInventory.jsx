@@ -6,6 +6,9 @@ import SignInRequired from "../components/account/SignInRequired";
 import MedicineForm from "../components/store/MedicineForm";
 import { useAuth } from "../context/useAuth";
 import { api } from "../api/client";
+import PageHeader, { HeaderButton } from "../components/PageHeader";
+import { Pill as HeaderIcon } from "lucide-react";
+import ProductImage from "../components/medical/ProductImage";
 
 const LOW_STOCK = 5;
 
@@ -141,19 +144,14 @@ const StoreInventory = () => {
           <p role="status" className="mt-10 text-center text-slate-600">Loading inventory...</p>
         ) : (
           <>
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <div>
-                <p className="text-xs font-bold uppercase tracking-[0.18em] text-blue-700">{pharmacy?.name}</p>
-                <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-950">Inventory</h1>
-                <p className="mt-1 text-sm text-slate-600">
-                  {medicines.length} medicines · {lowCount} need restocking ·{" "}
-                  <Link to="/store/orders" className="font-semibold text-blue-700">View orders</Link>
-                </p>
-              </div>
-              <button type="button" onClick={() => setEditing(null)} className="inline-flex items-center gap-2 rounded-xl bg-blue-700 px-5 py-3 text-sm font-bold text-white hover:bg-blue-800">
-                <Plus size={18} /> Add medicine
-              </button>
-            </div>
+            <PageHeader
+              icon={HeaderIcon}
+              tone="emerald"
+              eyebrow={pharmacy?.name}
+              title="Inventory"
+              subtitle={<>{medicines.length} medicines · {lowCount} need restocking · <Link to="/store/orders" className="font-semibold text-white underline">View orders</Link></>}
+              actions={<HeaderButton onClick={() => setEditing(null)}><Plus size={18} /> Add medicine</HeaderButton>}
+            />
 
             <div className="mt-6 flex flex-wrap items-center gap-3">
               <label className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-xl border border-slate-300 bg-white px-3 sm:max-w-xs">
@@ -189,11 +187,7 @@ const StoreInventory = () => {
                   const isLow = item.stockQuantity <= LOW_STOCK;
                   return (
                     <li key={item._id} className={`flex flex-wrap items-center gap-4 p-4 ${item.isActive ? "" : "bg-slate-50 opacity-70"}`}>
-                      {item.image ? (
-                        <img src={item.image} alt="" className="h-14 w-14 shrink-0 rounded-xl object-cover ring-1 ring-slate-200" />
-                      ) : (
-                        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-xl">💊</span>
-                      )}
+                      <ProductImage src={item.image} className="h-14 w-14 shrink-0 rounded-xl ring-1 ring-slate-200" />
                       <div className="min-w-0 flex-1">
                         <p className="font-semibold text-slate-950">
                           {item.name}

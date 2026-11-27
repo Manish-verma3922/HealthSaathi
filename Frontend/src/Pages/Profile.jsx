@@ -6,6 +6,8 @@ import ChangePassword from "../components/account/ChangePassword";
 import { useAuth } from "../context/useAuth";
 import { api } from "../api/client";
 import { avatarFor, toProfileImage } from "../utils/profileImage";
+import PageHeader from "../components/PageHeader";
+import { UserRound as HeaderIcon } from "lucide-react";
 
 const genderOptions = [
   { value: "male", label: "Male" },
@@ -35,11 +37,40 @@ const roleFields = {
     { name: "consultationFee", label: "Consultation fee (₹)", type: "number" },
     { name: "clinicName", label: "Clinic / hospital name" },
     { name: "clinicAddress", label: "Clinic / hospital address", type: "textarea" },
+    { name: "about", label: "About you (shown on your public profile)", type: "textarea" },
+    { name: "languages", label: "Languages you speak (comma separated, e.g. Hindi, English)" },
   ],
   medical_store: [
     { name: "storeName", label: "Store name" },
     { name: "gstNumber", label: "GST number" },
     { name: "storeAddress", label: "Store address", type: "textarea" },
+    { name: "city", label: "City" },
+    { name: "state", label: "State" },
+    { name: "pincode", label: "Pincode" },
+  ],
+  lab_partner: [
+    { name: "labName", label: "Lab name" },
+    { name: "pathologistName", label: "Pathologist who signs reports" },
+    { name: "nablNumber", label: "NABL certificate number" },
+    { name: "gstNumber", label: "GST number" },
+    { name: "labAddress", label: "Lab address", type: "textarea" },
+    { name: "city", label: "City" },
+    { name: "state", label: "State" },
+    { name: "pincode", label: "Pincode" },
+  ],
+  ambulance_provider: [
+    { name: "providerName", label: "Provider / agency name" },
+    {
+      name: "providerType",
+      label: "Provider type",
+      type: "select",
+      options: [
+        { value: "individual", label: "Individual owner-driver" },
+        { value: "agency", label: "Ambulance agency" },
+        { value: "hospital", label: "Hospital" },
+      ],
+    },
+    { name: "address", label: "Office address", type: "textarea" },
     { name: "city", label: "City" },
     { name: "state", label: "State" },
     { name: "pincode", label: "Pincode" },
@@ -65,6 +96,8 @@ const licenseFields = {
   doctor: ["registrationNumber", "Medical registration number"],
   medical_store: ["drugLicenseNumber", "Drug license number"],
   delivery_boy: ["drivingLicenseNumber", "Driving license number"],
+  lab_partner: ["labLicenseNumber", "Lab registration number"],
+  ambulance_provider: ["registrationNumber", "Registration number"],
 };
 
 const roleNames = {
@@ -72,6 +105,8 @@ const roleNames = {
   doctor: "Doctor",
   medical_store: "Medical Store",
   delivery_boy: "Delivery Partner",
+  lab_partner: "Diagnostic Lab",
+  ambulance_provider: "Ambulance Partner",
   admin: "Admin",
 };
 
@@ -80,6 +115,7 @@ const toFormValues = (fields, profile) =>
     fields.map(({ name, type }) => {
       const value = profile?.[name];
       if (value === undefined || value === null) return [name, ""];
+      if (Array.isArray(value)) return [name, value.join(", ")];
       return [name, type === "date" ? String(value).slice(0, 10) : String(value)];
     }),
   );
@@ -190,10 +226,7 @@ const Profile = () => {
           />
         ) : (
           <>
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-blue-700">
-              My account
-            </p>
-            <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-950">My profile</h1>
+            <PageHeader icon={HeaderIcon} eyebrow="My account" title="My profile" subtitle="Your photo, contact details, password and account settings." />
 
             <section className="mt-6 flex flex-wrap items-center gap-5 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
               <div className="relative shrink-0">
@@ -244,12 +277,12 @@ const Profile = () => {
               </div>
             </section>
 
-            {profile && (user.role === "doctor" || user.role === "medical_store") && (
+            {profile && ["doctor", "medical_store", "lab_partner"].includes(user.role) && (
               <p className="mt-4 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-900">
                 <BadgeCheck size={18} className="mt-0.5 shrink-0" />
                 {profile.isListed
                   ? "Your profile is publicly listed."
-                  : "Your profile is not publicly listed yet. Listing requires license verification, which is not connected in this prototype."}
+                  : "Your profile is not publicly listed yet. A Health Saathi admin will verify your license and approve your listing."}
               </p>
             )}
 

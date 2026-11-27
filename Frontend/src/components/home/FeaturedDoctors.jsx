@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ChevronLeft, ChevronRight, Clock3 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { api } from "../../api/client";
+import StarRating from "../reviews/StarRating";
 
 const FeaturedDoctors = () => {
   const carouselRef = useRef(null);
@@ -38,14 +39,14 @@ const FeaturedDoctors = () => {
         <div className="flex items-end justify-between gap-4">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-blue-700">
-              Meet our doctors
+              Top doctors
             </p>
             <h2 className="mt-2 text-3xl font-bold tracking-tight text-slate-950">
               Find a specialist for your needs
             </h2>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
-              Explore profiles published by the Health Saathi API. Profiles
-              marked as samples are illustrative, not verified providers.
+              Experienced specialists with their registration checked by our team,
+              rated by patients who actually consulted them.
             </p>
           </div>
           <div className="hidden shrink-0 gap-2 sm:flex">
@@ -81,9 +82,9 @@ const FeaturedDoctors = () => {
           {featuredDoctors.map((doctor) => (
             <article
               key={doctor.id}
-              className="w-[78%] min-w-[250px] max-w-[310px] shrink-0 snap-start overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:w-[46%] lg:w-[31%]"
+              className="group w-[78%] min-w-[250px] max-w-[310px] shrink-0 snap-start overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-sm transition duration-500 hover:-translate-y-1.5 hover:border-indigo-200 hover:shadow-2xl hover:shadow-indigo-900/10 sm:w-[46%] lg:w-[31%]"
             >
-              <div className="flex h-32 items-center gap-4 bg-gradient-to-r from-blue-50 to-cyan-50 px-5">
+              <div className="flex h-32 items-center gap-4 bg-gradient-to-br from-indigo-100 via-blue-50 to-cyan-100 px-5">
                 <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white text-2xl font-bold text-blue-800 shadow-sm">
                   {failedImages[doctor.id] ? (
                     doctor.name
@@ -116,6 +117,7 @@ const FeaturedDoctors = () => {
                   <p className="mt-1 line-clamp-2 text-xs text-slate-600">
                     {doctor.qualification}
                   </p>
+                  {doctor.reviewCount > 0 && <StarRating value={doctor.rating} count={doctor.reviewCount} size={12} className="mt-1" />}
                 </div>
               </div>
               <div className="p-5">

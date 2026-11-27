@@ -9,7 +9,10 @@ import TrackingMap from "../components/delivery/TrackingMap";
 import PaymentInfo from "../components/account/PaymentInfo";
 import { useAuth } from "../context/useAuth";
 import { usePolling } from "../hooks/usePolling";
+import { useRealtimeRoom } from "../realtime/useRealtime";
 import { api } from "../api/client";
+import PageHeader from "../components/PageHeader";
+import { Bike as HeaderIcon } from "lucide-react";
 
 const ACTIVE_STATUSES = ["requested", "accepted", "assigned", "picked_up"];
 
@@ -21,7 +24,9 @@ const TrackOrder = () => {
     (signal) => api.get(`/orders/${orderId}/tracking`, { token, signal }),
     [orderId, token],
   );
-  const { data, error } = usePolling(load, 10_000, isPatient);
+  // Rider moves and status changes arrive live; polling remains as a fallback.
+  const { data, error } = usePolling(load, 10_000, isPatient, { events: ["notification:new", "order:location"] });
+  useRealtimeRoom("order", isPatient ? orderId : null);
   const order = data?.order;
   const tracking = data?.tracking;
   const isActive = order && ACTIVE_STATUSES.includes(order.status);
@@ -44,13 +49,15 @@ const TrackOrder = () => {
               !error && <p role="status" className="mt-10 text-center text-slate-600">Loading order tracking...</p>
             ) : (
               <>
-                <div className="mt-4 flex flex-wrap items-start justify-between gap-3">
-                  <div>
-                    <h1 className="text-2xl font-bold text-slate-950">Track order</h1>
-                    <p className="mt-1 text-sm text-slate-500">Order {order._id}</p>
-                  </div>
-                  <StatusBadge status={order.status} />
-                </div>
+                <PageHeader
+                  className="mt-4"
+                  icon={HeaderIcon}
+                  tone="emerald"
+                  eyebrow={`Order ${order._id}`}
+                  title="Track order"
+                  subtitle="Live updates as the pharmacy packs and your rider delivers."
+                  actions={<span className="rounded-xl bg-white p-1"><StatusBadge status={order.status} /></span>}
+                />
 
                 <section className="mt-5 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
                   <OrderProgress status={order.status} />
@@ -102,8 +109,11 @@ const TrackOrder = () => {
                           </li>
                         ))}
                       </ul>
-                      <p className="mt-3 flex justify-between border-t border-slate-100 pt-3 text-sm font-bold">
-                        <span>Total</span><span>₹{order.subtotal}</span>
+                      <p className="mt-3 flex justify-between border-t border-slate-100 pt-3 text-sm text-slate-600">
+                        <span>Delivery</span><span>{order.deliveryFee ? `₹${order.deliveryFee}` : "Free"}</span>
+                      </p>
+                      <p className="mt-1 flex justify-between text-sm font-bold">
+                        <span>Total</span><span>₹{order.total ?? order.subtotal}</span>
                       </p>
                       <PaymentInfo order={order} className="mt-1 block" />
                       {order.status === "payment_pending" && (

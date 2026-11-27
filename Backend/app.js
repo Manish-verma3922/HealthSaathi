@@ -5,6 +5,11 @@ import rateLimit from "express-rate-limit";
 import mongoose from "mongoose";
 import authRoutes from "./routes/auth.routes.js";
 import catalogueRoutes from "./routes/catalogue.routes.js";
+import labTestRoutes from "./routes/labTest.routes.js";
+import ambulanceRoutes from "./routes/ambulance.routes.js";
+import labBookingRoutes from "./routes/labBooking.routes.js";
+import labPartnerRoutes from "./routes/labPartner.routes.js";
+import ambulanceProviderRoutes from "./routes/ambulanceProvider.routes.js";
 import orderRoutes from "./routes/order.routes.js";
 import appointmentRoutes from "./routes/appointment.routes.js";
 import locationRoutes from "./routes/location.routes.js";
@@ -15,6 +20,16 @@ import doctorRoutes from "./routes/doctor.routes.js";
 import paymentRoutes from "./routes/payment.routes.js";
 import prescriptionRoutes from "./routes/prescription.routes.js";
 import notificationRoutes from "./routes/notification.routes.js";
+import consultationRoutes from "./routes/consultation.routes.js";
+import reviewRoutes from "./routes/review.routes.js";
+import familyRoutes from "./routes/family.routes.js";
+import healthRoutes from "./routes/health.routes.js";
+import earningsRoutes from "./routes/earnings.routes.js";
+import contactRoutes from "./routes/contact.routes.js";
+import { aiAssistantRouter } from "./ai-assistant/index.js";
+import { getMedia } from "./controllers/media.controller.js";
+import { reportClientError } from "./controllers/errorLog.controller.js";
+import { optionalAuth } from "./middleware/auth.js";
 import errorHandler from "./middleware/errorHandler.js";
 import requestLogger from "./middleware/requestLogger.js";
 
@@ -44,6 +59,10 @@ app.use(cors({
 app.use("/api/payments/razorpay/webhook", express.raw({ type: "application/json", limit: "1mb" }));
 // Prescription uploads carry a base64 file of up to 5 MB.
 app.use("/api/prescriptions", express.json({ limit: "8mb" }));
+app.use("/api/consultations", express.json({ limit: "8mb" }));
+app.use("/api/health-records/records", express.json({ limit: "8mb" }));
+app.use("/api/ambulance-partner/vehicles", express.json({ limit: "8mb" }));
+app.use("/api/lab-partner/bookings", express.json({ limit: "8mb" }));
 app.use(express.json({ limit: "1mb" }));
 app.use("/api", rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -51,6 +70,9 @@ app.use("/api", rateLimit({
   standardHeaders: "draft-8",
   legacyHeaders: false,
   message: { message: "Too many requests. Please slow down and try again shortly." },
+  // The consultation room polls often and has its own limit (see consultation.routes.js).
+  // Photos are cached per link and a page can show many, so they are not counted either.
+  skip: (req) => req.path.startsWith("/consultations/") || req.path.startsWith("/media/"),
 }));
 
 app.get("/api/health", (_req, res) => {
@@ -61,6 +83,14 @@ app.get("/api/health", (_req, res) => {
   });
 });
 
+app.get("/api/media/:kind/:id", getMedia);
+// Crash reports from the website and the app (see utils/errorLog.js).
+app.post(
+  "/api/client-errors",
+  rateLimit({ windowMs: 15 * 60 * 1000, limit: 30, standardHeaders: "draft-8", legacyHeaders: false }),
+  optionalAuth,
+  reportClientError,
+);
 app.use("/api/auth", authRoutes);
 app.use("/api", catalogueRoutes);
 app.use("/api/orders", orderRoutes);
@@ -73,6 +103,18 @@ app.use("/api/doctor", doctorRoutes);
 app.use("/api/payments", paymentRoutes);
 app.use("/api/prescriptions", prescriptionRoutes);
 app.use("/api/notifications", notificationRoutes);
+app.use("/api/consultations", consultationRoutes);
+app.use("/api/reviews", reviewRoutes);
+app.use("/api/family", familyRoutes);
+app.use("/api/health-records", healthRoutes);
+app.use("/api/earnings", earningsRoutes);
+app.use("/api/contact", contactRoutes);
+app.use("/api/lab-tests", labTestRoutes);
+app.use("/api/ambulance", ambulanceRoutes);
+app.use("/api/lab-bookings", labBookingRoutes);
+app.use("/api/lab-partner", labPartnerRoutes);
+app.use("/api/ambulance-partner", ambulanceProviderRoutes);
+app.use("/api/ai-assistant", aiAssistantRouter);
 app.use((_req, res) => res.status(404).json({ message: "API route not found." }));
 app.use(errorHandler);
 

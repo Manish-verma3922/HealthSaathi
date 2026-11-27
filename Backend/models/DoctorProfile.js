@@ -12,6 +12,13 @@ const schema = new mongoose.Schema(
     clinicName: { type: String, default: "", trim: true, maxlength: 160 },
     clinicAddress: { type: String, default: "", trim: true, maxlength: 300 },
     consultationFee: { type: Number, required: true, min: 0, max: 100000 },
+    // Shown on the doctor's public profile page.
+    about: { type: String, default: "", trim: true, maxlength: 1500 },
+    languages: {
+      type: [{ type: String, trim: true, maxlength: 40 }],
+      default: [],
+      validate: { validator: (list) => list.length <= 10, message: "Up to 10 languages." },
+    },
     // Weekly consulting hours in IST; patients can book only these slots.
     availability: {
       slotMinutes: { type: Number, default: 20 },
@@ -23,6 +30,12 @@ const schema = new mongoose.Schema(
       }],
     },
     isListed: { type: Boolean, default: false },
+    // "Consult now": the doctor switched it on and their dashboard is open (seen recently).
+    instantAvailable: { type: Boolean, default: false },
+    instantSeenAt: Date,
+    // Average of visible patient reviews (see models/Review.js).
+    rating: { type: Number, min: 0, max: 5, default: 0 },
+    reviewCount: { type: Number, min: 0, default: 0 },
     isDemo: { type: Boolean, default: false },
   },
   { timestamps: true },

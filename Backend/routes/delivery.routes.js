@@ -2,6 +2,7 @@ import express from "express";
 import rateLimit from "express-rate-limit";
 import {
   acceptDelivery,
+  declineDelivery,
   getAvailableOrders,
   getDeliveryStatus,
   getDeliveryTracking,
@@ -31,6 +32,7 @@ router.get("/orders/available", getAvailableOrders);
 router.get("/orders/mine", getMyDeliveries);
 router.get("/orders/:orderId/tracking", getDeliveryTracking);
 router.patch("/orders/:orderId/accept", acceptDelivery);
+router.patch("/orders/:orderId/decline", declineDelivery);
 router.patch("/orders/:orderId/pickup", markPickedUp);
 router.patch("/orders/:orderId/deliver", codeLimiter, markDelivered);
 

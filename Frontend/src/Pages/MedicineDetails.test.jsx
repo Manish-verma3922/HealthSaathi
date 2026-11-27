@@ -34,7 +34,7 @@ describe("medicine product details", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Add to cart" }));
     expect(
-      screen.getByText("Paracetamol 500mg added to your demo cart."),
+      screen.getByText("Paracetamol 500mg added to your cart."),
     ).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /View cart/ }));
 

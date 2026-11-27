@@ -11,7 +11,10 @@ import Pharmacy from "../models/Pharmacy.js";
 import ServiceArea from "../models/ServiceArea.js";
 import User from "../models/User.js";
 import DeliveryBoyProfile from "../models/DeliveryBoyProfile.js";
+import DoctorProfile from "../models/DoctorProfile.js";
+import Appointment from "../models/Appointment.js";
 import { expireUnpaidOrders } from "../utils/payments.js";
+import { expireUnpaidAppointments } from "../utils/appointmentPayments.js";
 
 const baseUri = process.env.TEST_MONGODB_URI;
 const skip = baseUri ? false : "set TEST_MONGODB_URI to run integration tests";
@@ -97,13 +100,18 @@ after(async () => {
 });
 
 test("online payment: hidden until paid, verified by signature, refunded on rejection", { skip }, async () => {
-  assert.deepEqual((await request("GET", "/payments/config")).body, { methods: { cod: true, online: true }, razorpayKeyId: "rzp_test_key" });
+  assert.deepEqual((await request("GET", "/payments/config")).body, {
+    methods: { cod: true, online: true }, razorpayKeyId: "rzp_test_key", delivery: { fee: 30, freeAbove: 499 },
+  });
 
   const placed = await placeOrder("online", 2);
   assert.equal(placed.status, 201);
   assert.equal(placed.body.order.status, "payment_pending");
-  assert.equal(placed.body.checkout.amount, 7000, "amount is sent in paise");
-  assert.equal(razorpayCalls.at(-1).body.amount, 7000);
+  // ₹70 of medicines + ₹30 delivery, sent in paise.
+  assert.equal(placed.body.order.deliveryFee, 30);
+  assert.equal(placed.body.order.total, 100);
+  assert.equal(placed.body.checkout.amount, 10000, "the total is sent in paise");
+  assert.equal(razorpayCalls.at(-1).body.amount, 10000);
   assert.equal(await stock(), 8, "stock is held while paying");
   const { razorpayOrderId } = placed.body.checkout;
   const orderId = placed.body.order._id;
@@ -130,7 +138,7 @@ test("online payment: hidden until paid, verified by signature, refunded on reje
   const rejected = await request("PATCH", `/store/orders/${orderId}/reject`, { reason: "Out of stock" }, storeToken);
   assert.equal(rejected.body.order.paymentStatus, "refunded");
   assert.equal(razorpayCalls.at(-1).path, "/v1/payments/pay_1/refund");
-  assert.equal(razorpayCalls.at(-1).body.amount, 7000);
+  assert.equal(razorpayCalls.at(-1).body.amount, 10000, "the whole amount paid is refunded");
   assert.equal(await stock(), 10);
 });
 
@@ -177,7 +185,7 @@ test("cash on delivery needs the rider to confirm the cash", { skip }, async () 
   const code = placed.body.order.deliveryCode;
   const withoutCash = await request("PATCH", `/delivery/orders/${id}/deliver`, { code }, riderToken);
   assert.equal(withoutCash.status, 400);
-  assert.match(withoutCash.body.message, /₹35/);
+  assert.match(withoutCash.body.message, /₹65/, "₹35 medicine + ₹30 delivery");
   const delivered = await request("PATCH", `/delivery/orders/${id}/deliver`, { code, cashCollected: true }, riderToken);
   assert.equal(delivered.body.order.paymentStatus, "paid");
 });
@@ -190,5 +198,116 @@ test("online payment can be switched off", { skip }, async () => {
     assert.equal((await placeOrder("online")).status, 422);
   } finally {
     process.env.RAZORPAY_KEY_ID = keyId;
+  }
+});
+
+// ---------- Consultation fees ----------
+
+const everyDay = { slotMinutes: 30, weekly: [0, 1, 2, 3, 4, 5, 6].map((day) => ({ day, start: "06:00", end: "22:00" })) };
+const tomorrowIst = () => new Date(Date.now() + 86_400_000 + 330 * 60_000).toISOString().slice(0, 10);
+let doctorToken;
+let doctorProfile;
+const freeSlots = async () =>
+  (await request("GET", `/doctors/${doctorProfile._id}/slots?date=${tomorrowIst()}`)).body.slots.filter((slot) => slot.isAvailable);
+const book = async (consultationMode, slot) => request("POST", "/appointments", {
+  doctorId: doctorProfile._id, scheduledAt: slot.startsAt, consultationMode,
+}, patientToken);
+const doctorSees = async () => (await request("GET", "/doctor/appointments", undefined, doctorToken)).body.appointments;
+
+test("online consultations are paid before the doctor sees them and refunded when declined", { skip }, async () => {
+  const doctorUser = await User.create({ fullName: "Dr. Pay", email: "doctor@pay.test", mobile: "9100000009", password: "doctor-password", role: "doctor" });
+  doctorProfile = await DoctorProfile.create({
+    user: doctorUser._id, name: "Dr. Pay", registrationNumber: "PAY-1", specialization: "General", qualification: "MBBS",
+    experience: 5, consultationFee: 499, isListed: true, availability: everyDay,
+  });
+  doctorToken = (await request("POST", "/auth/login", { email: "doctor@pay.test", password: "doctor-password" })).body.token;
+
+  const [slot] = await freeSlots();
+  const booked = await book("online", slot);
+  assert.equal(booked.status, 201);
+  assert.equal(booked.body.appointment.status, "payment_pending");
+  assert.equal(booked.body.appointment.fee, 499);
+  assert.equal(booked.body.checkout.amount, 49900, "fee is sent in paise");
+  assert.equal(razorpayCalls.at(-1).body.receipt, `appt_${booked.body.appointment._id}`);
+  assert.equal((await doctorSees()).length, 0, "the doctor does not see unpaid requests");
+  assert.ok(!(await freeSlots()).some((free) => free.startsAt === slot.startsAt), "the slot is held while paying");
+  assert.equal((await book("online", slot)).status, 409, "nobody else can take the held slot");
+
+  const id = booked.body.appointment._id;
+  const { razorpayOrderId } = booked.body.checkout;
+  const forged = await request("POST", `/appointments/${id}/payment/verify`, { razorpayOrderId, razorpayPaymentId: "pay_appt_1", signature: "bad" }, patientToken);
+  assert.equal(forged.status, 400);
+  const verified = await request("POST", `/appointments/${id}/payment/verify`, {
+    razorpayOrderId, razorpayPaymentId: "pay_appt_1", signature: sign(`${razorpayOrderId}|pay_appt_1`, KEY_SECRET),
+  }, patientToken);
+  assert.equal(verified.status, 200);
+  assert.equal(verified.body.appointment.status, "requested");
+  assert.equal(verified.body.appointment.paymentStatus, "paid");
+  assert.equal((await doctorSees()).length, 1, "paid request reaches the doctor");
+
+  const declined = await request("PATCH", `/doctor/appointments/${id}/reject`, { reason: "On leave" }, doctorToken);
+  assert.equal(declined.body.appointment.paymentStatus, "refunded");
+  assert.equal(razorpayCalls.at(-1).path, "/v1/payments/pay_appt_1/refund");
+  assert.equal(razorpayCalls.at(-1).body.amount, 49900);
+
+  // Clinic visits are paid to the doctor directly.
+  const [clinicSlot] = await freeSlots();
+  const clinic = await book("in_person", clinicSlot);
+  assert.equal(clinic.body.appointment.status, "requested");
+  assert.equal(clinic.body.appointment.paymentMethod, "direct");
+  assert.equal(clinic.body.checkout, undefined);
+  await request("PATCH", `/appointments/${clinic.body.appointment._id}/cancel`, undefined, patientToken);
+});
+
+test("instant consult: paid through the webhook, refunded when the patient cancels", { skip }, async () => {
+  await request("PATCH", "/doctor/instant", { isAvailable: true }, doctorToken);
+  const asked = await request("POST", "/appointments/instant", { doctorId: doctorProfile._id }, patientToken);
+  assert.equal(asked.status, 201);
+  assert.equal(asked.body.appointment.status, "payment_pending");
+  // Starting again drops the unpaid request instead of blocking the patient.
+  const again = await request("POST", "/appointments/instant", { doctorId: doctorProfile._id }, patientToken);
+  assert.equal(again.status, 201);
+  assert.equal((await Appointment.findById(asked.body.appointment._id)).status, "cancelled");
+
+  const { razorpayOrderId } = again.body.checkout;
+  const event = JSON.stringify({ event: "payment.captured", payload: { payment: { entity: { id: "pay_instant", order_id: razorpayOrderId } } } });
+  assert.equal((await request("POST", "/payments/razorpay/webhook", event, undefined, { "X-Razorpay-Signature": sign(event, WEBHOOK_SECRET) })).status, 200);
+  const paid = await Appointment.findById(again.body.appointment._id);
+  assert.equal(paid.status, "requested");
+  assert.ok(paid.requestExpiresAt > new Date(Date.now() + 2 * 60_000), "the doctor's reply window starts after payment");
+
+  const cancelled = await request("PATCH", `/appointments/${paid._id}/cancel`, undefined, patientToken);
+  assert.equal(cancelled.body.appointment.paymentStatus, "refunded");
+  await request("PATCH", "/doctor/instant", { isAvailable: false }, doctorToken);
+});
+
+test("unpaid consultations release their slot", { skip }, async () => {
+  const [slot] = await freeSlots();
+  const booked = await book("online", slot);
+  const id = booked.body.appointment._id;
+  assert.equal((await request("POST", `/appointments/${id}/payment`, undefined, patientToken)).status, 200, "checkout can be reopened");
+  await Appointment.updateOne({ _id: id }, { $set: { "payment.expiresAt": new Date(Date.now() - 1000) } });
+  await expireUnpaidAppointments();
+  assert.equal((await Appointment.findById(id)).status, "cancelled");
+  assert.ok((await freeSlots()).some((free) => free.startsAt === slot.startsAt), "the slot is free again");
+  assert.equal((await request("POST", `/appointments/${id}/payment`, undefined, patientToken)).status, 409);
+});
+
+test("delivery is free above the threshold and receipts are available", { skip }, async () => {
+  const placed = await placeOrder("cod", 1);
+  const receipt = await fetch(`${baseUrl}/orders/${placed.body.order._id}/receipt`, { headers: { Authorization: `Bearer ${patientToken}` } });
+  assert.equal(receipt.headers.get("content-type"), "application/pdf");
+  assert.equal(Buffer.from(await receipt.arrayBuffer()).subarray(0, 5).toString(), "%PDF-");
+  assert.equal((await fetch(`${baseUrl}/orders/${placed.body.order._id}/receipt`, { headers: { Authorization: `Bearer ${storeToken}` } })).status, 403);
+  await request("PATCH", `/orders/${placed.body.order._id}/cancel`, undefined, patientToken);
+
+  process.env.FREE_DELIVERY_ABOVE = "50";
+  try {
+    const big = await placeOrder("cod", 2);
+    assert.equal(big.body.order.deliveryFee, 0, "₹70 is above the ₹50 threshold");
+    assert.equal(big.body.order.total, 70);
+    await request("PATCH", `/orders/${big.body.order._id}/cancel`, undefined, patientToken);
+  } finally {
+    delete process.env.FREE_DELIVERY_ABOVE;
   }
 });

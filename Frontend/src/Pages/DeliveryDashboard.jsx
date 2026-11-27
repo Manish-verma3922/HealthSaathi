@@ -4,24 +4,45 @@ import Navbar from "../components/Navbar";
 import SignInRequired from "../components/account/SignInRequired";
 import StatusBadge from "../components/account/StatusBadge";
 import TrackingMap from "../components/delivery/TrackingMap";
+import RiderLocationPanel from "../components/delivery/RiderLocationPanel";
+import { readManualLocation, saveManualLocation } from "../components/delivery/manualLocation";
 import { useAuth } from "../context/useAuth";
 import { usePolling } from "../hooks/usePolling";
 import { api } from "../api/client";
+import PageHeader from "../components/PageHeader";
+import { Bike as HeaderIcon } from "lucide-react";
 
 const LOCATION_SEND_INTERVAL_MS = 15_000;
+// A pinned (testing) location is re-sent so the rider does not look "away".
+const PINNED_RESEND_MS = 60_000;
 
 const directionsUrl = (place) =>
   `https://www.google.com/maps/dir/?api=1&destination=${place.latitude},${place.longitude}&travelmode=driving`;
 
 // Shares the rider's position with the API while online, at most every 15 seconds.
-const useLiveLocation = (enabled, token) => {
+// With a pinned location (testing), that point is sent instead of the device GPS.
+const useLiveLocation = (enabled, token, pinned, onSent) => {
   const [locationError, setLocationError] = useState("");
   const lastSentAt = useRef(0);
 
   const isSupported = typeof navigator !== "undefined" && Boolean(navigator.geolocation);
 
   useEffect(() => {
-    if (!enabled || !isSupported) return undefined;
+    if (!enabled || !pinned) return undefined;
+    const send = () => api.post("/delivery/location", pinned, { token })
+      .then(() => {
+        setLocationError("");
+        onSent?.();
+      })
+      .catch((error) => setLocationError(error.message));
+    send();
+    const timer = setInterval(send, PINNED_RESEND_MS);
+    return () => clearInterval(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- resend only when the pin changes
+  }, [enabled, token, pinned?.latitude, pinned?.longitude]);
+
+  useEffect(() => {
+    if (!enabled || pinned || !isSupported) return undefined;
     const watchId = navigator.geolocation.watchPosition(
       ({ coords }) => {
         setLocationError("");
@@ -38,9 +59,9 @@ const useLiveLocation = (enabled, token) => {
       { enableHighAccuracy: true, maximumAge: 10_000, timeout: 20_000 },
     );
     return () => navigator.geolocation.clearWatch(watchId);
-  }, [enabled, isSupported, token]);
+  }, [enabled, isSupported, token, pinned]);
 
-  if (enabled && !isSupported) {
+  if (enabled && !pinned && !isSupported) {
     return "This browser cannot share location. Use a phone browser with location turned on.";
   }
   return locationError;
@@ -80,7 +101,9 @@ const ActiveDelivery = ({ order, token, onChange }) => {
         <StatusBadge status={order.status} />
       </div>
       <p className="mt-1 text-sm text-slate-600">
-        {order.status === "assigned" ? "Go to the pharmacy and collect the parcel." : "Deliver to the customer and collect the 4-digit code."}
+        {order.status === "assigned"
+          ? "This order was assigned to you automatically. Go to the pharmacy and collect the parcel."
+          : "Deliver to the customer and collect the 4-digit code."}
       </p>
 
       <div className="mt-4"><TrackingMap tracking={tracking} className="h-80" /></div>
@@ -117,6 +140,18 @@ const ActiveDelivery = ({ order, token, onChange }) => {
             Picked up from store
           </button>
         )}
+        {order.status === "assigned" && (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => {
+              if (window.confirm("Decline this order? It will go to another delivery partner.")) run("decline");
+            }}
+            className="rounded-xl border border-red-200 px-5 py-2.5 text-sm font-semibold text-red-700 hover:bg-red-50 disabled:opacity-60"
+          >
+            Decline
+          </button>
+        )}
         {order.status === "picked_up" && (
           <form
             onSubmit={(event) => {
@@ -128,7 +163,7 @@ const ActiveDelivery = ({ order, token, onChange }) => {
             {isCashOrder ? (
               <label className="flex w-full items-center gap-2 rounded-xl bg-amber-50 p-3 text-sm font-semibold text-amber-900">
                 <input type="checkbox" checked={cashCollected} onChange={(event) => setCashCollected(event.target.checked)} className="h-4 w-4 accent-green-600" />
-                I collected ₹{order.subtotal} in cash
+                I collected ₹{order.total ?? order.subtotal} in cash
               </label>
             ) : (
               <p className="w-full text-sm font-medium text-green-700">Already paid online — do not collect cash.</p>
@@ -176,7 +211,14 @@ const DeliveryDashboard = () => {
     return () => controller.abort();
   }, [isRider, token]);
 
-  const locationError = useLiveLocation(Boolean(isRider && isOnline), token);
+  const [pinned, setPinned] = useState(readManualLocation);
+  const loadStatus = useCallback((signal) => api.get("/delivery/status", { token, signal }), [token]);
+  const status = usePolling(loadStatus, 30_000, isRider);
+  const changePin = (point) => {
+    saveManualLocation(point);
+    setPinned(point);
+  };
+  const locationError = useLiveLocation(Boolean(isRider && isOnline), token, pinned, status.refresh);
 
   const loadMine = useCallback((signal) => api.get("/delivery/orders/mine", { token, signal }), [token]);
   const mine = usePolling(loadMine, 10_000, isRider);
@@ -215,26 +257,38 @@ const DeliveryDashboard = () => {
           <SignInRequired title="Sign in as a delivery partner" message="The delivery dashboard is available to delivery partner accounts." />
         ) : (
           <>
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <div>
-                <p className="text-xs font-bold uppercase tracking-[0.18em] text-blue-700">Delivery partner</p>
-                <h1 className="mt-1 text-3xl font-bold tracking-tight text-slate-950">Dashboard</h1>
-              </div>
-              {isOnline !== null && isApproved && (
+            <PageHeader
+              icon={HeaderIcon}
+              tone="amber"
+              eyebrow="Delivery partner"
+              title="Dashboard"
+              subtitle="Go online to receive nearby orders, pick up from the pharmacy and deliver with the customer's code."
+              actions={isOnline !== null && isApproved && (
                 <button
                   type="button"
                   onClick={toggleOnline}
-                  className={`inline-flex items-center gap-2 rounded-2xl px-5 py-3 text-sm font-bold text-white shadow ${isOnline ? "bg-green-600 hover:bg-green-700" : "bg-slate-500 hover:bg-slate-600"}`}
+                  className={`relative inline-flex items-center gap-2 rounded-2xl px-5 py-3 text-sm font-bold text-white shadow-lg ring-1 ring-white/20 ${isOnline ? "bg-green-600 hover:bg-green-700" : "bg-white/15 hover:bg-white/25"}`}
                 >
+                  {isOnline && <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full bg-green-300 animate-ping-slow" aria-hidden="true" />}
                   <Power size={18} /> {isOnline ? "Online · tap to go offline" : "Offline · tap to go online"}
                 </button>
               )}
-            </div>
+            />
 
             {!isApproved && (
               <p role="status" className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
                 Your account is waiting for verification by Health Saathi. You can go online and take orders once your
                 driving license and vehicle details are approved.
+              </p>
+            )}
+
+            {isApproved && status.data && (
+              <RiderLocationPanel status={status.data} manualLocation={pinned} onManualChange={changePin} />
+            )}
+
+            {status.data?.cashMessage && (
+              <p role="status" className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-900">
+                {status.data.cashMessage}
               </p>
             )}
 
@@ -254,7 +308,7 @@ const DeliveryDashboard = () => {
                   <p role="status" className="mt-4 text-sm text-slate-500">Looking for orders...</p>
                 ) : available.data.orders.length === 0 ? (
                   <p className="mt-4 rounded-3xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-600">
-                    No orders nearby right now. This list refreshes automatically.
+                    No orders nearby right now. Stay online — new orders are assigned to you automatically.
                   </p>
                 ) : (
                   <ul className="mt-4 space-y-3">
@@ -270,7 +324,7 @@ const DeliveryDashboard = () => {
                             {order.delivery?.mode === "station" && " · station handover"}
                           </p>
                         </div>
-                        <span className="font-bold">₹{order.subtotal}</span>
+                        <span className="font-bold">₹{order.total ?? order.subtotal}</span>
                         <button type="button" onClick={() => accept(order._id)} className="rounded-xl bg-blue-700 px-5 py-2.5 text-sm font-bold text-white hover:bg-blue-800">
                           Accept
                         </button>

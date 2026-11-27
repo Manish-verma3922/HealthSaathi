@@ -7,6 +7,7 @@ with optional railway-station handover.
 | --- | --- |
 | [`Backend/`](Backend/README.md) | Node.js 20+ (ES modules), Express 5, MongoDB/Mongoose, JWT |
 | [`Frontend/`](Frontend/README.md) | React 19, Vite, Tailwind CSS 4, React Router |
+| [`Mobile/`](Mobile/README.md) | Expo SDK 58 (React Native), Expo Router, Reanimated — same API as the website |
 
 ## Run locally
 

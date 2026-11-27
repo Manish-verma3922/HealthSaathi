@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
 import { Check, MapPin, Phone, TrainFront, X } from "lucide-react";
+import { Link } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import SignInRequired from "../components/account/SignInRequired";
 import StatusBadge from "../components/account/StatusBadge";
@@ -9,6 +10,8 @@ import { openProtectedFile } from "../utils/openProtectedFile";
 import { useAuth } from "../context/useAuth";
 import { usePolling } from "../hooks/usePolling";
 import { api } from "../api/client";
+import PageHeader, { HeaderButton } from "../components/PageHeader";
+import { Store as HeaderIcon } from "lucide-react";
 
 const tabs = [
   { id: "new", label: "New", statuses: ["requested"] },
@@ -69,9 +72,14 @@ const StoreOrders = () => {
           <SignInRequired title="Sign in with a store account" message="Store orders are available to medical store accounts." />
         ) : (
           <>
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-blue-700">Store dashboard</p>
-            <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-950">Orders</h1>
-            <p className="mt-2 text-sm text-slate-600">New orders appear here automatically. Accept to send them to nearby delivery partners.</p>
+            <PageHeader
+              icon={HeaderIcon}
+              tone="emerald"
+              eyebrow="Store dashboard"
+              title="Orders"
+              subtitle="New orders appear here instantly. Accept to send them to nearby delivery partners."
+              actions={<HeaderButton as={Link} to="/store/inventory">Manage inventory</HeaderButton>}
+            />
 
             <div className="mt-6 flex gap-2" role="tablist">
               {tabs.map((item) => {

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { Circle, MapContainer, Marker, TileLayer, useMap, useMapEvents } from "react-leaflet";
 import { Search } from "lucide-react";
 import "leaflet/dist/leaflet.css";
@@ -25,6 +25,7 @@ const FlyTo = ({ target }) => {
 // Lets an admin place a pin by searching a place, clicking the map or dragging the marker.
 // `radiusKm` draws a circle around the pin (used for service areas).
 const PinPicker = ({ value, onChange, initialQuery = "", radiusKm, kind = "store", className = "h-72" }) => {
+  const searchId = useId();
   const [query, setQuery] = useState(initialQuery);
   const [results, setResults] = useState([]);
   const [message, setMessage] = useState("");
@@ -54,9 +55,9 @@ const PinPicker = ({ value, onChange, initialQuery = "", radiusKm, kind = "store
   return (
     <div>
       <div className="flex gap-2">
-        <label htmlFor="pin-search" className="sr-only">Search a place</label>
+        <label htmlFor={searchId} className="sr-only">Search a place</label>
         <input
-          id="pin-search"
+          id={searchId}
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           onKeyDown={(event) => {

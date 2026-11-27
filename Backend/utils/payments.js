@@ -43,19 +43,20 @@ export const markOnlineOrderPaid = async (razorpayOrderId, razorpayPaymentId) =>
   return null;
 };
 
-// Refunds an online order that was paid; cash orders and unpaid orders are left alone.
-export const refundIfPaid = async (order) => {
-  if (order.paymentMethod !== "online" || order.paymentStatus !== "paid" || !order.payment?.razorpayPaymentId) return order;
+// Refunds a paid online order or consultation; cash, direct and unpaid ones are left alone.
+// Works for both Order (amount = total paid) and Appointment (amount = fee) documents.
+export const refundIfPaid = async (record) => {
+  if (record.paymentMethod !== "online" || record.paymentStatus !== "paid" || !record.payment?.razorpayPaymentId) return record;
   try {
-    const refund = await refundPayment(order.payment.razorpayPaymentId, order.subtotal);
-    order.paymentStatus = refund.status === "processed" ? "refunded" : "refund_pending";
-    order.payment.refundId = refund.id;
+    const refund = await refundPayment(record.payment.razorpayPaymentId, record.total ?? record.subtotal ?? record.fee);
+    record.paymentStatus = refund.status === "processed" ? "refunded" : "refund_pending";
+    record.payment.refundId = refund.id;
   } catch (error) {
-    console.error(`Refund failed for order ${order._id}:`, error.message);
-    order.paymentStatus = "refund_failed";
+    console.error(`Refund failed for ${record.constructor.modelName} ${record._id}:`, error.message);
+    record.paymentStatus = "refund_failed";
   }
-  await order.save();
-  return order;
+  await record.save();
+  return record;
 };
 
 // Cancels online orders whose payment window has passed and returns their stock.

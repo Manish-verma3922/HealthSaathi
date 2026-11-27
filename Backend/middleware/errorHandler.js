@@ -1,4 +1,6 @@
-const errorHandler = (error, _req, res, _next) => {
+import { recordError } from "../utils/errorLog.js";
+
+const errorHandler = (error, req, res, _next) => {
   if (error.name === "ValidationError") {
     return res.status(400).json({
       message: "Request validation failed.",
@@ -26,7 +28,17 @@ const errorHandler = (error, _req, res, _next) => {
   }
 
   const status = error.status || error.statusCode || 500;
-  if (status >= 500) console.error(error);
+  if (status >= 500) {
+    console.error(error);
+    recordError({
+      source: "server",
+      error,
+      status,
+      where: `${req.method} ${req.originalUrl.split("?")[0]}`,
+      userAgent: req.get("user-agent") || "",
+      userId: req.user?._id,
+    });
+  }
   return res.status(status).json({
     message: status < 500 ? error.message : "An unexpected server error occurred.",
   });

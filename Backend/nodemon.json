@@ -1,0 +1,6 @@
+{
+  "watch": ["server.js", "app.js", "config", "controllers", "middleware", "models", "routes", "utils", "ai-assistant"],
+  "ext": "js,json",
+  "ignore": ["ai-assistant/data/**", "tests/**", "uploads/**", "node_modules/**"],
+  "delay": 500
+}

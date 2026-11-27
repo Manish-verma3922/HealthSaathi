@@ -1,10 +1,11 @@
 import mongoose from "mongoose";
 import Order from "../models/Order.js";
 import Pharmacy from "../models/Pharmacy.js";
+import DoctorProfile from "../models/DoctorProfile.js";
 import Prescription from "../models/Prescription.js";
 import { MAX_PRESCRIPTION_BYTES, detectFileType, openFile, saveFile } from "../utils/prescriptionFiles.js";
 
-const PUBLIC_FIELDS = "fileName mimeType size createdAt";
+const PUBLIC_FIELDS = "fileName mimeType size source appointment createdAt";
 
 // Upload body: { fileName, data } where data is the file as base64 (optionally a data: URL).
 export const uploadPrescription = async (req, res, next) => {
@@ -52,9 +53,13 @@ export const getMyPrescriptions = async (req, res, next) => {
   }
 };
 
-// Who may open a prescription: the patient, an admin, or a store that received an order with it.
+// Who may open a prescription: the patient, an admin, the doctor who issued it,
+// or a store that received an order with it.
 const canView = async (user, prescription) => {
   if (user.role === "admin" || String(prescription.patient) === String(user._id)) return true;
+  if (user.role === "doctor") {
+    return Boolean(prescription.doctor && await DoctorProfile.exists({ _id: prescription.doctor, user: user._id }));
+  }
   if (user.role !== "medical_store") return false;
   const pharmacy = await Pharmacy.findOne({ owner: user._id }).select("_id").lean();
   return Boolean(pharmacy && await Order.exists({ pharmacy: pharmacy._id, prescription: prescription._id }));

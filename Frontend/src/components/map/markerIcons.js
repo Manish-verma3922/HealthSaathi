@@ -6,6 +6,9 @@ const markerStyles = {
   station: { emoji: "🚉", background: "#7c3aed" },
   rider: { emoji: "🛵", background: "#ea580c" },
   you: { emoji: "📍", background: "#dc2626" },
+  ambulance: { emoji: "🚑", background: "#dc2626" },
+  hospital: { emoji: "🏥", background: "#0f766e" },
+  pickup: { emoji: "🧍", background: "#2563eb" },
 };
 
 const iconCache = new Map();

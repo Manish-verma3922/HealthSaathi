@@ -11,12 +11,16 @@ import { adjustStock, reserveStock } from "../utils/stock.js";
 import { buildTracking } from "../utils/tracking.js";
 import { PAYMENT_WINDOW_MS, markOnlineOrderPaid, refundIfPaid } from "../utils/payments.js";
 import { inBackground, notifyNewOrder, notifyOrderCancelledByCustomer } from "../utils/notify.js";
+import { resolvePerson } from "../utils/health.js";
 import {
   createPaymentOrder,
   isOnlinePaymentEnabled,
   isValidCheckoutSignature,
   publicKeyId,
 } from "../utils/razorpay.js";
+import { deliveryFeeFor, orderTotal } from "../utils/deliveryCharges.js";
+import MedicalStoreProfile from "../models/MedicalStoreProfile.js";
+import { renderOrderReceiptPdf } from "../utils/orderReceiptPdf.js";
 
 const PHARMACY_FIELDS = "name address city phone latitude longitude";
 const PARTNER_FIELDS = "fullName mobile";
@@ -31,7 +35,7 @@ const findMyOrder = (req) =>
 const checkoutDetails = (order, user) => ({
   keyId: publicKeyId(),
   razorpayOrderId: order.payment.razorpayOrderId,
-  amount: Math.round(order.subtotal * 100),
+  amount: Math.round(orderTotal(order) * 100),
   currency: "INR",
   expiresAt: order.payment.expiresAt,
   prefill: { name: user.fullName, email: user.email, contact: user.mobile },
@@ -39,7 +43,9 @@ const checkoutDetails = (order, user) => ({
 
 export const createOrder = async (req, res, next) => {
   try {
-    const { items, delivery } = req.body || {};
+    const { items, delivery, memberId } = req.body || {};
+    const person = await resolvePerson(req.user, memberId);
+    if (person.error) return res.status(person.status).json({ message: person.error });
     const paymentMethod = req.body?.paymentMethod ?? "cod";
     if (!["cod", "online"].includes(paymentMethod)) {
       return res.status(400).json({ message: "Choose cash on delivery or online payment." });
@@ -167,15 +173,21 @@ export const createOrder = async (req, res, next) => {
       };
     });
     const subtotal = orderItems.reduce((total, item) => total + item.lineTotal, 0);
+    const deliveryFee = deliveryFeeFor(subtotal);
+    const total = subtotal + deliveryFee;
     const shortLine = await reserveStock(orderItems);
     if (shortLine) {
       return res.status(409).json({ message: `${shortLine.name} just ran out of stock. Please reduce the quantity.` });
     }
     const created = await Order.create({
       customer: req.user._id,
+      member: person.member?._id ?? null,
+      patientName: person.name,
       pharmacy: pharmacy._id,
       items: orderItems,
       subtotal,
+      deliveryFee,
+      total,
       delivery: normalizedDelivery,
       // Online orders wait for payment before the pharmacy sees them.
       status: paymentMethod === "online" ? "payment_pending" : "requested",
@@ -193,7 +205,7 @@ export const createOrder = async (req, res, next) => {
     if (paymentMethod === "online") {
       try {
         const razorpayOrder = await createPaymentOrder({
-          amount: subtotal,
+          amount: total,
           receipt: String(created._id),
           notes: { orderId: String(created._id) },
         });
@@ -333,6 +345,33 @@ export const resumeMyPayment = async (req, res, next) => {
       return res.status(409).json({ message: "This order is no longer waiting for payment." });
     }
     return res.json({ checkout: checkoutDetails(order, req.user) });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+// A PDF receipt for the customer's order (once it is no longer waiting for payment).
+export const downloadMyReceipt = async (req, res, next) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.orderId)) {
+      return res.status(400).json({ message: "Order identifier is invalid." });
+    }
+    const order = await Order.findOne({ _id: req.params.orderId, customer: req.user._id }).lean();
+    if (!order) return res.status(404).json({ message: "Order was not found." });
+    if (order.status === "payment_pending") {
+      return res.status(409).json({ message: "The receipt is available once the order is paid." });
+    }
+    const pharmacy = await Pharmacy.findById(order.pharmacy).select("name address city phone owner").lean();
+    const store = pharmacy?.owner
+      ? await MedicalStoreProfile.findOne({ user: pharmacy.owner }).select("gstNumber drugLicenseNumber").lean()
+      : null;
+    const buffer = await renderOrderReceiptPdf({ order, pharmacy, store, customer: req.user });
+    res.set({
+      "Content-Type": "application/pdf",
+      "Content-Disposition": `inline; filename="Receipt-${String(order._id).slice(-8).toUpperCase()}.pdf"`,
+      "Cache-Control": "private, no-store",
+    });
+    return res.send(buffer);
   } catch (error) {
     return next(error);
   }

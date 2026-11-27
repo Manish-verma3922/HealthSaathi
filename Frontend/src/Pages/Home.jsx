@@ -1,25 +1,38 @@
 import HomeHero from "../components/home/HomeHero";
-import MedicineCategories from "../components/home/MedicineCategories";
+import FeatureMarquee from "../components/home/FeatureMarquee";
 import ServiceHighlights from "../components/home/ServiceHighlights";
-import StationHandoverBanner from "../components/home/StationHandoverBanner";
-import HowItWorks from "../components/home/HowItWorks";
+import CareNearYou from "../components/home/CareNearYou";
+import Specialties from "../components/home/Specialties";
 import FeaturedDoctors from "../components/home/FeaturedDoctors";
+import HowItWorks from "../components/home/HowItWorks";
+import MedicineCategories from "../components/home/MedicineCategories";
 import NearbyPharmacies from "../components/home/NearbyPharmacies";
+import StationHandoverBanner from "../components/home/StationHandoverBanner";
 import PatientStories from "../components/home/PatientStories";
+import Faq from "../components/home/Faq";
+import PartnerCta from "../components/home/PartnerCta";
+import HomeContact from "../components/home/HomeContact";
+import Reveal from "../components/home/Reveal";
 import Navbar from "../components/Navbar";
 
 const Home = () => (
   <>
     <Navbar />
-    <main>
+    <main className="overflow-x-hidden">
       <HomeHero />
-      <MedicineCategories />
-      <FeaturedDoctors />
-      <NearbyPharmacies />
+      <FeatureMarquee />
       <ServiceHighlights />
-      <StationHandoverBanner />
-      <PatientStories />
+      <CareNearYou />
+      <Specialties />
+      <Reveal><FeaturedDoctors /></Reveal>
       <HowItWorks />
+      <Reveal><MedicineCategories /></Reveal>
+      <Reveal><NearbyPharmacies /></Reveal>
+      <Reveal><StationHandoverBanner /></Reveal>
+      <PatientStories />
+      <Faq />
+      <HomeContact />
+      <PartnerCta />
     </main>
   </>
 );

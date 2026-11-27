@@ -1,53 +1,61 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { serviceHighlights } from "../../data/homeContent";
+import Reveal from "./Reveal";
+import SectionHeading from "./SectionHeading";
 
-const colorClasses = {
-  blue: "bg-blue-100 text-blue-800",
-  teal: "bg-teal-100 text-teal-800",
-  violet: "bg-violet-100 text-violet-800",
+const gradients = {
+  blue: "from-indigo-500 to-blue-600",
+  indigo: "from-violet-500 to-indigo-600",
+  teal: "from-emerald-500 to-teal-600",
+  amber: "from-amber-400 to-orange-500",
+  emerald: "from-cyan-500 to-emerald-500",
+  rose: "from-pink-500 to-rose-500",
+};
+
+const glows = {
+  blue: "group-hover:shadow-indigo-500/20",
+  indigo: "group-hover:shadow-violet-500/20",
+  teal: "group-hover:shadow-emerald-500/20",
+  amber: "group-hover:shadow-amber-500/20",
+  emerald: "group-hover:shadow-cyan-500/20",
+  rose: "group-hover:shadow-pink-500/20",
 };
 
 const ServiceHighlights = () => (
-  <section id="services" className="bg-white py-16 sm:py-20">
-    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-      <div className="max-w-2xl">
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-blue-700">
-          One friendly starting point
-        </p>
-        <h2 className="mt-2 text-3xl font-bold tracking-tight text-slate-950">
-          Explore Health Saathi
-        </h2>
-        <p className="mt-3 text-sm leading-6 text-slate-600">
-          The platform is being built in stages. These links open the current
-          frontend experiences; some features still use demo content.
-        </p>
-      </div>
+  <section id="services" className="relative bg-white py-16 sm:py-24">
+    <div className="absolute inset-x-0 top-0 -z-0 h-96 bg-gradient-to-b from-indigo-50/60 to-transparent" aria-hidden="true" />
+    <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <Reveal>
+        <SectionHeading
+          eyebrow="Our services"
+          title="Everything your health needs,"
+          highlight="connected."
+          subtitle="From the first symptom to the medicine at your door, the lab report on your phone and the ambulance on its way: every service works together."
+        />
+      </Reveal>
 
-      <div className="mt-8 grid gap-4 md:grid-cols-3">
-        {serviceHighlights.map(({ title, description, icon: Icon, href, label, color }) => (
-          <article
-            key={title}
-            className="group rounded-2xl border border-slate-200 bg-slate-50 p-6 transition hover:-translate-y-1 hover:border-blue-200 hover:bg-white hover:shadow-lg"
-          >
-            <span className={`flex h-12 w-12 items-center justify-center rounded-2xl ${colorClasses[color]}`}>
-              <Icon size={23} />
-            </span>
-            <h3 className="mt-5 text-lg font-bold text-slate-950">{title}</h3>
-            <p className="mt-2 min-h-12 text-sm leading-6 text-slate-600">
-              {description}
-            </p>
+      <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {serviceHighlights.map(({ title, description, icon: Icon, href, label, color }, index) => (
+          <Reveal key={title} delay={index * 90}>
             <Link
               to={href}
-              className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-blue-800"
+              className={`group relative flex h-full flex-col overflow-hidden rounded-3xl border border-slate-200/80 bg-white p-7 shadow-sm transition duration-500 hover:-translate-y-2 hover:border-transparent hover:shadow-2xl ${glows[color]}`}
             >
-              {label}
-              <ArrowRight
-                size={16}
-                className="transition group-hover:translate-x-1"
-              />
+              <span className={`absolute -right-10 -top-10 h-32 w-32 rounded-full bg-gradient-to-br ${gradients[color]} opacity-10 transition duration-500 group-hover:scale-[2.2] group-hover:opacity-[0.08]`} aria-hidden="true" />
+              <span className={`relative flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br ${gradients[color]} text-white shadow-lg transition duration-500 group-hover:rotate-6 group-hover:scale-110`}>
+                <Icon size={26} />
+              </span>
+              <h3 className="relative mt-6 text-lg font-bold text-slate-950">{title}</h3>
+              <p className="relative mt-2 flex-1 text-sm leading-6 text-slate-600">{description}</p>
+              <span className="relative mt-6 inline-flex items-center gap-1.5 text-sm font-bold text-slate-900">
+                {label}
+                <span className={`flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br ${gradients[color]} text-white transition duration-300 group-hover:translate-x-1 group-hover:-translate-y-0.5`}>
+                  <ArrowUpRight size={15} />
+                </span>
+              </span>
             </Link>
-          </article>
+          </Reveal>
         ))}
       </div>
     </div>

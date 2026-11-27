@@ -11,6 +11,9 @@ import DoctorProfile from "../models/DoctorProfile.js";
 import ServiceArea from "../models/ServiceArea.js";
 import Appointment from "../models/Appointment.js";
 import User from "../models/User.js";
+import Order from "../models/Order.js";
+import DeliveryBoyProfile from "../models/DeliveryBoyProfile.js";
+import { hashAdminCode } from "../utils/adminCode.js";
 
 const baseUri = process.env.TEST_MONGODB_URI;
 const skip = baseUri ? false : "set TEST_MONGODB_URI to run integration tests";
@@ -52,6 +55,8 @@ before(async () => {
   process.env.JWT_SECRET ||= "integration-test-secret-with-at-least-32-chars";
   process.env.NODE_ENV = "test";
   process.env.AUTH_RATE_LIMIT ||= "1000";
+  process.env.ADMIN_LOGIN_RATE_LIMIT ||= "1000";
+  process.env.API_RATE_LIMIT ||= "100000";
   // Most tests sign people up directly; the OTP flow has its own test below.
   process.env.SIGNUP_VERIFICATION = "";
   await mongoose.connect(baseUri, { dbName: `healthsathi_test_${Date.now()}` });
@@ -189,8 +194,13 @@ test("store owners manage only their own inventory", { skip }, async () => {
 });
 
 test("admins verify stores and riders, manage areas, and block users", { skip }, async () => {
-  await User.create({ fullName: "Admin", email: "admin@example.com", mobile: "9000009999", password: "admin-password", role: "admin" });
-  const admin = (await request("POST", "/auth/login", { email: "admin@example.com", password: "admin-password" })).body.token;
+  const adminCode = "HSA-TEST-CODE-2345";
+  await User.create({
+    fullName: "Admin", email: "admin@example.com", mobile: "9000009999", password: "admin-password", role: "admin",
+    adminCodeHash: await hashAdminCode(adminCode),
+  });
+  assert.equal((await request("POST", "/auth/login", { email: "admin@example.com", password: "admin-password" })).status, 403, "admins cannot use the normal login");
+  const admin = (await request("POST", "/auth/admin/login", { email: "admin@example.com", password: "admin-password", accessCode: adminCode })).body.token;
   assert.equal((await request("GET", "/auth/me", undefined, admin)).status, 200, "admins have no role profile");
 
   const blockedRegistration = await request("POST", "/auth/register", {
@@ -488,4 +498,274 @@ test("sign-up needs the email verified with a one-time code", { skip }, async ()
     delete process.env.RESEND_API_KEY;
     delete process.env.RESEND_API_URL;
   }
+});
+
+test("only the owner, approving with their code, can create and manage admins", { skip }, async () => {
+  const ownerCode = "HSA-OWNR-CODE-7777";
+  await User.create({
+    fullName: "Owner", email: "owner-admin@example.com", mobile: "9000007777", password: "owner-password",
+    role: "admin", isOwner: true, adminCodeHash: await hashAdminCode(ownerCode),
+  });
+  const wrongCode = await request("POST", "/auth/admin/login", { email: "owner-admin@example.com", password: "owner-password", accessCode: "HSA-AAAA-BBBB-CCCC" });
+  assert.equal(wrongCode.status, 401, "the right password alone is not enough");
+  const owner = (await request("POST", "/auth/admin/login", { email: "owner-admin@example.com", password: "owner-password", accessCode: ownerCode.toLowerCase() })).body.token;
+  assert.ok(owner, "codes are accepted in any case");
+
+  const details = { fullName: "Second Admin", email: "second-admin@example.com", mobile: "9000006666", password: "second-password" };
+  const unapproved = await request("POST", "/admin/admins", { ...details, ownerCode: "HSA-AAAA-BBBB-CCCC" }, owner);
+  assert.equal(unapproved.status, 403, "creating an admin needs the owner code");
+
+  const created = await request("POST", "/admin/admins", { ...details, ownerCode }, owner);
+  assert.equal(created.status, 201);
+  assert.match(created.body.accessCode, /^HSA-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/);
+  assert.equal(created.body.admin.adminCodeHash, undefined, "the hash never leaves the server");
+
+  const second = (await request("POST", "/auth/admin/login", { ...details, accessCode: created.body.accessCode })).body.token;
+  assert.ok(second);
+  assert.equal((await request("GET", "/admin/overview", undefined, second)).status, 200, "new admins can use the panel");
+  assert.equal((await request("GET", "/admin/admins", undefined, second)).status, 403, "only the owner sees admins");
+  assert.equal((await request("POST", "/admin/admins", { ...details, email: "third@example.com", mobile: "9000005555", ownerCode: created.body.accessCode }, second)).status, 403, "other admins cannot create admins");
+
+  const listed = await request("GET", "/admin/admins", undefined, owner);
+  assert.equal(listed.body.admins.filter((a) => a.email.endsWith("-admin@example.com")).length, 2);
+
+  const reset = await request("POST", `/admin/admins/${created.body.admin._id}/reset-code`, { ownerCode }, owner);
+  assert.equal(reset.status, 200);
+  assert.equal((await request("GET", "/admin/overview", undefined, second)).status, 401, "a new code signs the admin out");
+  assert.equal((await request("POST", "/auth/admin/login", { ...details, accessCode: created.body.accessCode })).status, 401, "the old code stops working");
+
+  const blocked = await request("PATCH", `/admin/admins/${created.body.admin._id}/active`, { isActive: false, ownerCode }, owner);
+  assert.equal(blocked.status, 200);
+  assert.equal((await request("POST", "/auth/admin/login", { ...details, accessCode: reset.body.accessCode })).status, 401, "blocked admins cannot sign in");
+  const ownerId = (await User.findOne({ email: "owner-admin@example.com" }))._id;
+  assert.equal((await request("PATCH", `/admin/admins/${ownerId}/active`, { isActive: false, ownerCode }, owner)).status, 400, "the owner cannot block themselves");
+});
+
+test("accepted orders are assigned to the nearest free rider automatically", { skip }, async () => {
+  // Earlier tests leave accepted orders waiting; riders going online would rightly take them.
+  await Order.updateMany({ status: "accepted", deliveryPartner: null }, { $set: { status: "cancelled" } });
+  const owner = await User.create({ fullName: "Auto Store", email: "auto-store@example.com", mobile: "9876577002", password: "store-password", role: "medical_store" });
+  const shop = await Pharmacy.create({ name: "Auto Pharmacy", address: "Golghar", stationId: "gorakhpur", latitude: 26.76, longitude: 83.37, owner: owner._id });
+  const stocked = await Medicine.create({ name: "Cetirizine", brand: "Test", category: "Allergy", price: 20, originalPrice: 25, pharmacy: shop._id, stockQuantity: 20 });
+  const store = (await request("POST", "/auth/login", { email: "auto-store@example.com", password: "store-password" })).body.token;
+  await User.create({ fullName: "Auto Patient", email: "auto-patient@example.com", mobile: "9876577001", password: "auto-password", role: "patient" });
+  const customer = (await request("POST", "/auth/login", { email: "auto-patient@example.com", password: "auto-password" })).body.token;
+
+  const makeRider = async (name, mobile, latitude, longitude) => {
+    const user = await User.create({ fullName: name, email: `${name.toLowerCase()}@example.com`, mobile, password: "rider-password", role: "delivery_boy" });
+    await DeliveryBoyProfile.create({
+      user: user._id, address: "Rider Lane", city: "Gorakhpur", state: "UP", pincode: "273001",
+      drivingLicenseNumber: `DL-${mobile}`, vehicleType: "bike", vehicleNumber: `UP53${mobile.slice(-4)}`, isApproved: true,
+    });
+    const token = (await request("POST", "/auth/login", { email: user.email, password: "rider-password" })).body.token;
+    assert.equal((await request("POST", "/delivery/location", { latitude, longitude }, token)).status, 200);
+    assert.equal((await request("PATCH", "/delivery/availability", { isOnline: true }, token)).status, 200);
+    return { id: String(user._id), token };
+  };
+  const near = await makeRider("NearRider", "9000001111", 26.761, 83.371);
+  const far = await makeRider("FarRider", "9000002222", 26.79, 83.4);
+
+  const placeAndAccept = async () => {
+    const placed = await request("POST", "/orders", {
+      items: [{ medicineId: stocked._id, quantity: 1 }],
+      delivery: { mode: "address", address: "12 Test Street, Gorakhpur", latitude: 26.77, longitude: 83.38 },
+    }, customer);
+    assert.equal(placed.status, 201, JSON.stringify(placed.body));
+    return request("PATCH", `/store/orders/${placed.body.order._id}/accept`, undefined, store);
+  };
+  const partnerOf = async (orderId, expected) => {
+    for (let attempt = 0; attempt < 60; attempt += 1) {
+      const order = await Order.findById(orderId).lean();
+      if (String(order.deliveryPartner ?? "") === String(expected ?? "")) return order;
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+    throw new Error(`Order ${orderId} was not assigned to ${expected}`);
+  };
+
+  const first = await placeAndAccept();
+  assert.equal(first.body.order.status, "assigned", "assigned the moment the store accepts");
+  assert.equal(String(first.body.order.deliveryPartner), near.id, "the nearest rider gets it");
+  const firstId = first.body.order._id;
+
+  assert.equal((await request("PATCH", `/delivery/orders/${firstId}/decline`, undefined, near.token)).status, 200);
+  await partnerOf(firstId, far.id); // declined orders move on to the next rider
+  assert.equal((await request("PATCH", `/delivery/orders/${firstId}/decline`, undefined, near.token)).status, 409, "only the assigned rider can decline");
+
+  const second = await placeAndAccept();
+  assert.equal(String(second.body.order.deliveryPartner), near.id, "the rider who declined is free for other orders");
+
+  const third = await placeAndAccept();
+  assert.equal(third.body.order.status, "accepted", "waits when every rider is busy");
+  assert.match(third.body.message, /next free one will be assigned/);
+
+  assert.equal((await request("PATCH", `/delivery/orders/${firstId}/pickup`, undefined, far.token)).status, 200);
+  const { deliveryCode } = await Order.findById(firstId).select("+deliveryCode").lean();
+  const delivered = await request("PATCH", `/delivery/orders/${firstId}/deliver`, { code: deliveryCode, cashCollected: true }, far.token);
+  assert.equal(delivered.status, 200);
+  const waiting = await partnerOf(third.body.order._id, far.id);
+  assert.equal(waiting.status, "assigned", "a rider who finishes picks up the waiting order");
+
+  // Leave no rider online for any later test.
+  await DeliveryBoyProfile.updateMany({}, { $set: { isOnline: false } });
+});
+
+test("patient and doctor chat, share files and call inside a consultation", { skip }, async () => {
+  const login = async (email) => (await request("POST", "/auth/login", { email, password: "room-password" })).body.token;
+  const patientUser = await User.create({ fullName: "Room Patient", email: "room-patient@example.com", mobile: "9876588001", password: "room-password", role: "patient" });
+  const doctorUser = await User.create({ fullName: "Dr. Room", email: "room-doctor@example.com", mobile: "9876588002", password: "room-password", role: "doctor" });
+  await User.create({ fullName: "Stranger", email: "room-stranger@example.com", mobile: "9876588003", password: "room-password", role: "patient" });
+  const profile = await DoctorProfile.create({ user: doctorUser._id, name: "Dr. Room", registrationNumber: "ROOM-1", specialization: "General", qualification: "MBBS", experience: 5, consultationFee: 300, isListed: true });
+  const appointment = await Appointment.create({
+    patient: patientUser._id, doctor: profile._id, scheduledAt: new Date(Date.now() + 3 * 86_400_000), consultationMode: "online", status: "confirmed",
+  });
+  const [patientToken, doctorToken, strangerToken] = await Promise.all(["room-patient@example.com", "room-doctor@example.com", "room-stranger@example.com"].map(login));
+  const room = `/consultations/${appointment._id}`;
+
+  assert.equal((await request("GET", room, undefined, strangerToken)).status, 404, "outsiders cannot open the room");
+  const opened = await request("GET", room, undefined, patientToken);
+  assert.equal(opened.status, 200);
+  assert.equal(opened.body.consultation.other.name, "Dr. Room");
+  assert.equal(opened.body.consultation.canCall, true, "joinable right away, before the slot time");
+  assert.ok(opened.body.iceServers.length >= 1);
+
+  const sent = await request("POST", `${room}/messages`, { text: "Namaste doctor, mujhe bukhar hai." }, patientToken);
+  assert.equal(sent.status, 201);
+  const png = Buffer.from("89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000d4944415478da63f8ffff3f0005fe02fea7d6a4d40000000049454e44ae426082", "hex");
+  const photo = await request("POST", `${room}/messages`, { fileName: "report.png", data: png.toString("base64") }, patientToken);
+  assert.equal(photo.status, 201);
+  assert.equal(photo.body.message.file.fileId, undefined, "storage ids stay private");
+  assert.equal((await request("POST", `${room}/messages`, { fileName: "x.exe", data: Buffer.from("MZ-not-allowed").toString("base64") }, patientToken)).status, 415);
+
+  const seen = await request("GET", `${room}/messages`, undefined, doctorToken);
+  assert.deepEqual(seen.body.messages.map((m) => m.kind), ["text", "file"]);
+  const file = await fetch(`${baseUrl}${room}/files/${photo.body.message._id}`, { headers: { Authorization: `Bearer ${doctorToken}` } });
+  assert.equal(file.headers.get("content-type"), "image/png");
+  assert.ok(Buffer.from(await file.arrayBuffer()).equals(png));
+  const afterRead = await request("GET", `${room}/messages?after=${sent.body.message._id}`, undefined, patientToken);
+  assert.equal(afterRead.body.messages.length, 1, "only newer messages come back");
+  assert.equal(String(afterRead.body.lastReadByOther), String(photo.body.message._id), "the doctor read both");
+
+  const call = await request("POST", `${room}/call`, { kind: "video" }, doctorToken);
+  assert.equal(call.status, 201);
+  const { callId } = call.body.call;
+  assert.equal((await request("POST", `${room}/call`, { kind: "audio" }, patientToken)).status, 409, "one call at a time");
+  assert.equal((await request("GET", `${room}/messages`, undefined, patientToken)).body.call.status, "ringing");
+  await request("POST", `${room}/call/signals`, { callId, type: "offer", payload: { type: "offer", sdp: "v=0" } }, doctorToken);
+  const signals = await request("GET", `${room}/call/signals?callId=${callId}`, undefined, patientToken);
+  assert.equal(signals.body.signals[0].type, "offer");
+  assert.equal((await request("GET", `${room}/call/signals?callId=${callId}`, undefined, doctorToken)).body.signals.length, 0, "you never get your own signals");
+  assert.equal((await request("POST", `${room}/call/answer`, { callId }, doctorToken)).status, 409, "the caller cannot answer");
+  assert.equal((await request("POST", `${room}/call/answer`, { callId }, patientToken)).body.call.status, "active");
+  assert.equal((await request("POST", `${room}/call/end`, { callId }, patientToken)).body.call.status, "ended");
+  const log = (await request("GET", `${room}/messages?after=${photo.body.message._id}`, undefined, doctorToken)).body.messages;
+  assert.match(log.at(-1).text, /^Video call · \d+ min$/);
+
+  const done = await request("PATCH", `/doctor/appointments/${appointment._id}/complete`, { note: "Paracetamol 3 din" }, doctorToken);
+  assert.equal(done.status, 200, "a started consultation can be completed before the slot time");
+  assert.equal((await request("POST", `${room}/messages`, { text: "Report attach kar raha hoon" }, patientToken)).status, 201, "follow-up chat stays open");
+  assert.equal((await request("POST", `${room}/call`, { kind: "audio" }, patientToken)).status, 409, "no calls after completion");
+});
+
+test("patients can consult an online doctor instantly", { skip }, async () => {
+  const login = async (email) => (await request("POST", "/auth/login", { email, password: "instant-password" })).body.token;
+  await User.create({ fullName: "Instant Patient", email: "instant-patient@example.com", mobile: "9876599101", password: "instant-password", role: "patient" });
+  const doctorUser = await User.create({ fullName: "Dr. Now", email: "instant-doctor@example.com", mobile: "9876599102", password: "instant-password", role: "doctor" });
+  const profile = await DoctorProfile.create({ user: doctorUser._id, name: "Dr. Now", registrationNumber: "NOW-1", specialization: "General", qualification: "MBBS", experience: 3, consultationFee: 200, isListed: true });
+  const [patientToken, doctorToken] = await Promise.all([login("instant-patient@example.com"), login("instant-doctor@example.com")]);
+
+  assert.equal((await request("POST", "/appointments/instant", { doctorId: profile._id }, patientToken)).status, 409, "offline doctors cannot be consulted now");
+  assert.equal((await request("PATCH", "/doctor/instant", { isAvailable: true }, doctorToken)).status, 200);
+  const listed = await request("GET", "/doctors?search=Dr.%20Now");
+  assert.equal(listed.body.doctors[0].isAvailableNow, true);
+  assert.equal(listed.body.doctors[0].instantSeenAt, undefined, "raw presence data stays private");
+
+  const asked = await request("POST", "/appointments/instant", { doctorId: profile._id, patientNote: "Pet dard" }, patientToken);
+  assert.equal(asked.status, 201);
+  assert.equal(asked.body.appointment.consultationMode, "online");
+  assert.equal((await request("POST", "/appointments/instant", { doctorId: profile._id }, patientToken)).status, 409, "one waiting request at a time");
+
+  const waitingRoom = await request("GET", `/consultations/${asked.body.appointment._id}`, undefined, patientToken);
+  assert.equal(waitingRoom.body.consultation.isInstant, true);
+  assert.equal(waitingRoom.body.consultation.canChat, false, "the room opens once the doctor accepts");
+
+  const accepted = await request("PATCH", `/doctor/appointments/${asked.body.appointment._id}/confirm`, undefined, doctorToken);
+  assert.equal(accepted.status, 200, "instant requests can be accepted although their time has passed");
+  const room = await request("GET", `/consultations/${asked.body.appointment._id}`, undefined, patientToken);
+  assert.equal(room.body.consultation.canCall, true);
+
+  // A request the doctor never answers expires and is cancelled.
+  const second = await request("POST", "/appointments/instant", { doctorId: profile._id }, patientToken);
+  await Appointment.updateOne({ _id: second.body.appointment._id }, { $set: { requestExpiresAt: new Date(Date.now() - 1000) } });
+  const mine = await request("GET", "/appointments", undefined, patientToken);
+  const expired = mine.body.appointments.find((item) => item._id === second.body.appointment._id);
+  assert.equal(expired.status, "cancelled");
+  assert.match(expired.statusReason, /did not respond/);
+  assert.equal((await request("PATCH", `/doctor/appointments/${second.body.appointment._id}/confirm`, undefined, doctorToken)).status, 409);
+
+  await request("PATCH", "/doctor/instant", { isAvailable: false }, doctorToken);
+  assert.equal((await request("GET", "/doctors?search=Dr.%20Now")).body.doctors[0].isAvailableNow, false);
+});
+
+test("doctors issue an e-prescription the patient can download and order from", { skip }, async () => {
+  const login = async (email) => (await request("POST", "/auth/login", { email, password: "rx-password" })).body.token;
+  const patientUser = await User.create({ fullName: "Rx Patient", email: "rx-patient@example.com", mobile: "9876566101", password: "rx-password", role: "patient" });
+  const doctorUser = await User.create({ fullName: "Dr. Rx", email: "rx-doctor@example.com", mobile: "9876566102", password: "rx-password", role: "doctor" });
+  await User.create({ fullName: "Other Doctor", email: "rx-other@example.com", mobile: "9876566103", password: "rx-password", role: "doctor" });
+  const profile = await DoctorProfile.create({ user: doctorUser._id, name: "Dr. Rx", registrationNumber: "RX-1", specialization: "General", qualification: "MBBS, MD", experience: 9, consultationFee: 300, isListed: true });
+  const pharmacy = await Pharmacy.create({ name: "Rx Pharmacy", address: "Golghar", latitude: 26.765, longitude: 83.372 });
+  const [paracetamol, azithro] = await Medicine.create([
+    { name: "Paracetamol 650", brand: "Dolo", category: "Pain Relief", price: 30, originalPrice: 32, pharmacy: pharmacy._id, stockQuantity: 10 },
+    { name: "Azithromycin 500", brand: "Azee", category: "Antibiotics", price: 120, originalPrice: 130, pharmacy: pharmacy._id, stockQuantity: 10, prescriptionRequired: true },
+  ]);
+  const appointment = await Appointment.create({
+    patient: patientUser._id, doctor: profile._id, scheduledAt: new Date(Date.now() - 600_000), consultationMode: "online", status: "confirmed",
+    patientNote: "Fever and sore throat",
+  });
+  const [patientToken, doctorToken, otherDoctorToken] = await Promise.all(["rx-patient@example.com", "rx-doctor@example.com", "rx-other@example.com"].map(login));
+  const complete = (body) => request("PATCH", `/doctor/appointments/${appointment._id}/complete`, body, doctorToken);
+
+  assert.equal((await complete({ prescription: { items: [{ dosage: "1 tablet" }] } })).status, 400, "every medicine needs a name");
+  assert.equal((await complete({ prescription: { items: [{ name: "X", durationDays: 0 }] } })).status, 400);
+  const done = await complete({
+    note: "Drink warm water. Rest for 3 days.",
+    prescription: {
+      diagnosis: "Acute pharyngitis",
+      items: [
+        { name: "Paracetamol 650 mg", dosage: "1 tablet", frequency: "1-0-1", durationDays: 3, instructions: "After food" },
+        { name: "Azithromycin 500", dosage: "1 tablet", frequency: "Once a day", durationDays: "3" },
+        { name: "", dosage: "", frequency: "" },
+      ],
+      followUpOn: new Date(Date.now() + 7 * 86_400_000).toISOString().slice(0, 10),
+    },
+  });
+  assert.equal(done.status, 200);
+  assert.equal(done.body.appointment.ePrescription.items.length, 2, "blank rows are dropped");
+  const fileId = done.body.appointment.ePrescription.file;
+  assert.ok(fileId, "a PDF copy is stored");
+
+  const download = async (token) => fetch(`${baseUrl}/prescriptions/${fileId}/file`, { headers: { Authorization: `Bearer ${token}` } });
+  const pdf = await download(patientToken);
+  assert.equal(pdf.headers.get("content-type"), "application/pdf");
+  assert.equal(Buffer.from(await pdf.arrayBuffer()).subarray(0, 5).toString(), "%PDF-");
+  assert.equal((await download(doctorToken)).status, 200, "the issuing doctor can open it");
+  assert.equal((await download(otherDoctorToken)).status, 404, "other doctors cannot");
+
+  const mine = await request("GET", "/appointments", undefined, patientToken);
+  assert.equal(mine.body.appointments.find((item) => item._id === String(appointment._id)).ePrescription.diagnosis, "Acute pharyngitis");
+
+  const near = await request("GET", `/appointments/${appointment._id}/prescription/pharmacies?latitude=26.77&longitude=83.38`, undefined, patientToken);
+  assert.equal(near.status, 200);
+  const best = near.body.pharmacies[0];
+  assert.equal(best.pharmacy.name, "Rx Pharmacy");
+  assert.deepEqual(best.matches.map((match) => String(match.medicine._id)), [String(paracetamol._id), String(azithro._id)]);
+  assert.equal(best.missing.length, 0);
+  assert.equal((await request("GET", `/appointments/${appointment._id}/prescription/pharmacies`, undefined, doctorToken)).status, 403, "patients only");
+
+  const order = await request("POST", "/orders", {
+    items: best.matches.map((match) => ({ medicineId: match.medicine._id, quantity: 1 })),
+    delivery: { mode: "address", address: "12 Test Street, Gorakhpur", latitude: 26.77, longitude: 83.38 },
+    prescriptionId: fileId,
+  }, patientToken);
+  assert.equal(order.status, 201, "the doctor's prescription covers the Rx medicine");
+  assert.equal(order.body.order.subtotal, 150);
 });

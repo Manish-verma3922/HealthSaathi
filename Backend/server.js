@@ -1,8 +1,20 @@
 import "dotenv/config";
+import http from "node:http";
 import mongoose from "mongoose";
 import app from "./app.js";
 import connectDB from "./config/db.js";
 import { expireUnpaidOrders } from "./utils/payments.js";
+import { assignWaitingOrders } from "./utils/riderAssignment.js";
+import { sweepAmbulanceRequests } from "./utils/ambulance.js";
+import { expireUnpaidLabBookings } from "./utils/labBookings.js";
+import { expireInstantRequests } from "./utils/instant.js";
+import { expireUnpaidAppointments } from "./utils/appointmentPayments.js";
+import Appointment from "./models/Appointment.js";
+import { closeRealtime, initRealtime } from "./utils/realtime.js";
+import { sendAppointmentReminders } from "./utils/reminders.js";
+import { startAiLearning, stopAiLearning } from "./ai-assistant/index.js";
+import { recordError } from "./utils/errorLog.js";
+import { isJobLeader, startJobLock, stopJobLock } from "./utils/jobLock.js";
 
 const validateEnvironment = () => {
   const problems = [];
@@ -19,22 +31,61 @@ const validateEnvironment = () => {
   if (problems.length) throw new Error(problems.join(" "));
 };
 
+// A failed background job is logged and shows up in the admin panel's error list.
+const jobFailed = (name) => (error) => {
+  console.error(`${name}:`, error.message);
+  recordError({ source: "server", error, where: `job: ${name}` });
+};
+
 const startServer = async () => {
   validateEnvironment();
   await connectDB();
+  // The appointment slot index now also covers unpaid bookings; rebuild it if an older copy exists.
+  await Appointment.syncIndexes().catch(jobFailed("Appointment index sync failed"));
   const port = Number(process.env.PORT || 5000);
-  const server = app.listen(port, () => console.log(`Health Saathi API listening on port ${port}`));
+  const server = http.createServer(app);
+  // Live updates (Socket.IO) share the API's port and allowed origins.
+  await startJobLock();
+  await initRealtime(server, {
+    origins: (process.env.CLIENT_ORIGIN || "http://localhost:5173").split(",").map((origin) => origin.trim()),
+  });
+  server.listen(port, () => console.log(`Health Saathi API listening on port ${port}`));
 
-  // Drop online orders whose payment was never finished, returning their stock.
+  // Drop online orders and consultations whose payment was never finished.
   const expiryTimer = setInterval(() => {
-    expireUnpaidOrders().catch((error) => console.error("Order expiry failed:", error.message));
+    if (!isJobLeader()) return;
+    expireUnpaidOrders().catch(jobFailed("Order expiry failed"));
+    expireUnpaidAppointments().catch(jobFailed("Appointment expiry failed"));
+    sendAppointmentReminders().catch(jobFailed("Appointment reminders failed"));
+    expireUnpaidLabBookings().catch(jobFailed("Lab booking expiry failed"));
   }, 60_000);
   expiryTimer.unref();
+
+  // Hand accepted orders that are still waiting to the nearest free delivery partner.
+  const assignTimer = setInterval(() => {
+    if (!isJobLeader()) return;
+    assignWaitingOrders({ force: true }).catch(jobFailed("Auto-assign failed"));
+    expireInstantRequests().catch(jobFailed("Instant request expiry failed"));
+  }, 30_000);
+  assignTimer.unref();
+
+  // Ambulance requests: move unanswered offers to the next nearest ambulance and keep searching.
+  const ambulanceTimer = setInterval(() => {
+    if (!isJobLeader()) return;
+    sweepAmbulanceRequests().catch(jobFailed("Ambulance dispatch failed"));
+  }, 5_000);
+  ambulanceTimer.unref();
+
+  // The AI assistant studies newly completed consultations in the background.
+  startAiLearning();
 
   // Finish in-flight requests, then close the database, when the host stops the process.
   const shutdown = (signal) => {
     console.log(`${signal} received, shutting down.`);
+    closeRealtime();
+    stopAiLearning();
     server.close(async () => {
+      await stopJobLock();
       await mongoose.disconnect();
       process.exit(0);
     });
@@ -46,6 +97,7 @@ const startServer = async () => {
 
 process.on("unhandledRejection", (reason) => {
   console.error("Unhandled promise rejection:", reason);
+  recordError({ source: "server", error: reason, where: "unhandledRejection" });
 });
 
 startServer().catch((error) => {

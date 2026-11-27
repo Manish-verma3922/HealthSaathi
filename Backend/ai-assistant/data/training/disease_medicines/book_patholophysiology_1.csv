@@ -1,0 +1,31 @@
+disease,medicine,dose,how_to_take,duration,prescription,caution
+Hypertension,BP ki dawa (Amlodipine/Telmisartan jaisi),,,,yes,Roz ek hi samay par lein aur BP normal hone par bhi khud se band na karein.
+Angina,Nitrate (Sorbitrate/Nitroglycerin) jeebh ke neeche,,,,yes,Doctor ne di ho tabhi lein. 5 minute mein aaram na mile to turant hospital jaayein.
+Heart failure,Diuretic aur dil ki dawaiyan,,,,yes,Doctor ki salah ke bina dose na badlein. Roz wazan naapein.
+Bronchial Asthma,Salbutamol inhaler (reliever),,,,yes,Saans phoolne par turant aaram deta hai. Hafte mein 2 baar se zyada lagana pade to doctor ko dikhayein.
+Bronchial Asthma,Steroid inhaler (Budesonide/Beclomethasone - controller),,,,yes,Roz lena hota hai chahe takleef na ho. Lene ke baad kulla karein.
+COPD,Bronchodilator inhaler,,,,yes,Inhaler lene ka sahi tareeka doctor ya pharmacist se seekhein.
+Acute bronchitis,Paracetamol 500 mg,1 tablet zaroorat par (din mein 3-4 baar tak),Khane ke baad,2-3 din,no,Din mein 4 tablet (2 gram) se zyada na lein. Liver ki bimari ho to doctor se poochein.
+Chronic kidney disease,Kidney ki dawaiyan,,,,yes,Koi bhi nayi dawa (painkiller bhi) lene se pehle doctor ko batayein ki kidney ki bimari hai.
+Iron deficiency anemia,Iron + Folic acid tablet,,,,yes,Doctor test dekh kar dose batayega. Isse mal kaala ho sakta hai - ye normal hai. Bachchon ki pahunch se door rakhein.
+Diabetes,Metformin ya doosri sugar ki dawa / insulin,,,,yes,Khana chhod kar dawa na lein - sugar bahut gir sakti hai. Dose doctor hi tay karein.
+Hypoglycemia,Glucose powder ya cheeni,3-4 chammach (15-20 gram),Paani mein ghol kar turant piyein,15 minute baad sugar dobara check karein,no,Behosh mareez ke munh mein kuch na daalein - turant hospital le jaayein.
+Hypothyroidism,Levothyroxine (Thyronorm/Eltroxin),,,,yes,Roz subah khaali pet lein. Dose TSH test ke hisaab se doctor badalta hai.
+Hyperthyroidism,Anti-thyroid dawa (Carbimazole/Methimazole),,,,yes,Dawa ke dauran gale mein dard ya bukhar ho to turant doctor ko batayein.
+Epilepsy,Mirgi ki dawa (Valproate/Levetiracetam/Phenytoin jaisi),,,,yes,Roz samay par lein. Achanak band karne se daure badh sakte hain. Pregnancy plan ho to pehle doctor se baat karein.
+Parkinson's disease,Levodopa + Carbidopa,,,,yes,Doctor ke bataye samay par hi lein. Protein wale khane ke saath lene se asar kam ho sakta hai.
+Depression,Anti-depressant (SSRI jaisi),,,,yes,Asar aane mein 2-4 hafte lagte hain. Achha lagne par bhi doctor ke bina band na karein.
+Peptic ulcer diseae,Pantoprazole/Omeprazole aur H. pylori ka antibiotic course,,,,yes,Antibiotic ka poora course karein. Dard ki goliyan (NSAID) se bachein.
+Inflammatory bowel disease,IBD ki dawaiyan (Mesalamine jaisi),,,,yes,Lambe samay tak doctor ki nigrani mein lein.
+Hepatitis B,Hepatitis B vaccine,,,,yes,Teen dose ka course hota hai. Navjaat ko janm ke samay pehli dose milti hai.
+Rheumatoid arthritis,DMARD dawa (Methotrexate/Hydroxychloroquine jaisi),,,,yes,Rheumatologist ki nigrani mein aur regular blood test ke saath hi lein.
+Osteoarthristis,Paracetamol 500 mg,1-2 tablet zaroorat par (din mein 4 baar tak),Khane ke baad,Dard rehne tak (kuch din),no,Din mein 8 tablet (4 gram) se zyada na lein. Liver ki bimari ya sharab peete hon to doctor se poochein.
+Osteoarthristis,Diclofenac gel,Dard wali jagah par patli parat din mein 3-4 baar,Halke haath se malein aur baad mein haath dhoyein,1-2 hafte,no,Kati ya chhili skin par na lagayein. Pregnancy mein doctor se poochein.
+Osteoporosis,Calcium + Vitamin D3,,,,yes,Doctor test dekh kar dose batayega. Thyroid ki goli se 4 ghante ka gap rakhein.
+Gout,Uric acid kam karne ki dawa (Febuxostat/Allopurinol) aur attack ki dawa,,,,yes,Attack ke dauran nayi uric acid ki dawa khud se shuru na karein.
+Typhoid,Antibiotic course,,,,yes,Bukhar utar jaane par bhi poora course karein.
+Tuberculosis,TB ki dawaiyan (DOTS - sarkari hospital mein free),,,,yes,6 mahine roz lein. Beech mein chhodne se dawa ka asar khatam (MDR-TB) ho sakta hai.
+Urinary tract infection,Antibiotic course,,,,yes,Doctor ke bataye poore din lein. Khud se antibiotic shuru na karein.
+AIDS,ART dawa (sarkari ART centre par free),,,,yes,Roz ek hi samay par lein aur kabhi na chhodein.
+Syphilis,Penicillin injection,,,,yes,Doctor hi lagayega. Partner ka ilaaj bhi zaroori hai.
+Gonorrhea,Antibiotic,,,,yes,Partner ka bhi ilaaj karwayein.

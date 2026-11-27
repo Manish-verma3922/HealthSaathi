@@ -1,10 +1,12 @@
 import mongoose from "mongoose";
 import DoctorProfile from "../models/DoctorProfile.js";
+import { withAvailableNow } from "../utils/instant.js";
 import Medicine from "../models/Medicine.js";
 import Pharmacy from "../models/Pharmacy.js";
 import PilotStation from "../models/PilotStation.js";
 import { distanceFrom, distanceInKm, getCoordinates } from "../utils/geo.js";
 import { findServiceArea, getActiveAreas, publicArea } from "../utils/serviceArea.js";
+import { mediaUrl, withMedia } from "../utils/media.js";
 
 const PHARMACY_FIELDS = "name address city stationId stationName distance latitude longitude";
 const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -50,13 +52,17 @@ export const getDoctors = async (req, res, next) => {
       "fee-high": { consultationFee: -1 },
       "experience-low": { experience: 1 },
       "experience-high": { experience: -1 },
+      rating: { rating: -1, reviewCount: -1 },
     };
     const doctors = await DoctorProfile.find(filter)
-      .select("name profileImage specialization qualification experience consultationFee clinicName isDemo")
+      .select("name profileImage specialization qualification experience consultationFee clinicName rating reviewCount isDemo instantAvailable instantSeenAt")
       .sort(sortOptions[req.query.sortBy] || { name: 1 })
       .limit(100)
       .lean();
-    return res.json({ count: doctors.length, doctors });
+    // Doctors who are online right now come first; the chosen order is kept within each group.
+    const listed = doctors.map(withAvailableNow).map(withMedia(req, "doctor", "profileImage"));
+    const ordered = [...listed.filter((doctor) => doctor.isAvailableNow), ...listed.filter((doctor) => !doctor.isAvailableNow)];
+    return res.json({ count: ordered.length, doctors: ordered });
   } catch (error) {
     return next(error);
   }
@@ -68,10 +74,10 @@ export const getDoctor = async (req, res, next) => {
       return res.status(400).json({ message: "Doctor identifier is invalid." });
     }
     const doctor = await DoctorProfile.findOne({ _id: req.params.doctorId, isListed: true })
-      .select("name profileImage specialization qualification experience consultationFee clinicName clinicAddress isDemo")
+      .select("name profileImage specialization qualification registrationNumber experience consultationFee clinicName clinicAddress about languages availability rating reviewCount isDemo instantAvailable instantSeenAt")
       .lean();
     if (!doctor) return res.status(404).json({ message: "Doctor was not found." });
-    return res.json({ doctor });
+    return res.json({ doctor: withMedia(req, "doctor", "profileImage")(withAvailableNow(doctor)) });
   } catch (error) {
     return next(error);
   }
@@ -109,7 +115,11 @@ export const getMedicines = async (req, res, next) => {
       .lean();
     const nearby = medicines
       .filter((medicine) => medicine.pharmacy && (!area || inArea(area, medicine.pharmacy)))
-      .map((medicine) => ({ ...medicine, distance: distanceFrom(coordinates, medicine.pharmacy) }));
+      .map((medicine) => ({
+        ...medicine,
+        image: mediaUrl(req, "medicine", medicine._id, medicine.image),
+        distance: distanceFrom(coordinates, medicine.pharmacy),
+      }));
     const maxDistance = req.query.maxDistance === "any" ? null : Number(req.query.maxDistance);
     const filtered = (coordinates && Number.isFinite(maxDistance)
       ? nearby.filter((medicine) => medicine.distance === null || medicine.distance <= maxDistance)
@@ -138,7 +148,13 @@ export const getMedicine = async (req, res, next) => {
       .populate("pharmacy", PHARMACY_FIELDS)
       .lean();
     if (!medicine) return res.status(404).json({ message: "Medicine was not found." });
-    return res.json({ medicine: { ...medicine, distance: distanceFrom(coordinates, medicine.pharmacy) } });
+    return res.json({
+      medicine: {
+        ...medicine,
+        image: mediaUrl(req, "medicine", medicine._id, medicine.image),
+        distance: distanceFrom(coordinates, medicine.pharmacy),
+      },
+    });
   } catch (error) {
     return next(error);
   }
@@ -205,6 +221,7 @@ export const getPharmacies = async (req, res, next) => {
       .filter((pharmacy) => !area || inArea(area, pharmacy))
       .map((pharmacy) => ({
         ...pharmacy,
+        image: mediaUrl(req, "pharmacy", pharmacy._id, pharmacy.image),
         // `distance` is from the visitor when coordinates are supplied, otherwise
         // from the pilot station; `stationDistance` is always from the station.
         distance: coordinates ? distanceFrom(coordinates, pharmacy) : pharmacy.distance ?? null,

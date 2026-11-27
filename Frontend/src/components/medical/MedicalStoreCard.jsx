@@ -1,6 +1,6 @@
 const MedicalStoreCard = ({ store, onVisitStore }) => {
   return (
-    <div className="group bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden">
+    <div className="group overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-sm transition-all duration-500 hover:-translate-y-1.5 hover:border-indigo-200 hover:shadow-2xl hover:shadow-indigo-900/10">
 
       {/* Store Image */}
       <div className="relative h-48 bg-gradient-to-br from-blue-50 to-cyan-50 overflow-hidden">
@@ -88,9 +88,7 @@ const MedicalStoreCard = ({ store, onVisitStore }) => {
           </p>
 
           <p className="text-lg font-bold text-blue-700">
-            {store.totalMedicines === "Sample"
-              ? "Sample listings"
-              : typeof store.totalMedicines === "number"
+            {typeof store.totalMedicines === "number"
                 ? `${store.totalMedicines}+`
                 : "Browse catalogue"}
           </p>
@@ -114,7 +112,7 @@ const MedicalStoreCard = ({ store, onVisitStore }) => {
 
           <button
             onClick={() => onVisitStore(store)}
-            className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-xl font-semibold transition"
+            className="bg-blue-700 hover:bg-blue-800 text-white px-4 py-2.5 rounded-xl font-semibold transition"
           >
           Browse medicines →
           </button>

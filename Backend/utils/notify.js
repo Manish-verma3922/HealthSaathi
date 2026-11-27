@@ -5,6 +5,10 @@ import DeliveryBoyProfile from "../models/DeliveryBoyProfile.js";
 import User from "../models/User.js";
 import { clientUrl, renderEmail, sendEmail } from "./email.js";
 import { distanceFrom } from "./geo.js";
+import { emitToUsers } from "./realtime.js";
+import { sendWebPush } from "./webPush.js";
+import { sendMobilePush } from "./mobilePush.js";
+import { orderTotal } from "./deliveryCharges.js";
 
 const PICKUP_RADIUS_KM = Number(process.env.DELIVERY_PICKUP_RADIUS_KM || 10);
 const shortId = (id) => String(id).slice(-6).toUpperCase();
@@ -16,13 +20,17 @@ export const inBackground = (promise) => {
   promise.catch((error) => console.error("Background notification failed:", error.message));
 };
 
-// Saves an in-app notification for each user and, when `email` is true, also emails them.
+// Saves an in-app notification for each user, pushes it live to their open tabs and to
+// browsers that allowed push alerts and, when `email` is true, also emails them.
 // Never throws: a notification problem must not undo the action that caused it.
 export const notify = async (userIds, { type, title, body = "", link = "", email = false }) => {
   const ids = [...new Set((Array.isArray(userIds) ? userIds : [userIds]).filter(Boolean).map((id) => String(idOf(id))))];
   if (!ids.length) return;
   try {
     await Notification.insertMany(ids.map((user) => ({ user, type, title, body, link })));
+    emitToUsers(ids, "notification:new", { type, title, body, link });
+    inBackground(sendWebPush(ids, { title, body, link }));
+    inBackground(sendMobilePush(ids, { title, body, link, type }));
     if (email) {
       const users = await User.find({ _id: { $in: ids }, isActive: true }).select("email fullName").lean();
       await Promise.all(users.map((user) => {
@@ -57,8 +65,8 @@ export const notifyNewOrder = async (order) => {
     type: "order.placed",
     title: "Order placed",
     body: order.paymentMethod === "online"
-      ? `Payment of ₹${order.subtotal} received. The pharmacy will confirm your order shortly.`
-      : `Keep ₹${order.subtotal} ready for cash on delivery. The pharmacy will confirm your order shortly.`,
+      ? `Payment of ₹${orderTotal(order)} received. The pharmacy will confirm your order shortly.`
+      : `Keep ₹${orderTotal(order)} ready for cash on delivery. The pharmacy will confirm your order shortly.`,
     link: `/my-orders/${order._id}/track`,
   });
 };
@@ -81,7 +89,7 @@ export const notifyOrderAccepted = async (order) => {
   await notify(nearby.map((rider) => rider.user), {
     type: "delivery.available",
     title: "New delivery near you",
-    body: `Pickup from ${pharmacy?.name ?? "a pharmacy"} · ₹${order.subtotal} order.`,
+    body: `Pickup from ${pharmacy?.name ?? "a pharmacy"} · ₹${orderTotal(order)} order.`,
     link: "/delivery",
   });
 };
@@ -117,6 +125,15 @@ export const notifyRiderAssigned = async (order, riderName) => {
     title: `Rider coming for order #${shortId(order._id)}`,
     body: `${riderName} will pick it up shortly. Keep the parcel ready.`,
     link: "/store/orders",
+  });
+};
+
+export const notifyRiderNewDelivery = async (order, riderId) => {
+  await notify(riderId, {
+    type: "order.assigned",
+    title: `New delivery #${shortId(order._id)} assigned to you`,
+    body: "Head to the pharmacy to collect the parcel. Open your dashboard for directions.",
+    link: "/delivery",
   });
 };
 
@@ -159,12 +176,26 @@ export const notifyAppointmentRequested = async (appointment, patientName) => {
   });
 };
 
+export const notifyInstantRequest = async (appointment, patientName) => {
+  await notify(await doctorUserOf(appointment.doctor), {
+    type: "appointment.instant",
+    title: `${patientName} wants to consult you now`,
+    body: "Instant online consultation. Accept within 3 minutes from your dashboard.",
+    link: "/doctor",
+  });
+};
+
 export const notifyAppointmentUpdate = async (appointment, doctorName) => {
+  const refund = appointment.paymentMethod === "online" && appointment.paymentStatus !== "unpaid" && appointment.paymentStatus !== "paid"
+    ? ` Your payment of ₹${appointment.fee} is being refunded.`
+    : "";
   const messages = {
     confirmed: ["Appointment confirmed", `${doctorName} confirmed your appointment on ${formatSlot(appointment.scheduledAt)}.`],
-    rejected: ["Appointment declined", `${doctorName} could not take the ${formatSlot(appointment.scheduledAt)} slot. ${appointment.statusReason || ""} Please book another time.`],
-    cancelled: ["Appointment cancelled", `${doctorName} cancelled your appointment on ${formatSlot(appointment.scheduledAt)}. ${appointment.statusReason || ""}`],
-    completed: ["Consultation completed", appointment.doctorNote ? `${doctorName} added advice for you.` : `Your visit with ${doctorName} is complete.`],
+    rejected: ["Appointment declined", `${doctorName} could not take the ${formatSlot(appointment.scheduledAt)} slot. ${appointment.statusReason || ""}${refund} Please book another time.`],
+    cancelled: ["Appointment cancelled", `${doctorName} cancelled your appointment on ${formatSlot(appointment.scheduledAt)}. ${appointment.statusReason || ""}${refund}`],
+    completed: appointment.ePrescription?.issuedAt
+      ? ["Your prescription is ready", `${doctorName} sent you a prescription. Download it or order the medicines from My Appointments.`]
+      : ["Consultation completed", appointment.doctorNote ? `${doctorName} added advice for you.` : `Your visit with ${doctorName} is complete.`],
   };
   const message = messages[appointment.status];
   if (!message) return;
@@ -173,7 +204,7 @@ export const notifyAppointmentUpdate = async (appointment, doctorName) => {
     title: message[0],
     body: message[1].trim(),
     link: "/my-appointments",
-    email: appointment.status !== "completed",
+    email: appointment.status !== "completed" || Boolean(appointment.ePrescription?.issuedAt),
   });
 };
 
@@ -183,6 +214,16 @@ export const notifyAppointmentCancelledByPatient = async (appointment, patientNa
     title: "Appointment cancelled by patient",
     body: `${patientName} cancelled the ${formatSlot(appointment.scheduledAt)} appointment. The slot is open again.`,
     link: "/doctor",
+  });
+};
+
+export const notifyAppointmentRescheduled = async (appointment, patientName, previousTime) => {
+  await notify(await doctorUserOf(appointment.doctor), {
+    type: "appointment.requested",
+    title: "Appointment moved to a new time",
+    body: `${patientName} moved the ${formatSlot(previousTime)} appointment to ${formatSlot(appointment.scheduledAt)}. Please confirm the new time.`,
+    link: "/doctor",
+    email: true,
   });
 };
 

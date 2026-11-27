@@ -1,73 +1,55 @@
-import { howItWorksSteps, trustPoints } from "../../data/homeContent";
+import { ArrowRight, FileText, Search, Truck } from "lucide-react";
+import { Link } from "react-router-dom";
+import { howItWorksSteps } from "../../data/homeContent";
+import Reveal from "./Reveal";
+import SectionHeading from "./SectionHeading";
+
+const icons = [Search, FileText, Truck];
 
 const HowItWorks = () => (
-  <>
-    <section className="bg-[#f4f8ff] py-16 sm:py-20">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="text-center">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-blue-700">
-            Simple by design
-          </p>
-          <h2 className="mt-2 text-3xl font-bold tracking-tight text-slate-950">
-            Your next step, made clear
-          </h2>
-        </div>
+  <section className="relative isolate overflow-hidden bg-slate-950 py-20 text-white sm:py-28">
+    <div className="absolute inset-0 -z-10 bg-grid-dark" aria-hidden="true" />
+    <div className="absolute -left-40 top-0 -z-10 h-[30rem] w-[30rem] rounded-full bg-indigo-600/30 blur-3xl animate-blob" aria-hidden="true" />
+    <div className="absolute -right-40 bottom-0 -z-10 h-[30rem] w-[30rem] rounded-full bg-emerald-500/20 blur-3xl animate-blob [animation-delay:-6s]" aria-hidden="true" />
 
-        <div className="mt-10 grid gap-4 md:grid-cols-3">
-          {howItWorksSteps.map((step) => (
-            <article
-              key={step.number}
-              className="rounded-2xl border border-blue-100 bg-white p-6"
-            >
-              <p className="text-sm font-black tracking-widest text-blue-700">
-                {step.number}
-              </p>
-              <h3 className="mt-4 text-lg font-bold text-slate-950">
-                {step.title}
-              </h3>
-              <p className="mt-2 text-sm leading-6 text-slate-600">
-                {step.description}
-              </p>
-            </article>
-          ))}
-        </div>
-      </div>
-    </section>
+    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <Reveal>
+        <SectionHeading
+          dark
+          eyebrow="How it works"
+          title="From consultation to medicine"
+          highlight="in three steps."
+          subtitle="No phone queues and no lost paper prescriptions. Everything from your visit stays in your health record."
+        />
+      </Reveal>
 
-    <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
-      <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-blue-700">
-            Building with care
-          </p>
-          <h2 className="mt-2 text-3xl font-bold tracking-tight text-slate-950">
-            Trust starts with being clear.
-          </h2>
-          <p className="mt-3 text-sm leading-6 text-slate-600">
-            Health Saathi is an early frontend prototype. We want each step to
-            explain what is available now and what still needs real partners and
-            verification.
-          </p>
-        </div>
-        <div className="grid gap-4 sm:grid-cols-2">
-          {trustPoints.map(({ title, description, icon: Icon }) => (
-            <article
-              key={title}
-              className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
-            >
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-800">
-                <Icon size={20} />
+      <ol className="relative mt-16 grid gap-6 lg:grid-cols-3">
+        {/* The line that joins the steps on wide screens */}
+        <span className="absolute left-[16%] right-[16%] top-10 hidden h-px bg-gradient-to-r from-indigo-400/0 via-cyan-300/60 to-emerald-400/0 lg:block" aria-hidden="true" />
+        {howItWorksSteps.map((step, index) => {
+          const Icon = icons[index];
+          return (
+            <Reveal as="li" key={step.number} delay={index * 150} className="relative text-center">
+              <span className="relative mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-br from-indigo-500 via-blue-500 to-cyan-400 shadow-xl shadow-indigo-900/40">
+                <Icon size={32} />
+                <span className="absolute -right-2 -top-2 flex h-8 w-8 items-center justify-center rounded-full bg-white text-xs font-black text-slate-950">{step.number}</span>
               </span>
-              <h3 className="mt-4 font-bold text-slate-950">{title}</h3>
-              <p className="mt-2 text-sm leading-6 text-slate-600">
-                {description}
-              </p>
-            </article>
-          ))}
-        </div>
-      </div>
-    </section>
-  </>
+              <div className="mt-6 rounded-3xl border border-white/10 bg-white/5 p-6 backdrop-blur transition hover:bg-white/10">
+                <h3 className="text-lg font-bold">{step.title}</h3>
+                <p className="mt-2 text-sm leading-6 text-slate-300">{step.description}</p>
+              </div>
+            </Reveal>
+          );
+        })}
+      </ol>
+
+      <Reveal className="mt-14 text-center">
+        <Link to="/doctors" className="group inline-flex items-center gap-2 rounded-2xl bg-white px-7 py-3.5 text-sm font-bold text-slate-950 shadow-lg transition hover:-translate-y-0.5">
+          Find a doctor now <ArrowRight size={17} className="transition group-hover:translate-x-1" />
+        </Link>
+      </Reveal>
+    </div>
+  </section>
 );
 
 export default HowItWorks;

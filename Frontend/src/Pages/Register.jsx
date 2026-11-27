@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import PageNavigation from "../components/PageNavigation";
 import { useAuth } from "../context/useAuth";
 import { toProfileImage } from "../utils/profileImage";
@@ -9,7 +9,12 @@ import { api } from "../api/client";
 const Register = () => {
   const navigate = useNavigate();
   const { register } = useAuth();
-  const [role, setRole] = useState("");
+  const [searchParams] = useSearchParams();
+  // The Partners page links here with ?role=doctor (or medical_store / delivery_boy).
+  const [role, setRole] = useState(() => {
+    const requested = searchParams.get("role");
+    return ["patient", "doctor", "medical_store", "delivery_boy", "lab_partner", "ambulance_provider"].includes(requested) ? requested : "";
+  });
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [formData, setFormData] = useState({
@@ -41,6 +46,17 @@ const Register = () => {
     drugLicenseNumber: "",
     gstNumber: "",
     storeAddress: "",
+
+    // Lab Partner
+    labName: "",
+    labLicenseNumber: "",
+    nablNumber: "",
+    pathologistName: "",
+    labAddress: "",
+
+    // Ambulance Provider
+    providerName: "",
+    providerType: "",
 
     // Delivery Boy
     drivingLicenseNumber: "",
@@ -90,6 +106,18 @@ const Register = () => {
       title: "Delivery Partner",
       description: "Join Health Saathi as a delivery partner.",
       icon: "🚚",
+    },
+    {
+      value: "lab_partner",
+      title: "Diagnostic Lab",
+      description: "List your lab and take test bookings with home collection.",
+      icon: "🧪",
+    },
+    {
+      value: "ambulance_provider",
+      title: "Ambulance Provider",
+      description: "Register your private ambulances and receive nearby requests.",
+      icon: "🚑",
     },
   ];
 
@@ -159,6 +187,26 @@ const Register = () => {
         "drugLicenseNumber",
         "gstNumber",
         "storeAddress",
+        "city",
+        "state",
+        "pincode",
+      ],
+      lab_partner: [
+        "labName",
+        "labLicenseNumber",
+        "nablNumber",
+        "gstNumber",
+        "pathologistName",
+        "labAddress",
+        "city",
+        "state",
+        "pincode",
+      ],
+      ambulance_provider: [
+        "providerName",
+        "providerType",
+        "registrationNumber",
+        "address",
         "city",
         "state",
         "pincode",
@@ -239,29 +287,34 @@ const Register = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="relative isolate min-h-screen overflow-hidden bg-gradient-to-br from-indigo-50 via-white to-cyan-50">
+      <div className="absolute -left-32 top-32 -z-10 h-96 w-96 rounded-full bg-indigo-200/40 blur-3xl animate-blob" aria-hidden="true" />
+      <div className="absolute -right-32 bottom-20 -z-10 h-96 w-96 rounded-full bg-cyan-200/40 blur-3xl animate-blob [animation-delay:-7s]" aria-hidden="true" />
       <PageNavigation />
       <div className="px-4 py-10">
-        <div className="mx-auto w-full max-w-4xl">
+        <div className="mx-auto w-full max-w-4xl animate-fade-up">
         {/* Header */}
-        <div className="text-center">
-          <h1 className="text-3xl font-bold text-slate-900">
+        <div className="relative isolate overflow-hidden rounded-[2rem] bg-slate-950 px-6 py-10 text-center text-white shadow-2xl shadow-indigo-900/20">
+          <div className="absolute inset-0 -z-10 bg-grid-dark" aria-hidden="true" />
+          <div className="absolute inset-0 -z-10 bg-gradient-to-br from-indigo-600/60 via-blue-600/40 to-cyan-500/30" aria-hidden="true" />
+          <div className="absolute -left-16 -top-16 -z-10 h-56 w-56 rounded-full bg-pink-500/30 blur-3xl animate-blob" aria-hidden="true" />
+          <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">
             Health Saathi Registration
           </h1>
 
-          <p className="mt-3 text-sm text-slate-600">
+          <p className="mt-3 text-sm text-white/80">
             Create your account according to your role
           </p>
-          <p className="mx-auto mt-3 max-w-2xl rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-900">
-            Account details are sent to the configured Health Saathi API.
-            Document uploads are not connected yet; do not use real medical or
-            license documents in this prototype.
+          <p className="mx-auto mt-5 max-w-2xl rounded-xl border border-amber-300/40 bg-amber-400/15 px-4 py-3 text-sm leading-6 text-amber-50">
+            Doctors, pharmacies and delivery partners are reviewed by our team
+            (registration, licence and vehicle details) before they can take
+            appointments or orders.
           </p>
         </div>
 
         {/* Role Selection */}
         {!role && (
-          <div className="mt-8 rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
+          <div className="mt-8 rounded-3xl bg-white/90 p-6 shadow-xl shadow-indigo-900/5 ring-1 ring-slate-200 backdrop-blur">
             <h2 className="text-xl font-semibold text-slate-900">
               Who are you?
             </h2>
@@ -276,10 +329,10 @@ const Register = () => {
                   key={item.value}
                   type="button"
                   onClick={() => setRole(item.value)}
-                  className="rounded-2xl border border-slate-200 bg-white p-5 text-left transition hover:border-blue-400 hover:bg-blue-50"
+                  className="group rounded-2xl border border-slate-200 bg-white p-5 text-left shadow-sm transition duration-300 hover:-translate-y-1 hover:border-indigo-300 hover:shadow-xl hover:shadow-indigo-900/10 animate-fade-up"
                 >
                   <div className="flex items-start gap-4">
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-2xl">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-50 to-cyan-50 text-2xl ring-1 ring-indigo-100 transition duration-500 group-hover:scale-110 group-hover:rotate-6">
                       {item.icon}
                     </div>
 
@@ -665,6 +718,160 @@ const Register = () => {
                 <DocumentUpload
                   label="Drug License Document"
                 />
+              </div>
+            )}
+
+            {/* ================= DIAGNOSTIC LAB ================= */}
+
+            {role === "lab_partner" && (
+              <div className="mt-10">
+                <h2 className="text-xl font-semibold text-slate-900">
+                  Diagnostic Lab Information
+                </h2>
+                <p className="mt-1 text-sm text-slate-600">
+                  Our team checks your lab registration before patients can book you.
+                </p>
+
+                <div className="mt-5 grid gap-5 md:grid-cols-2">
+                  <InputField
+                    label="Lab Name"
+                    name="labName"
+                    value={formData.labName}
+                    onChange={handleChange}
+                    placeholder="Enter lab or pathology centre name"
+                    required
+                  />
+
+                  <InputField
+                    label="Lab Registration / License Number"
+                    name="labLicenseNumber"
+                    value={formData.labLicenseNumber}
+                    onChange={handleChange}
+                    placeholder="Clinical establishment registration number"
+                    required
+                  />
+
+                  <InputField
+                    label="Pathologist Name"
+                    name="pathologistName"
+                    value={formData.pathologistName}
+                    onChange={handleChange}
+                    placeholder="Doctor who signs the reports, e.g. Dr. A. Gupta, MD"
+                    required
+                  />
+
+                  <InputField
+                    label="NABL Certificate Number"
+                    name="nablNumber"
+                    value={formData.nablNumber}
+                    onChange={handleChange}
+                    placeholder="If your lab is NABL accredited"
+                  />
+
+                  <InputField
+                    label="GST Number"
+                    name="gstNumber"
+                    value={formData.gstNumber}
+                    onChange={handleChange}
+                    placeholder="Enter GST number"
+                  />
+
+                  <div>
+                    <label className="mb-2 block text-sm font-medium text-slate-700">
+                      Lab Address
+                    </label>
+
+                    <textarea
+                      name="labAddress"
+                      value={formData.labAddress}
+                      onChange={handleChange}
+                      placeholder="Enter lab address"
+                      rows="3"
+                      required
+                      className="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    />
+                  </div>
+
+                  <LocationFields
+                    formData={formData}
+                    handleChange={handleChange}
+                  />
+                </div>
+
+                <DocumentUpload
+                  label="Lab Registration Certificate"
+                />
+              </div>
+            )}
+
+            {/* ================= AMBULANCE PROVIDER ================= */}
+
+            {role === "ambulance_provider" && (
+              <div className="mt-10">
+                <h2 className="text-xl font-semibold text-slate-900">
+                  Ambulance Provider Information
+                </h2>
+                <p className="mt-1 text-sm text-slate-600">
+                  After sign-up, add each ambulance with its RC, insurance, fitness certificate and the driver's licence,
+                  police verification and photo. Our team checks every document before an ambulance can take patients.
+                </p>
+
+                <div className="mt-5 grid gap-5 md:grid-cols-2">
+                  <InputField
+                    label="Provider / Agency Name"
+                    name="providerName"
+                    value={formData.providerName}
+                    onChange={handleChange}
+                    placeholder="e.g. Jeevan Rakshak Ambulance Service"
+                    required
+                  />
+
+                  <div>
+                    <label className="mb-2 block text-sm font-medium text-slate-700">
+                      Provider Type
+                    </label>
+                    <select
+                      name="providerType"
+                      value={formData.providerType}
+                      onChange={handleChange}
+                      required
+                      className="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    >
+                      <option value="">Select provider type</option>
+                      <option value="individual">Individual owner-driver</option>
+                      <option value="agency">Ambulance agency</option>
+                      <option value="hospital">Hospital</option>
+                    </select>
+                  </div>
+
+                  <InputField
+                    label="Registration Number"
+                    name="registrationNumber"
+                    value={formData.registrationNumber}
+                    onChange={handleChange}
+                    placeholder="Agency or hospital registration (if any)"
+                  />
+
+                  <div>
+                    <label className="mb-2 block text-sm font-medium text-slate-700">
+                      Office Address
+                    </label>
+                    <textarea
+                      name="address"
+                      value={formData.address}
+                      onChange={handleChange}
+                      placeholder="Where your ambulances are based"
+                      rows="3"
+                      required
+                      className="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    />
+                  </div>
+
+                  <LocationFields
+                    formData={formData}
+                    handleChange={handleChange}
+                  />
+                </div>
               </div>
             )}
 

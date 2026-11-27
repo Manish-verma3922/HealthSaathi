@@ -8,6 +8,11 @@ import PaymentInfo from "../components/account/PaymentInfo";
 import { resumePayment } from "../utils/razorpayCheckout";
 import { useAuth } from "../context/useAuth";
 import { api } from "../api/client";
+import ReviewForm from "../components/reviews/ReviewForm";
+import PageHeader, { HeaderButton } from "../components/PageHeader";
+import { PackageCheck as HeaderIcon } from "lucide-react";
+import { openProtectedFile } from "../utils/openProtectedFile";
+import { Download } from "lucide-react";
 
 const formatDateTime = (value) =>
   new Date(value).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
@@ -74,13 +79,14 @@ const MyOrders = () => {
           />
         ) : (
           <>
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-blue-700">
-              My account
-            </p>
-            <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-950">My orders</h1>
-            <p className="mt-2 text-sm text-slate-600">
-              Your orders and their delivery status. Online payment is not connected yet.
-            </p>
+            <PageHeader
+              icon={HeaderIcon}
+              tone="emerald"
+              eyebrow="My account"
+              title="My orders"
+              subtitle="Your medicine orders, payments and live delivery status."
+              actions={<HeaderButton as={Link} to="/medicines">Order medicines</HeaderButton>}
+            />
 
             {error && (
               <p role="alert" className="mt-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-900">
@@ -117,6 +123,9 @@ const MyOrders = () => {
                           <p className="mt-1 text-xs text-slate-500">
                             Order {order._id} · {formatDateTime(order.createdAt)}
                           </p>
+                          {order.member && order.patientName && (
+                            <p className="mt-1 text-sm font-semibold text-blue-800">For {order.patientName}</p>
+                          )}
                         </div>
                         <StatusBadge status={order.status} />
                       </div>
@@ -149,7 +158,8 @@ const MyOrders = () => {
                         </p>
                         <div className="flex items-center gap-4">
                           <div className="text-right">
-                            <p className="text-sm font-bold text-slate-950">Subtotal ₹{order.subtotal}</p>
+                            <p className="text-sm font-bold text-slate-950">Total ₹{order.total ?? order.subtotal}</p>
+                            {order.deliveryFee > 0 && <p className="text-xs text-slate-500">incl. ₹{order.deliveryFee} delivery</p>}
                             <PaymentInfo order={order} className="text-xs" />
                           </div>
                           {order.status === "payment_pending" && (
@@ -182,6 +192,23 @@ const MyOrders = () => {
                           )}
                         </div>
                       </div>
+                      {!["payment_pending", "cancelled"].includes(order.status) && (
+                        <button
+                          type="button"
+                          onClick={() => openProtectedFile(`/orders/${order._id}/receipt`, token).catch((receiptError) => setError(receiptError.message))}
+                          className="mt-4 inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-indigo-300 hover:text-indigo-700"
+                        >
+                          <Download size={15} /> Download receipt
+                        </button>
+                      )}
+                      {order.status === "delivered" && order.pharmacy?._id && (
+                        <ReviewForm
+                          targetType="pharmacy"
+                          target={order.pharmacy._id}
+                          token={token}
+                          title={`Rate ${order.pharmacy.name}`}
+                        />
+                      )}
                     </article>
                   </li>
                 ))}

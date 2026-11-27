@@ -54,7 +54,7 @@ describe("my orders", () => {
     renderPage();
 
     expect(await screen.findByText("Gorakhpur Care Pharmacy")).toBeInTheDocument();
-    expect(screen.getByText("Subtotal ₹70")).toBeInTheDocument();
+    expect(screen.getByText("Total ₹70")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Cancel order" }));
 

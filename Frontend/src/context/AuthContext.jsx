@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "../api/client";
 import { AuthContext } from "./authStore";
+import { setRealtimeToken } from "../realtime/socket";
 
 const AUTH_STORAGE_KEY = "healthSaathiAuth";
 
@@ -57,6 +58,13 @@ export const AuthProvider = ({ children }) => {
     return result.user;
   }, [saveAuth]);
 
+  // Admins sign in with their email, password and secret admin access code.
+  const adminLogin = useCallback(async ({ email, password, accessCode, remember = false }) => {
+    const result = await api.post("/auth/admin/login", { email, password, accessCode });
+    saveAuth({ token: result.token, user: result.user, remember });
+    return result.user;
+  }, [saveAuth]);
+
   const register = useCallback(async (account) => {
     const result = await api.post("/auth/register", account);
     saveAuth({ token: result.token, user: result.user, remember: true });
@@ -83,6 +91,11 @@ export const AuthProvider = ({ children }) => {
     if (user) saveAuth({ token: nextToken, user, remember });
   }, [user, remember, saveAuth]);
 
+  // Live updates follow the signed-in account (and stop on sign-out).
+  useEffect(() => {
+    setRealtimeToken(token);
+  }, [token]);
+
   // Confirm a saved session with the API so expired or revoked tokens are cleared.
   useEffect(() => {
     if (!token) return undefined;
@@ -105,11 +118,12 @@ export const AuthProvider = ({ children }) => {
     authError,
     setAuthError,
     login,
+    adminLogin,
     register,
     logout,
     updateUser,
     updateToken,
-  }), [token, user, authError, login, logout, register, updateUser, updateToken]);
+  }), [token, user, authError, login, adminLogin, logout, register, updateUser, updateToken]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };

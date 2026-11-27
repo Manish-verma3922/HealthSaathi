@@ -1,12 +1,24 @@
 import {
   Activity,
+  Baby,
+  Bot,
   Bandage,
+  Bone,
+  Brain,
+  CalendarCheck,
+  ClipboardList,
+  Ear,
+  Eye,
+  FlaskConical,
   HeartPulse,
   Pill,
-  ShieldCheck,
+  Siren,
+  Smile,
   Stethoscope,
+  TrainFront,
   Truck,
-  UserRound,
+  Users,
+  Video,
 } from "lucide-react";
 
 export const medicineCategories = [
@@ -18,58 +30,139 @@ export const medicineCategories = [
 
 export const serviceHighlights = [
   {
-    title: "Find a doctor",
-    description: "Browse sample specialists and compare consultation details.",
-    icon: Stethoscope,
+    title: "Online consultation",
+    description: "Video, voice or chat with a doctor — instantly or at a time that suits you.",
+    icon: Video,
     href: "/doctors",
-    label: "Explore doctors",
+    label: "Consult now",
     color: "blue",
   },
   {
-    title: "Pharmacy delivery",
-    description: "Search sample medicines and review the delivery options.",
+    title: "Clinic appointments",
+    description: "Pick a free slot in the doctor's real consulting hours. No waiting on calls.",
+    icon: CalendarCheck,
+    href: "/doctors",
+    label: "Book a visit",
+    color: "indigo",
+  },
+  {
+    title: "Medicine delivery",
+    description: "Order from licensed pharmacies near you and track your rider live.",
     icon: Truck,
     href: "/medicines",
-    label: "Browse medicines",
+    label: "Order medicines",
     color: "teal",
   },
   {
-    title: "Your care, together",
-    description: "A single place to explore healthcare services and support.",
-    icon: UserRound,
-    href: "/about",
-    label: "About Health Saathi",
-    color: "violet",
+    title: "Lab tests at home",
+    description: "Compare verified labs, book home sample collection and get reports on your phone.",
+    icon: FlaskConical,
+    href: "/lab-tests",
+    label: "Book a test",
+    color: "indigo",
   },
+  {
+    title: "Ambulance",
+    description: "One-tap SOS to the nearest verified ambulance, tracked live by your family.",
+    icon: Siren,
+    href: "/ambulance",
+    label: "Get help",
+    color: "rose",
+  },
+  {
+    title: "AI health assistant",
+    description: "Describe your symptoms in Hindi or English and get guidance on what to do next.",
+    icon: Bot,
+    href: "/ai-assistant",
+    label: "Ask now",
+    color: "blue",
+  },
+  {
+    title: "Railway station handover",
+    description: "Travelling? Get medicines handed over at your railway station.",
+    icon: TrainFront,
+    href: "/medicines",
+    label: "See stations",
+    color: "amber",
+  },
+  {
+    title: "Digital health records",
+    description: "Prescriptions, reports, allergies and blood group — safe in one place.",
+    icon: ClipboardList,
+    href: "/health-records",
+    label: "Open records",
+    color: "emerald",
+  },
+  {
+    title: "Care for your family",
+    description: "Book doctors and order medicines for parents and children from one account.",
+    icon: Users,
+    href: "/family",
+    label: "Add family",
+    color: "rose",
+  },
+];
+
+export const specialties = [
+  { name: "General Physician", icon: Stethoscope, hint: "Fever, cold, infections" },
+  { name: "Pediatrician", icon: Baby, hint: "Child health & vaccines" },
+  { name: "Cardiologist", icon: HeartPulse, hint: "Heart & blood pressure" },
+  { name: "Dermatologist", icon: Smile, hint: "Skin, hair & nails" },
+  { name: "Orthopedic", icon: Bone, hint: "Bones, joints & back pain" },
+  { name: "Neurologist", icon: Brain, hint: "Headache, nerves & sleep" },
+  { name: "ENT", icon: Ear, hint: "Ear, nose & throat" },
+  { name: "Ophthalmologist", icon: Eye, hint: "Eyes & vision" },
 ];
 
 export const howItWorksSteps = [
   {
     number: "01",
-    title: "Find what you need",
-    description: "Search medicines or explore healthcare services.",
+    title: "Find the right doctor",
+    description: "Compare specialists by experience, fee and verified patient ratings.",
   },
   {
     number: "02",
-    title: "Choose your option",
-    description: "Review pharmacy and delivery details before continuing.",
+    title: "Consult and get a prescription",
+    description: "Talk by video or visit the clinic. Your e-prescription arrives as a PDF.",
   },
   {
     number: "03",
-    title: "Confirm your request",
-    description: "The current prototype demonstrates the flow with sample data.",
+    title: "Get medicines delivered",
+    description: "Order the prescribed medicines in one tap and track delivery live.",
   },
 ];
 
-export const trustPoints = [
+export const faqs = [
   {
-    title: "Your choice comes first",
-    description: "Review delivery details and choose the option that suits you.",
-    icon: ShieldCheck,
+    question: "How do online consultations work?",
+    answer: "Choose a doctor who is online now or book a slot. Pay the fee securely, then chat, share reports and talk by video or voice inside Health Saathi. The doctor sends your prescription as a PDF when the consultation ends.",
   },
   {
-    title: "Clear prototype labels",
-    description: "Sample listings are identified; they are not live inventory.",
-    icon: HeartPulse,
+    question: "What if the doctor declines or I cancel?",
+    answer: "Online consultation fees are refunded automatically if the doctor declines, cancels or does not respond, or if you cancel before the visit. Refunds reach your account in 5–7 working days.",
+  },
+  {
+    question: "Do I need a prescription to order medicines?",
+    answer: "Only for medicines marked Rx. Upload a photo or PDF of your prescription at checkout — or order straight from a prescription a Health Saathi doctor gave you. The pharmacist checks it before accepting.",
+  },
+  {
+    question: "Can I book for my parents or children?",
+    answer: "Yes. Add family members once, then choose who a consultation or order is for. Each person has their own health record, so the doctor sees the right allergies and reports.",
+  },
+  {
+    question: "Is my health information private?",
+    answer: "Your records are visible only to you and to the doctor you are consulting, and only during that consultation. Files are stored securely and never shared with pharmacies except the prescription you attach to an order.",
+  },
+  {
+    question: "How do lab tests with home collection work?",
+    answer: "Search a test or package, compare prices across verified labs and pick a time slot. A collector from the lab comes to your address, and the pathologist-verified report appears in My Lab Bookings as a PDF. You choose whether your doctors can see it.",
+  },
+  {
+    question: "How does ambulance booking work, and is it safe?",
+    answer: "Tap SOS or book with your pickup and hospital. The nearest verified ambulance gets the request; you see its number plate, driver and a fixed fare, and share a live link with family. The trip starts only when you give the crew your 4-digit code. In a life-threatening emergency, always call 108 or 112 first.",
+  },
+  {
+    question: "How does railway station handover work?",
+    answer: "At checkout, choose a pilot station, your train number, coach and arrival time. A delivery partner hands the parcel over at the station when your train arrives.",
   },
 ];

@@ -20,7 +20,7 @@ const MedicineCategories = () => (
           What are you looking for?
         </h2>
         <p className="mt-2 max-w-xl text-sm leading-6 text-slate-600">
-          Choose a category to browse the current sample medicine catalogue.
+          Browse medicines and health products from pharmacies near you.
         </p>
       </div>
       <Link
@@ -36,7 +36,7 @@ const MedicineCategories = () => (
         <Link
           key={name}
           to={`/medicines?category=${encodeURIComponent(name)}`}
-          className="group rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-blue-200 hover:shadow-lg sm:p-5"
+          className="group rounded-3xl border border-slate-200 bg-white p-4 shadow-sm transition duration-500 hover:-translate-y-1.5 hover:border-indigo-200 hover:shadow-2xl hover:shadow-indigo-900/10 sm:p-5"
         >
           <span
             className={`flex h-12 w-12 items-center justify-center rounded-2xl ring-1 ${colorClasses[color]}`}
@@ -51,7 +51,7 @@ const MedicineCategories = () => (
             />
           </span>
           <span className="mt-1 block text-xs text-slate-500">
-            Browse sample products
+            Browse products
           </span>
         </Link>
       ))}

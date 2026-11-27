@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 import Order from "../models/Order.js";
 import Pharmacy from "../models/Pharmacy.js";
 import { adjustStock } from "../utils/stock.js";
+import { autoAssignOrder } from "../utils/riderAssignment.js";
 import { refundIfPaid } from "../utils/payments.js";
 import { inBackground, notifyOrderAccepted, notifyOrderRejected } from "../utils/notify.js";
 import { buildTracking } from "../utils/tracking.js";
@@ -78,7 +79,18 @@ export const acceptStoreOrder = async (req, res, next) => {
     });
     if (!order) return undefined;
     inBackground(notifyOrderAccepted(order));
-    return res.json({ message: "Order accepted. Nearby delivery partners can now pick it up.", order });
+    // Hand the order straight to the nearest free delivery partner, if one is around.
+    const assigned = await autoAssignOrder(order._id).catch((error) => {
+      console.error("Auto-assign failed:", error.message);
+      return null;
+    });
+    if (assigned) {
+      return res.json({ message: "Order accepted and a delivery partner was assigned automatically.", order: assigned });
+    }
+    return res.json({
+      message: "Order accepted. No delivery partner is free nearby right now — the next free one will be assigned automatically.",
+      order,
+    });
   } catch (error) {
     return next(error);
   }

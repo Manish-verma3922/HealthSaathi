@@ -1,0 +1,66 @@
+disease,medicine,dose,how_to_take,duration,prescription,caution
+Dandruff,Ketoconazole 2% shampoo,Hafte mein 2 baar,"Geele baalon par lagayein, 3-5 minute rakh kar dho dein",2-4 hafte,no,Aankhon mein na jaane dein.
+Mouth ulcer,Choline salicylate oral gel,Chhale par thoda sa din mein 3-4 baar,Khane se pehle aur sone se pehle lagayein,5-7 din,no,16 saal se kam umar mein aur aspirin allergy mein na lein.
+Mouth ulcer,Vitamin B-complex tablet,1 tablet din mein 1 baar,Khane ke baad,2-4 hafte,no,
+Conjunctivitis,Carboxymethylcellulose 0.5% lubricating eye drops,Har aankh mein 1-2 boond din mein 4 baar,Haath dhokar daalein - drop ki nozzle aankh ko na chhuye,Aaram hone tak,no,Laali 2-3 din mein kam na ho to doctor ko dikhayein.
+Conjunctivitis,Antibiotic eye drops (moxifloxacin),Doctor will decide,,,yes,Bina doctor ke steroid wali eye drop kabhi na daalein.
+Head lice,Permethrin 1% lotion,Ek baar poore baalon mein,"Saaf baalon par lagayein, 10 minute baad dho dein, 7 din baad dobara",2 baar (7 din ke gap par),no,2 saal se chhote bacchon aur pregnancy mein doctor se poochein.
+Scabies,Permethrin 5% cream,Doctor will decide,,,yes,Ghar ke sabhi logon ka ilaaj ek saath hota hai.
+Scabies,Cetirizine 10 mg,1 tablet raat ko,Raat ko (neend aa sakti hai),Khujli rehne tak (max 7 din),no,Gaadi na chalayein. Sharab na piyein.
+Ear pain,Paracetamol 500 mg,1 tablet har 6 ghante par zarurat ho to,Khane ke baad,3 din tak,no,24 ghante mein 4 tablet se zyada nahi.
+Ear pain,Antibiotic / ear drops,Doctor will decide,,,yes,Kaan se paani ya pus aaye to khud se koi drop na daalein.
+Sinusitis,Saline nasal spray (sodium chloride 0.65%),Har naak mein 2 spray din mein 3-4 baar,Naak saaf karke,Aaram hone tak,no,Sabke liye safe.
+Sinusitis,Xylometazoline 0.1% nasal drops,Har naak mein 2-3 boond din mein 2-3 baar tak,Sone se pehle sabse zyada faydemand,3 din se zyada nahi,no,"3 din se zyada lene se naak aur band hoti hai. High BP, heart disease aur 12 saal se kam umar mein na lein."
+Sinusitis,Paracetamol 500 mg,1 tablet har 6 ghante par zarurat ho to,Khane ke baad,3 din tak,no,24 ghante mein 4 tablet se zyada nahi.
+Heat exhaustion,ORS (WHO formula),Har 15-20 minute mein thoda thoda (din mein 2-3 litre),1 packet 1 litre saaf paani mein ghol kar,Theek hone tak,no,Ghola hua ORS 24 ghante mein khatam karein.
+Dehydration,ORS (WHO formula),Har potty ya ulti ke baad 1 glass - baaki din thoda thoda,1 packet 1 litre saaf paani mein ghol kar,Peshab normal hone tak,no,Kidney ya heart ki bimari ho to doctor se poochein.
+Kidney stone,Pain relief / stone medicine,Doctor will decide,,,yes,Bukhar ke saath dard ho to turant hospital jaayein.
+Sprain,Diclofenac 1% gel,Dard wali jagah par patli parat din mein 3-4 baar,Halke haath se lagayein - lagane ke baad haath dhoyein,7 din tak,no,Kati-phati skin par na lagayein. Pregnancy mein na lagayein.
+Sprain,Paracetamol 500 mg,1 tablet har 6 ghante par zarurat ho to,Khane ke baad,3 din tak,no,24 ghante mein 4 tablet se zyada nahi.
+Piles,Isabgol (psyllium husk),1-2 chammach raat ko,1 glass paani ya doodh mein turant pee lein,2-4 hafte,no,Saath mein khoob paani piyein.
+Piles,Haemorrhoid cream,Doctor will decide,,,yes,Potty mein zyada khoon aaye to turant doctor ko dikhayein.
+Dengue,Paracetamol 500 mg,1 tablet har 6 ghante par agar bukhar 100°F se upar ho,Khane ke baad,Doctor ki salah tak,no,"Ibuprofen, aspirin, diclofenac bilkul na lein - bleeding ka khatra. 24 ghante mein 4 tablet se zyada nahi."
+Dengue,ORS (WHO formula),Din bhar thoda thoda (2-3 litre paani/ORS/nariyal paani),1 packet 1 litre saaf paani mein ghol kar,Theek hone tak,no,
+Malaria,Paracetamol 500 mg,1 tablet har 6 ghante par agar bukhar 100°F se upar ho,Khane ke baad,Test ki report aane tak,no,24 ghante mein 4 tablet se zyada nahi.
+Malaria,Antimalarial medicine (as per test),Doctor will decide,,,yes,Malaria ki dawa test ke baad hi - poora course zaroori hai.
+Typhoid,Paracetamol 500 mg,1 tablet har 6 ghante par agar bukhar 100°F se upar ho,Khane ke baad,Doctor ki salah tak,no,24 ghante mein 4 tablet se zyada nahi.
+Typhoid,Antibiotic course,Doctor will decide,,,yes,Antibiotic khud se shuru ya beech mein band na karein.
+Chicken pox,Paracetamol 500 mg,1 tablet har 6 ghante par agar bukhar ho,Khane ke baad,3 din tak,no,Aspirin aur ibuprofen na lein. 24 ghante mein 4 tablet se zyada nahi.
+Chicken pox,Calamine lotion,Daanon par din mein 3-4 baar,Rui se halka sa lagayein,Daane sookhne tak,no,Aankhon ke paas na lagayein.
+Chicken pox,Cetirizine 10 mg,1 tablet raat ko,Raat ko (neend aa sakti hai),Khujli rehne tak (max 7 din),no,Gaadi na chalayein.
+Chicken pox,Acyclovir,Doctor will decide,,,yes,Doctor 24-48 ghante ke andar de to zyada faydemand.
+Acne,Benzoyl peroxide 2.5% gel,Raat ko muhason par patli parat,Chehra dhokar sukhakar lagayein,6-8 hafte,no,Shuru mein skin sookhi ya laal ho sakti hai. Kapde aur takiye ka rang ud sakta hai.
+Migraine,Paracetamol 500 mg,1 tablet (500-650 mg) dard shuru hote hi,Khane ke baad,Hafte mein 2-3 din se zyada nahi,no,Zyada painkiller se ulta sir dard (rebound) hota hai.
+Migraine,Migraine medicine (prevention or attack),Doctor will decide,,,yes,Mahine mein 4 se zyada attack hon to doctor ko dikhayein.
+Hypoglycemia,Glucose powder,3-4 chammach (15-20 g) 1 glass paani mein,Turant pee lein - 15 minute baad sugar check karein,Ek baar - zarurat ho to dobara,no,Behosh vyakti ke munh mein kuch na daalein.
+Fungal infection,Clotrimazole 1% cream,Prabhavit jagah par patli parat din mein 2 baar,Jagah dhokar sukhakar lagayein,2-4 hafte (theek hone ke 1-2 hafte baad tak),no,Steroid wali mix cream na lagayein - infection badhta hai.
+Fungal infection,Cetirizine 10 mg,1 tablet raat ko,Raat ko (neend aa sakti hai),Khujli rehne tak (max 7 din),no,Gaadi na chalayein.
+Allergy,Cetirizine 10 mg,1 tablet din mein 1 baar,Raat ko (neend aa sakti hai),3-5 din,no,Gaadi na chalayein. Sharab na piyein.
+Common Cold,Cetirizine 10 mg,1 tablet din mein 1 baar,Raat ko (neend aa sakti hai),3-5 din,no,Gaadi na chalayein.
+Common Cold,Saline nasal spray (sodium chloride 0.65%),Har naak mein 2 spray din mein 3-4 baar,Naak saaf karke,Aaram hone tak,no,
+Common Cold,Paracetamol 500 mg,1 tablet har 6 ghante par agar bukhar ya badan dard ho,Khane ke baad,3 din tak,no,24 ghante mein 4 tablet se zyada nahi.
+GERD,Antacid gel (aluminium + magnesium hydroxide),2 chammach (10 ml),Khane ke 1 ghante baad aur sone se pehle,7 din tak,no,Kidney ki bimari mein doctor se poochein.
+GERD,Pantoprazole 40 mg,Doctor will decide,,,yes,Lambe samay tak sirf doctor ki salah se.
+Peptic ulcer diseae,Antacid gel (aluminium + magnesium hydroxide),2 chammach (10 ml),Khane ke 1 ghante baad aur sone se pehle,7 din tak,no,Kaali potty ya khoon ki ulti ho to turant hospital jaayein.
+Peptic ulcer diseae,Pantoprazole 40 mg,Doctor will decide,,,yes,Painkiller (ibuprofen/diclofenac) na lein.
+Gastroenteritis,ORS (WHO formula),Har potty ya ulti ke baad 1 glass,1 packet 1 litre saaf paani mein ghol kar,Potty normal hone tak,no,Sabse zaroori dawa yahi hai.
+Gastroenteritis,Zinc 20 mg,Doctor/pharmacist will advise,,14 din,no,Bacchon ke liye dose doctor se confirm karein.
+Urinary tract infection,Disodium hydrogen citrate syrup (urine alkaliser),2 chammach (10 ml) 1 glass paani mein din mein 2-3 baar,Khane ke baad,3-5 din,no,"Kidney ki bimari, high BP ya heart failure mein doctor se poochein."
+Urinary tract infection,Antibiotic course (as per urine test),Doctor will decide,,,yes,Bukhar ya kamar mein dard ho to aaj hi doctor ko dikhayein.
+Cervical spondylosis,Paracetamol 500 mg,1 tablet har 6 ghante par zarurat ho to,Khane ke baad,3-5 din,no,24 ghante mein 4 tablet se zyada nahi.
+Cervical spondylosis,Diclofenac 1% gel,Gardan par patli parat din mein 3-4 baar,Halke haath se lagayein,7 din tak,no,Pregnancy mein na lagayein.
+Osteoarthristis,Paracetamol 500 mg,1 tablet har 6 ghante par zarurat ho to,Khane ke baad,3-5 din,no,24 ghante mein 4 tablet se zyada nahi.
+Osteoarthristis,Diclofenac 1% gel,Ghutne ya jod par patli parat din mein 3-4 baar,Halke haath se lagayein,2 hafte tak,no,Pregnancy mein na lagayein.
+Arthritis,Diclofenac 1% gel,Jod par patli parat din mein 3-4 baar,Halke haath se lagayein,2 hafte tak,no,Pregnancy mein na lagayein.
+Arthritis,Arthritis medicine,Doctor will decide,,,yes,Jodon mein sujan aur subah akdan ho to rheumatologist ko dikhayein.
+Psoriasis,Moisturiser / emollient cream,Din mein 2-3 baar,Nahane ke baad geeli skin par,Lagatar,no,
+Psoriasis,Psoriasis medicine (cream or tablet),Doctor will decide,,,yes,Steroid cream khud se lambe samay tak na lagayein.
+Impetigo,Mupirocin 2% ointment,Doctor will decide,,,yes,Bacche ko school na bhejein jab tak doctor na kahe. Tauliya alag rakhein.
+Bronchial Asthma,Salbutamol inhaler,Doctor will decide,,,yes,Inhaler se bhi saans na sudhre to turant hospital jaayein.
+Diabetes,Diabetes medicine (e.g. metformin),Doctor will decide,,,yes,Sugar ki dawa khud se shuru ya band na karein.
+Hypertension,BP medicine,Doctor will decide,,,yes,BP ki dawa roz ek hi time par lein aur khud se band na karein.
+Hypothyroidism,Levothyroxine,Doctor will decide,,,yes,Subah khaali pet lete hain. TSH test ke hisaab se dose badalti hai.
+Hyperthyroidism,Thyroid medicine,Doctor will decide,,,yes,
+Tuberculosis,TB medicines (DOTS),Doctor will decide,,,yes,Sarkari DOTS centre par dawa free milti hai. Poora 6 mahine ka course zaroori hai.
+Pneumonia,Antibiotic course,Doctor will decide,,,yes,Saans phoolna ya hoth neele hon to turant hospital jaayein.
+(vertigo) Paroymsal Positional Vertigo,Vertigo medicine (e.g. betahistine),Doctor will decide,,,yes,Chakkar ke saath bolne mein dikkat ya kamzori ho to turant hospital jaayein.

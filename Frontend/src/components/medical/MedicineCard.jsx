@@ -1,8 +1,9 @@
 import { Link } from "react-router-dom";
+import ProductImage from "./ProductImage";
 
 const MedicineCard = ({ medicine, onAddToCart }) => {
   return (
-    <div className="group bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden">
+    <div className="group overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-sm transition-all duration-500 hover:-translate-y-1.5 hover:border-indigo-200 hover:shadow-2xl hover:shadow-indigo-900/10">
       
       {/* Medicine Image Section */}
       <div className="relative h-52 bg-gradient-to-br from-blue-50 via-white to-cyan-50 flex items-center justify-center overflow-hidden">
@@ -21,10 +22,11 @@ const MedicineCard = ({ medicine, onAddToCart }) => {
           </span>
         )}
 
-        <img
+        <ProductImage
           src={medicine.image}
           alt={medicine.name}
-          className="w-36 h-36 object-contain group-hover:scale-110 transition-transform duration-300"
+          className="h-36 w-36 rounded-2xl transition-transform duration-300 group-hover:scale-110"
+          iconSize={44}
         />
       </div>
 
@@ -119,7 +121,7 @@ const MedicineCard = ({ medicine, onAddToCart }) => {
           disabled={!medicine.inStock}
           className={`w-full mt-4 py-3 rounded-xl font-semibold transition-all duration-200 ${
             medicine.inStock
-              ? "bg-blue-600 hover:bg-blue-700 text-white hover:shadow-lg"
+              ? "bg-blue-700 hover:bg-blue-800 text-white hover:shadow-lg"
               : "bg-gray-100 text-gray-400 cursor-not-allowed"
           }`}
         >

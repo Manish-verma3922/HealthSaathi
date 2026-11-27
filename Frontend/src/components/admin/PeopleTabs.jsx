@@ -51,6 +51,15 @@ export const DoctorsTab = ({ token }) => {
                 <p className="text-sm text-slate-600">
                   {doctor.qualification} · {doctor.experience} yrs · ₹{doctor.consultationFee} · Reg. no. <strong>{doctor.registrationNumber}</strong>
                 </p>
+                {/* Telemedicine rules: check the registration with the National Medical Commission before listing. */}
+                <a
+                  href="https://www.nmc.org.in/information-desk/indian-medical-register/"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-xs font-semibold text-indigo-700 underline"
+                >
+                  Verify this registration on the NMC Indian Medical Register
+                </a>
                 {doctor.clinicName && <p className="text-sm text-slate-600">{doctor.clinicName}, {doctor.clinicAddress}</p>}
                 <ContactLine user={doctor.user} />
               </div>
@@ -108,7 +117,7 @@ export const RidersTab = ({ token }) => {
   );
 };
 
-const roleLabels = { patient: "Patient", doctor: "Doctor", medical_store: "Store", delivery_boy: "Rider", admin: "Admin" };
+const roleLabels = { patient: "Patient", doctor: "Doctor", medical_store: "Store", delivery_boy: "Rider", lab_partner: "Lab", ambulance_provider: "Ambulance", admin: "Admin" };
 
 export const UsersTab = ({ token, currentUserId }) => {
   const [role, setRole] = useState("");
@@ -189,7 +198,7 @@ export const OrdersTab = ({ token }) => {
                   <td className="p-3">{order.customer?.fullName}<br /><span className="text-xs text-slate-500">{order.customer?.mobile}</span></td>
                   <td className="p-3">{order.pharmacy?.name}<br /><span className="text-xs text-slate-500">{order.pharmacy?.city}</span></td>
                   <td className="p-3">{order.deliveryPartner?.fullName ?? "—"}</td>
-                  <td className="p-3 font-semibold">₹{order.subtotal}</td>
+                  <td className="p-3 font-semibold">₹{order.total ?? order.subtotal}</td>
                   <td className="p-3"><PaymentInfo order={order} className="text-xs" /></td>
                   <td className="p-3"><StatusBadge status={order.status} /></td>
                 </tr>

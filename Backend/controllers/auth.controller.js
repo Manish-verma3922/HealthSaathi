@@ -3,6 +3,8 @@ import PatientProfile from "../models/PatientProfile.js";
 import DoctorProfile from "../models/DoctorProfile.js";
 import MedicalStoreProfile from "../models/MedicalStoreProfile.js";
 import DeliveryBoyProfile from "../models/DeliveryBoyProfile.js";
+import LabPartnerProfile from "../models/LabPartnerProfile.js";
+import AmbulanceProviderProfile from "../models/AmbulanceProviderProfile.js";
 import { LEGAL_VERSION, createAccessToken, validateCredentials } from "../utils/auth.js";
 import { validateProfileImage } from "../utils/image.js";
 import { createHash, randomBytes } from "node:crypto";
@@ -17,15 +19,19 @@ const profileModels = {
   doctor: DoctorProfile,
   medical_store: MedicalStoreProfile,
   delivery_boy: DeliveryBoyProfile,
+  lab_partner: LabPartnerProfile,
+  ambulance_provider: AmbulanceProviderProfile,
 };
 
 // Profile fields a user may change after registration. Listing, verification
 // and demo flags are deliberately excluded so accounts cannot self-approve.
 const editableProfileFields = {
   patient: ["dateOfBirth", "gender", "address", "city", "state", "pincode"],
-  doctor: ["specialization", "qualification", "experience", "clinicName", "clinicAddress", "consultationFee"],
+  doctor: ["specialization", "qualification", "experience", "clinicName", "clinicAddress", "consultationFee", "about", "languages"],
   medical_store: ["storeName", "gstNumber", "storeAddress", "city", "state", "pincode"],
   delivery_boy: ["dateOfBirth", "gender", "address", "city", "state", "pincode", "vehicleType", "vehicleNumber"],
+  lab_partner: ["labName", "nablNumber", "gstNumber", "pathologistName", "labAddress", "city", "state", "pincode"],
+  ambulance_provider: ["providerName", "providerType", "address", "city", "state", "pincode"],
 };
 
 // License identifiers are accepted only once, at registration.
@@ -34,6 +40,8 @@ const registrationOnlyFields = {
   doctor: ["registrationNumber"],
   medical_store: ["drugLicenseNumber"],
   delivery_boy: ["drivingLicenseNumber"],
+  lab_partner: ["labLicenseNumber"],
+  ambulance_provider: ["registrationNumber"],
 };
 
 const pickFields = (source, fields) =>
@@ -109,6 +117,10 @@ export const login = async (req, res, next) => {
     if (!user || !user.isActive || !(await user.comparePassword(password))) {
       return res.status(401).json({ message: "The supplied credentials are not valid." });
     }
+    // Admins must also give their access code, so they sign in on the admin page only.
+    if (user.role === "admin") {
+      return res.status(403).json({ message: "Admin accounts sign in on the admin login page (/admin/login)." });
+    }
 
     return res.json({
       message: "Login successful.",
@@ -150,6 +162,11 @@ export const updateMe = async (req, res, next) => {
     if (!Model) return res.json({ message: "Profile updated.", user: req.user, profile: null });
     const updates = pickFields(body.profile || {}, editableProfileFields[req.user.role]);
     if (req.user.role === "doctor") {
+      // "Hindi, English" from a text box becomes a list.
+      if (typeof updates.languages === "string") {
+        updates.languages = updates.languages.split(",").map((item) => item.trim()).filter(Boolean).slice(0, 10);
+      }
+      if (body.profile?.about === "") updates.about = "";
       updates.name = req.user.fullName;
       updates.profileImage = req.user.profileImage;
     }

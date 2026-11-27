@@ -3,10 +3,12 @@ export const API_BASE_URL = (
 ).replace(/\/+$/, "");
 
 export class ApiError extends Error {
-  constructor(message, status) {
+  constructor(message, status, data = {}) {
     super(message);
     this.name = "ApiError";
     this.status = status;
+    // The full error body, for extra fields such as an id to continue with.
+    this.data = data;
   }
 }
 
@@ -34,6 +36,7 @@ export const apiRequest = async (path, { token, ...options } = {}) => {
     throw new ApiError(
       payload.message || "The API request could not be completed.",
       response.status,
+      payload,
     );
   }
   return payload;
@@ -45,6 +48,7 @@ export const api = {
     apiRequest(path, { ...options, method: "POST", body: JSON.stringify(body) }),
   put: (path, body, options = {}) =>
     apiRequest(path, { ...options, method: "PUT", body: JSON.stringify(body) }),
+  delete: (path, options = {}) => apiRequest(path, { ...options, method: "DELETE" }),
   patch: (path, body, options = {}) =>
     apiRequest(path, {
       ...options,

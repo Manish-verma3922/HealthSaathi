@@ -1,0 +1,21 @@
+name,composition,uses,side_effects,price,manufacturer,category
+Paracetamol 500mg Tablet,Paracetamol (500mg),"Fever and mild to moderate pain (headache, body ache, toothache)","Nausea, Rash (rare), Liver damage in overdose",,,Pain relief
+Cetirizine 10mg Tablet,Cetirizine (10mg),"Allergy, sneezing, runny nose, itching and hives","Sleepiness, Dry mouth, Headache",,,Anti-allergic
+Clotrimazole 1% Cream,Clotrimazole (1% w/w),"Fungal skin infections such as ringworm, jock itch and athlete's foot","Burning, Itching or redness where applied",,,Antifungal
+Ketoconazole 2% Shampoo,Ketoconazole (2% w/v),Dandruff and fungal infection of the scalp,"Scalp irritation, Dry or oily hair",,,Antifungal
+Benzoyl Peroxide 2.5% Gel,Benzoyl Peroxide (2.5% w/w),Mild to moderate acne (pimples),"Dry skin, Redness, Peeling, Bleaching of fabric",,,Anti-acne
+Permethrin 1% Lotion,Permethrin (1% w/v),Head lice,"Scalp itching, Mild burning",,,Anti-parasitic
+Permethrin 5% Cream,Permethrin (5% w/w),Scabies,"Burning, Itching, Redness",,,Anti-parasitic
+Carboxymethylcellulose 0.5% Eye Drops,Carboxymethylcellulose (0.5% w/v),"Dry, irritated or tired eyes","Blurred vision for a short time, Eye irritation",,,Eye care
+Xylometazoline 0.1% Nasal Drops,Xylometazoline (0.1% w/v),Blocked nose in cold and sinusitis (short-term use),"Nasal burning, Rebound blocked nose if used more than 3 days",,,Nasal decongestant
+Saline 0.65% Nasal Spray,Sodium Chloride (0.65% w/v),"Blocked or dry nose, cold, sinusitis",Mild stinging,,,Nasal care
+ORS WHO Formula Powder,Sodium Chloride (2.6g) + Potassium Chloride (1.5g) + Sodium Citrate (2.9g) + Dextrose (13.5g),"Dehydration from diarrhoea, vomiting or heat",Vomiting if taken too fast,,,Rehydration
+Diclofenac 1% Gel,Diclofenac (1% w/w),"Sprain, muscle pain, joint pain and back pain","Skin redness, Itching where applied",,,Pain relief (topical)
+Isabgol Husk Powder,Ispaghula Husk,"Constipation, piles (softens stools)","Bloating, Gas",,,Laxative
+Disodium Hydrogen Citrate Syrup,Disodium Hydrogen Citrate,Burning urination (makes urine less acidic),"Stomach upset, Bloating",,,Urinary alkaliser
+Choline Salicylate Oral Gel,Choline Salicylate + Benzalkonium Chloride,Mouth ulcers and gum pain,Burning in the mouth for a short time,,,Oral care
+Calamine Lotion,Calamine + Zinc Oxide,"Itching from chicken pox, rashes, insect bites and sunburn",Skin dryness,,,Skin care
+Antacid Gel,Aluminium Hydroxide + Magnesium Hydroxide + Simethicone,"Acidity, heartburn, gas and indigestion","Constipation or loose motions",,,Antacid
+Zinc 20mg Dispersible Tablet,Zinc Sulphate (20mg),Diarrhoea in children (with ORS),"Nausea, Vomiting",,,Supplement
+Vitamin B Complex Tablet,Vitamin B Complex,"Vitamin B deficiency, mouth ulcers, weakness","Yellow urine (harmless)",,,Supplement
+Glucose Powder,Dextrose (anhydrous),Low blood sugar and quick energy,High sugar in diabetics if overused,,,Energy

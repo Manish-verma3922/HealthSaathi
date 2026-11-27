@@ -1,4 +1,5 @@
 import { Component } from "react";
+import { reportError } from "../utils/reportError.js";
 
 // Shows a recovery screen instead of a blank page when a page crashes while rendering.
 class ErrorBoundary extends Component {
@@ -13,6 +14,7 @@ class ErrorBoundary extends Component {
 
   componentDidCatch(error, info) {
     console.error("Unhandled UI error:", error, info.componentStack);
+    reportError(error, `${window.location.pathname} (screen crash)`);
   }
 
   render() {

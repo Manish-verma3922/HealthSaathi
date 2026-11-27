@@ -11,7 +11,7 @@ const describe = (order) => {
   }
   return order.paymentStatus === "paid"
     ? ["Cash collected", "text-green-700"]
-    : [`Cash on delivery · ₹${order.subtotal}`, "text-slate-700"];
+    : [`Cash on delivery · ₹${order.total ?? order.subtotal}`, "text-slate-700"];
 };
 
 const PaymentInfo = ({ order, className = "" }) => {

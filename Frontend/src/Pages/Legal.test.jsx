@@ -29,9 +29,12 @@ describe("legal pages", () => {
     expect(screen.getByText(/Digital Personal Data Protection Act, 2023/)).toBeInTheDocument();
   });
 
-  it("warns that the service is not for emergencies", () => {
+  it("puts 108 and 112 before in-app ambulance booking in an emergency", () => {
     renderPage(<Terms />);
     expect(screen.getByRole("heading", { name: "Terms of Service" })).toBeInTheDocument();
-    expect(screen.getByText(/not for emergencies/)).toHaveTextContent("112 or 108");
+    const warning = screen.getByText(/In a medical emergency, call 108/);
+    expect(warning).toHaveTextContent("112 (emergency)");
+    expect(warning).toHaveTextContent("not a replacement");
+    expect(screen.getByRole("heading", { name: "4B. Ambulance" })).toBeInTheDocument();
   });
 });

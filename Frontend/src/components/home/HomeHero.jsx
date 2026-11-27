@@ -1,246 +1,272 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
-  HeartPulse,
-  MapPin,
-  Search,
-  ShieldCheck,
-  Sparkles,
+  BadgeCheck,
+  FlaskConical,
+  Siren,
   ChevronLeft,
   ChevronRight,
+  Pause,
+  Play,
+  Lock,
+  Pill,
+  Search,
+  Sparkles,
+  Stethoscope,
 } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { AmbulanceVisual, ConsultVisual, DeliveryVisual, FamilyVisual, LabVisual } from "./heroVisuals";
 
-const heroSlides = [
+// Each slide shows for this long before the next one.
+const SLIDE_MS = 5000;
+
+const slides = [
   {
-    eyebrow: "Care that moves with you",
-    title: "Find care that fits",
-    accent: "your everyday.",
-    description:
-      "Explore doctors, sample pharmacy listings and healthcare support—all from one friendly starting point.",
-    icon: HeartPulse,
+    eyebrow: "Online consultation",
+    title: "See a doctor",
+    highlight: "in minutes, not hours.",
+    description: "Video, voice or chat with registered doctors — instantly or at a time that suits you. Your prescription arrives as a PDF.",
+    cta: { label: "Consult a doctor", href: "/doctors" },
+    glow: "from-indigo-600/50 via-blue-600/30 to-cyan-500/30",
+    accent: "bg-indigo-500",
+    Visual: ConsultVisual,
   },
   {
-    eyebrow: "Meet your next specialist",
-    title: "The right care",
-    accent: "starts with a search.",
-    description:
-      "Browse doctor profiles, specialties, experience and consultation fees before you decide what to do next.",
-    icon: Sparkles,
+    eyebrow: "Medicine delivery",
+    title: "Medicines delivered",
+    highlight: "to your door, fast.",
+    description: "Order from licensed pharmacies near you, track your rider live — or collect at your railway station while travelling.",
+    cta: { label: "Order medicines", href: "/medicines" },
+    glow: "from-emerald-600/45 via-teal-600/30 to-cyan-500/30",
+    accent: "bg-emerald-500",
+    Visual: DeliveryVisual,
   },
   {
-    eyebrow: "Medicine discovery",
-    title: "Your pharmacy",
-    accent: "options, in one place.",
-    description:
-      "Search sample medicine listings and explore address or pilot-station handover options at checkout.",
-    icon: MapPin,
+    eyebrow: "Lab tests at home",
+    title: "Lab tests at home,",
+    highlight: "reports on your phone.",
+    description: "Compare prices across verified labs, book a slot for home sample collection and download pathologist-verified reports.",
+    cta: { label: "Book a lab test", href: "/lab-tests" },
+    glow: "from-violet-600/45 via-purple-600/30 to-indigo-600/35",
+    accent: "bg-violet-500",
+    Visual: LabVisual,
+  },
+  {
+    eyebrow: "Ambulance",
+    title: "One-tap ambulance,",
+    highlight: "tracked live by family.",
+    description: "SOS sends the nearest verified ambulance at a fixed fare. Share a live link so your family can follow it. Always call 108 / 112 in a critical emergency.",
+    cta: { label: "Book an ambulance", href: "/ambulance" },
+    glow: "from-red-600/45 via-rose-600/30 to-orange-500/30",
+    accent: "bg-red-500",
+    Visual: AmbulanceVisual,
+  },
+  {
+    eyebrow: "Family health records",
+    title: "Care for your family,",
+    highlight: "all from one account.",
+    description: "Book for your parents and children, keep reports and allergies safe, and let your doctor see what matters.",
+    cta: { label: "Set up your family", href: "/family" },
+    glow: "from-pink-600/40 via-fuchsia-600/30 to-indigo-600/35",
+    accent: "bg-pink-500",
+    Visual: FamilyVisual,
   },
 ];
 
+const searchModes = {
+  medicines: { label: "Medicines", icon: Pill, placeholder: "Search medicines, e.g. Paracetamol, Vitamin D", path: "/medicines" },
+  doctors: { label: "Doctors", icon: Stethoscope, placeholder: "Search doctors or specialties, e.g. Cardiologist", path: "/doctors" },
+  labs: { label: "Lab tests", icon: FlaskConical, placeholder: "Search tests, e.g. CBC, Thyroid, Full Body Checkup", path: "/lab-tests" },
+};
+
+// True when focus came from the keyboard (Tab), not a mouse click or tap.
+const isKeyboardFocus = (element) => {
+  try {
+    return element.matches(":focus-visible");
+  } catch {
+    return false;
+  }
+};
+
 const HomeHero = () => {
+  const [active, setActive] = useState(0);
+  // Paused by the Pause button, or while a keyboard user is inside the slider.
+  const [userPaused, setUserPaused] = useState(false);
+  const [keyboardInside, setKeyboardInside] = useState(false);
+  const paused = userPaused || keyboardInside;
+  // Time already shown of the current slide, so resuming continues instead of starting over.
+  const elapsed = useRef(0);
+  const shownSlide = useRef(0);
+  const [mode, setMode] = useState("medicines");
   const [search, setSearch] = useState("");
-  const [activeSlide, setActiveSlide] = useState(0);
   const navigate = useNavigate();
-  const slide = heroSlides[activeSlide];
-  const SlideIcon = slide.icon;
+  const slide = slides[active];
+  const { Visual } = slide;
+  const searchMode = searchModes[mode];
 
   useEffect(() => {
-    const timer = window.setInterval(
-      () => setActiveSlide((current) => (current + 1) % heroSlides.length),
-      7000,
+    if (shownSlide.current !== active) {
+      shownSlide.current = active;
+      elapsed.current = 0;
+    }
+    if (paused) return undefined;
+    const startedAt = Date.now();
+    const timer = window.setTimeout(
+      () => setActive((current) => (current + 1) % slides.length),
+      Math.max(0, SLIDE_MS - elapsed.current),
     );
-    return () => window.clearInterval(timer);
-  }, []);
+    return () => {
+      window.clearTimeout(timer);
+      elapsed.current += Date.now() - startedAt;
+    };
+  }, [active, paused]);
+
+  const go = (step) => setActive((current) => (current + step + slides.length) % slides.length);
 
   const handleSearch = (event) => {
     event.preventDefault();
     const query = search.trim();
-    navigate(
-      query ? `/medicines?search=${encodeURIComponent(query)}` : "/medicines",
-    );
+    navigate(query ? `${searchMode.path}?search=${encodeURIComponent(query)}` : searchMode.path);
   };
 
   return (
-    <section className="relative isolate overflow-hidden bg-[#f4f8ff]">
-      <div className="absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
-        <div className="absolute -right-32 -top-40 h-136 w-136 rounded-full bg-cyan-200/35 blur-3xl" />
-        <div className="absolute -left-40 bottom-0 h-96 w-96 rounded-full bg-blue-200/40 blur-3xl" />
-        <div className="absolute inset-0 bg-[radial-gradient(#94a3b8_0.7px,transparent_0.7px)] bg-size-[24px_24px] opacity-20" />
-      </div>
+    <>
+    <section
+      aria-roledescription="carousel"
+      aria-label="Health Saathi highlights"
+      onFocus={(event) => setKeyboardInside(isKeyboardFocus(event.target))}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setKeyboardInside(false);
+      }}
+      className="relative isolate overflow-hidden bg-slate-950 text-white"
+    >
+      {/* Moving aurora behind the slide; its colour follows the active slide. */}
+      <div className="absolute inset-0 -z-10 bg-grid-dark" aria-hidden="true" />
+      <div key={`glow-${active}`} className={`absolute inset-0 -z-10 bg-gradient-to-br ${slide.glow} animate-fade-in`} aria-hidden="true" />
+      <div className="absolute -left-32 top-10 -z-10 h-96 w-96 rounded-full bg-indigo-600/40 blur-3xl animate-blob" aria-hidden="true" />
+      <div className="absolute -right-24 bottom-0 -z-10 h-[28rem] w-[28rem] rounded-full bg-cyan-500/30 blur-3xl animate-blob [animation-delay:-5s]" aria-hidden="true" />
+      <div className="absolute left-1/2 top-1/3 -z-10 h-72 w-72 rounded-full bg-pink-500/20 blur-3xl animate-blob [animation-delay:-9s]" aria-hidden="true" />
 
-      <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-[1.05fr_0.95fr] lg:px-8 lg:py-24">
-        <div>
-          <div className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-white/80 px-4 py-2 text-sm font-semibold text-blue-800 shadow-sm">
-            <Sparkles size={16} />
-            {slide.eyebrow}
-          </div>
-
-          <h1
-            key={activeSlide}
-            className="mt-6 max-w-2xl text-4xl font-black leading-[1.08] tracking-tight text-slate-950 sm:text-5xl lg:text-6xl"
-          >
-            {slide.title}
-            {" "}
-            <span className="block text-blue-700">{slide.accent}</span>
+      <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 pb-32 pt-12 sm:px-6 sm:pt-16 lg:grid-cols-[1.05fr_0.95fr] lg:px-8 lg:pb-40 lg:pt-20">
+        <div key={active} aria-live="polite">
+          <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-white/90 backdrop-blur animate-fade-up">
+            <Sparkles size={14} className="text-cyan-300" /> {slide.eyebrow}
+          </p>
+          <h1 className="mt-6 max-w-2xl text-4xl font-extrabold leading-[1.07] tracking-tight sm:text-5xl lg:text-6xl animate-fade-up [animation-delay:80ms]">
+            {slide.title} <span className="block text-gradient-light">{slide.highlight}</span>
           </h1>
-          <p key={`description-${activeSlide}`} className="mt-5 max-w-xl text-base leading-7 text-slate-600 sm:text-lg">
+          <p className="mt-5 max-w-xl text-base leading-7 text-slate-300 sm:text-lg animate-fade-up [animation-delay:160ms]">
             {slide.description}
           </p>
+          <div className="mt-8 flex flex-wrap items-center gap-3 animate-fade-up [animation-delay:240ms]">
+            <Link
+              to={slide.cta.href}
+              className="group inline-flex items-center gap-2 rounded-2xl bg-white px-6 py-3.5 text-sm font-bold text-slate-950 shadow-lg shadow-white/10 transition hover:-translate-y-0.5 hover:shadow-xl"
+            >
+              {slide.cta.label} <ArrowRight size={17} className="transition group-hover:translate-x-1" />
+            </Link>
+            <Link to="/about" className="rounded-2xl border border-white/20 px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-white/10">
+              How it works
+            </Link>
+          </div>
+          <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-300 animate-fade-up [animation-delay:320ms]">
+            <li className="inline-flex items-center gap-2"><BadgeCheck size={17} className="text-emerald-400" /> Registered doctors</li>
+            <li className="inline-flex items-center gap-2"><Pill size={17} className="text-emerald-400" /> Licensed pharmacies</li>
+            <li className="inline-flex items-center gap-2"><FlaskConical size={17} className="text-emerald-400" /> Verified labs</li>
+            <li className="inline-flex items-center gap-2"><Siren size={17} className="text-emerald-400" /> Verified ambulances</li>
+            <li className="inline-flex items-center gap-2"><Lock size={17} className="text-emerald-400" /> Secure payments & refunds</li>
+          </ul>
+        </div>
 
-          <form
-            onSubmit={handleSearch}
-            className="mt-8 flex max-w-2xl flex-col gap-2 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl shadow-blue-900/5 sm:flex-row"
+        <div key={`visual-${active}`} className="animate-fade-up [animation-delay:120ms]">
+          <Visual />
+        </div>
+      </div>
+
+      {/* Slider controls */}
+      <div className="absolute inset-x-0 bottom-24 lg:bottom-28">
+        <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-1 gap-2">
+            {slides.map((item, index) => (
+              <button
+                key={item.eyebrow}
+                type="button"
+                aria-label={`Show slide ${index + 1}: ${item.eyebrow}`}
+                aria-current={active === index}
+                onClick={() => setActive(index)}
+                className="group relative h-1.5 max-w-28 flex-1 overflow-hidden rounded-full bg-white/20"
+              >
+                <span
+                  key={`${index}-${active}`}
+                  className={`absolute inset-y-0 left-0 rounded-full ${item.accent} ${active === index ? "animate-progress" : index < active ? "w-full" : "w-0"}`}
+                  style={active === index ? { animationDuration: `${SLIDE_MS}ms`, animationPlayState: paused ? "paused" : "running" } : undefined}
+                />
+              </button>
+            ))}
+          </div>
+          <span className="hidden text-xs font-semibold text-white/60 sm:inline">0{active + 1} / 0{slides.length}</span>
+          <button
+            type="button"
+            aria-label={userPaused ? "Play hero slides" : "Pause hero slides"}
+            aria-pressed={userPaused}
+            onClick={() => setUserPaused((current) => !current)}
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 text-white transition hover:bg-white/10"
           >
+            {userPaused ? <Play size={17} /> : <Pause size={17} />}
+          </button>
+          <button type="button" aria-label="Previous hero slide" onClick={() => go(-1)} className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 text-white transition hover:bg-white/10">
+            <ChevronLeft size={19} />
+          </button>
+          <button type="button" aria-label="Next hero slide" onClick={() => go(1)} className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 text-white transition hover:bg-white/10">
+            <ChevronRight size={19} />
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+    {/* Search card overlapping the bottom of the hero */}
+    <div className="relative z-10 -mt-16 px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-4xl rounded-3xl border border-slate-200 bg-white p-2.5 text-slate-900 shadow-2xl shadow-indigo-950/20">
+          <div role="tablist" aria-label="Search for" className="flex gap-1 px-1 pt-1">
+            {Object.entries(searchModes).map(([key, item]) => {
+              const Icon = item.icon;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  role="tab"
+                  aria-selected={mode === key}
+                  onClick={() => setMode(key)}
+                  className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-semibold transition ${mode === key ? "bg-gradient-to-r from-indigo-600 to-blue-600 text-white shadow" : "text-slate-500 hover:bg-slate-50 hover:text-slate-800"}`}
+                >
+                  <Icon size={15} /> {item.label}
+                </button>
+              );
+            })}
+          </div>
+          <form onSubmit={handleSearch} className="mt-1.5 flex flex-col gap-2 sm:flex-row">
             <label className="flex min-w-0 flex-1 items-center gap-3 px-3">
               <Search className="shrink-0 text-slate-400" size={20} />
-              <span className="sr-only">Search medicines</span>
+              <span className="sr-only">Search {searchMode.label.toLowerCase()}</span>
               <input
                 type="search"
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                placeholder="Search medicines or health products"
+                placeholder={searchMode.placeholder}
                 className="h-12 min-w-0 flex-1 bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-400"
               />
             </label>
             <button
               type="submit"
-              className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-blue-700 px-6 text-sm font-bold text-white transition hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+              className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-indigo-600 via-blue-600 to-cyan-500 bg-[length:200%_auto] px-7 text-sm font-bold text-white transition-[background-position] duration-500 hover:bg-right focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
             >
               Search <ArrowRight size={17} />
             </button>
           </form>
-
-          <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-500">
-            <span className="inline-flex items-center gap-1.5">
-              <MapPin size={14} className="text-blue-700" />
-              Choose delivery during checkout
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <ShieldCheck size={14} className="text-blue-700" />
-              Sample listings are clearly marked
-            </span>
-          </div>
-
-          <div className="mt-8 flex flex-wrap gap-3">
-            <button
-              type="button"
-              onClick={() => navigate("/doctors")}
-              className="rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-800 transition hover:border-blue-300 hover:text-blue-800"
-            >
-              Find a doctor
-            </button>
-            <a
-              href="#services"
-              className="inline-flex items-center gap-2 px-3 py-3 text-sm font-semibold text-slate-700 hover:text-blue-800"
-            >
-              Explore services <ArrowRight size={16} />
-            </a>
-          </div>
-          <div className="mt-7 flex items-center gap-4">
-            <div className="flex items-center gap-2" aria-label="Hero slides">
-              {heroSlides.map((item, index) => (
-                <button
-                  key={item.eyebrow}
-                  type="button"
-                  aria-label={`Show slide ${index + 1}: ${item.eyebrow}`}
-                  aria-pressed={activeSlide === index}
-                  onClick={() => setActiveSlide(index)}
-                  className={`h-2.5 rounded-full transition-all ${
-                    activeSlide === index
-                      ? "w-8 bg-blue-700"
-                      : "w-2.5 bg-slate-300 hover:bg-slate-400"
-                  }`}
-                />
-              ))}
-            </div>
-            <button
-              type="button"
-              aria-label="Previous hero slide"
-              onClick={() =>
-                setActiveSlide(
-                  (current) =>
-                    (current - 1 + heroSlides.length) % heroSlides.length,
-                )
-              }
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-300 bg-white text-slate-700 transition hover:border-blue-300 hover:text-blue-800"
-            >
-              <ChevronLeft size={18} />
-            </button>
-            <button
-              type="button"
-              aria-label="Next hero slide"
-              onClick={() =>
-                setActiveSlide((current) => (current + 1) % heroSlides.length)
-              }
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-300 bg-white text-slate-700 transition hover:border-blue-300 hover:text-blue-800"
-            >
-              <ChevronRight size={18} />
-            </button>
-            <span className="text-xs font-medium text-slate-500">
-              {activeSlide + 1} / {heroSlides.length}
-            </span>
-          </div>
         </div>
-
-        <div className="relative mx-auto w-full max-w-xl">
-          <div className="absolute -right-3 top-8 h-28 w-28 rounded-full bg-cyan-300/60 blur-2xl" />
-          <div className="absolute -bottom-4 left-3 h-32 w-32 rounded-full bg-blue-300/50 blur-2xl" />
-          <div className="relative overflow-hidden rounded-4xl bg-slate-950 p-5 text-white shadow-2xl shadow-blue-950/20 sm:p-7">
-            <div className="absolute -right-16 -top-20 h-64 w-64 rounded-full border border-white/10" />
-            <div className="absolute -right-8 -top-12 h-48 w-48 rounded-full border border-white/10" />
-
-            <div className="relative flex items-center justify-between">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-cyan-200">
-                  Health Saathi
-                </p>
-                <h2 className="mt-2 text-2xl font-bold">Your care, connected</h2>
-              </div>
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-cyan-300 text-slate-950">
-              <SlideIcon size={26} />
-              </div>
-            </div>
-
-            <div className="relative mt-8 grid grid-cols-2 gap-3">
-              <div className="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-400/15 text-blue-200">
-                  <Search size={20} />
-                </div>
-                <p className="mt-5 text-sm font-semibold">Find medicines</p>
-                <p className="mt-1 text-xs leading-5 text-slate-400">
-                  Browse sample pharmacy listings
-                </p>
-              </div>
-              <div className="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-400/15 text-cyan-200">
-                  <MapPin size={20} />
-                </div>
-                <p className="mt-5 text-sm font-semibold">Choose delivery</p>
-                <p className="mt-1 text-xs leading-5 text-slate-400">
-                  Address or pilot station handover
-                </p>
-              </div>
-            </div>
-
-            <div className="relative mt-3 flex items-center gap-3 rounded-2xl bg-cyan-300 p-4 text-slate-950">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-950/10">
-                <ShieldCheck size={21} />
-              </div>
-              <div>
-                <p className="text-sm font-bold">A more informed experience</p>
-                <p className="mt-0.5 text-xs text-slate-800">
-                  Review your options before placing a demo request.
-                </p>
-              </div>
-            </div>
-          </div>
-          <p className="relative mt-3 text-center text-xs text-slate-500">
-            Prototype preview · listings and availability are sample data
-          </p>
-        </div>
-      </div>
-    </section>
+    </div>
+    </>
   );
 };
 

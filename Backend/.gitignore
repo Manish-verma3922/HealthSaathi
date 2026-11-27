@@ -2,3 +2,10 @@ node_modules/
 .env
 coverage/
 npm-debug.log*
+
+# Raw datasets for the AI assistant (large; see ai-assistant/README.md). The cleaned, compressed copies in data/compact are kept.
+ai-assistant/data/raw/
+
+# Medical books the assistant learns from (data/books/README.md). Only what it learned (data/training/) is kept.
+ai-assistant/data/books/*
+!ai-assistant/data/books/README.md

@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { api } from "../api/client";
 import { useAuth } from "../context/useAuth";
 import { usePolling } from "../hooks/usePolling";
+import { enablePush, hasPushSubscription, refreshPushSubscription } from "../utils/webPush";
 
 const timeAgo = (value) => {
   const minutes = Math.round((Date.now() - new Date(value).getTime()) / 60_000);
@@ -22,6 +23,14 @@ const NotificationBell = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [permission, setPermission] = useState(() => (browserAlertsSupported() ? window.Notification.permission : "denied"));
   const seenIds = useRef(null);
+  // With push on, the service worker shows alerts, so the tab does not repeat them.
+  const [hasPush, setHasPush] = useState(false);
+
+  useEffect(() => {
+    if (!token) return;
+    hasPushSubscription().then(setHasPush).catch(() => {});
+    refreshPushSubscription(token);
+  }, [token]);
   const panelRef = useRef(null);
 
   const load = useCallback((signal) => api.get("/notifications", { token, signal }), [token]);
@@ -34,14 +43,14 @@ const NotificationBell = () => {
   useEffect(() => {
     if (!data) return;
     const ids = new Set(notifications.map((item) => item._id));
-    if (seenIds.current && document.hidden && permission === "granted") {
+    if (seenIds.current && document.hidden && permission === "granted" && !hasPush) {
       notifications
         .filter((item) => !item.readAt && !seenIds.current.has(item._id))
         .slice(0, 3)
         .forEach((item) => new window.Notification(item.title, { body: item.body, tag: item._id }));
     }
     seenIds.current = ids;
-  }, [data, notifications, permission]);
+  }, [data, notifications, permission, hasPush]);
 
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -66,8 +75,12 @@ const NotificationBell = () => {
     refresh();
   };
 
+  // Push alerts (they arrive even when the site is closed) when the server supports them,
+  // otherwise alerts from this tab while it is open in the background.
   const enableBrowserAlerts = async () => {
-    setPermission(await window.Notification.requestPermission());
+    const pushOn = await enablePush(token).catch(() => false);
+    setHasPush(pushOn);
+    setPermission(pushOn ? "granted" : await window.Notification.requestPermission());
   };
 
   if (!token) return null;

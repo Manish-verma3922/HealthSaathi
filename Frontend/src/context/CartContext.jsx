@@ -48,10 +48,10 @@ export const CartProvider = ({ children }) => {
   };
 
   const addItem = (medicine) => {
-    if (!medicine.inStock) return "This sample item is out of stock.";
+    if (!medicine.inStock) return "This medicine is out of stock.";
     const activeStoreId = items[0]?.storeId;
     if (activeStoreId && activeStoreId !== medicine.storeId) {
-      return `Your cart has items from ${items[0].storeName}. One demo order can use items from one pharmacy only.`;
+      return `Your cart has items from ${items[0].storeName}. One order can contain medicines from one pharmacy only.`;
     }
 
     const existing = items.find((item) => item.id === medicine.id);
@@ -83,12 +83,17 @@ export const CartProvider = ({ children }) => {
 
   const clearCart = () => updateItems([]);
 
+  // Replaces the whole cart, e.g. with the medicines from a doctor's prescription.
+  const replaceItems = (medicines) =>
+    updateItems(medicines.filter((medicine) => medicine.inStock).map((medicine) => ({ ...medicine, quantity: medicine.quantity ?? 1 })));
+
   const value = {
     items,
     addItem,
     setQuantity,
     removeItem,
     clearCart,
+    replaceItems,
     itemCount: items.reduce((total, item) => total + item.quantity, 0),
     subtotal: items.reduce(
       (total, item) => total + item.price * item.quantity,

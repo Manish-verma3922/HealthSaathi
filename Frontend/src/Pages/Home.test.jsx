@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import HomeHero from "../components/home/HomeHero";
@@ -42,6 +42,51 @@ describe("home discovery", () => {
     setupApiFixtures(api);
   });
 
+  it("moves to the next slide every 5 seconds, keeps going on hover, and stops with Pause", () => {
+    vi.useFakeTimers();
+    try {
+      render(<MemoryRouter><HomeHero /></MemoryRouter>);
+      const current = () => screen.getAllByRole("button", { name: /^Show slide/ }).findIndex((button) => button.getAttribute("aria-current") === "true");
+      expect(current()).toBe(0);
+
+      act(() => { vi.advanceTimersByTime(4900); });
+      expect(current()).toBe(0);
+      act(() => { vi.advanceTimersByTime(200); });
+      expect(current()).toBe(1);
+
+      fireEvent.mouseEnter(screen.getByRole("region", { name: "Health Saathi highlights" }));
+      act(() => { vi.advanceTimersByTime(5100); });
+      expect(current()).toBe(2);
+
+      fireEvent.click(screen.getByRole("button", { name: "Pause hero slides" }));
+      act(() => { vi.advanceTimersByTime(20000); });
+      expect(current()).toBe(2);
+      fireEvent.click(screen.getByRole("button", { name: "Play hero slides" }));
+      act(() => { vi.advanceTimersByTime(5100); });
+      expect(current()).toBe(3);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("searches lab tests from the hero and shows the new lab and ambulance slides", () => {
+    render(
+      <MemoryRouter>
+        <HomeHero />
+        <Routes>
+          <Route path="*" element={<CurrentLocation />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole("button", { name: /Show slide 3: Lab tests at home/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Show slide 4: Ambulance/ })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("tab", { name: "Lab tests" }));
+    fireEvent.change(screen.getByRole("searchbox", { name: "Search lab tests" }), { target: { value: "thyroid" } });
+    fireEvent.click(screen.getByRole("button", { name: "Search" }));
+    expect(screen.getByText("/lab-tests?search=thyroid")).toBeInTheDocument();
+  });
+
   it("routes medicine searches to the catalogue with the query", () => {
     render(
       <MemoryRouter>
@@ -72,21 +117,24 @@ describe("home discovery", () => {
     ).toHaveAttribute("href", "/medicines?category=Cold%20%26%20Fever");
   });
 
-  it("lets visitors move through the hero slides", () => {
+  it("switches the hero search to doctors", () => {
     render(
       <MemoryRouter>
         <HomeHero />
+        <Routes>
+          <Route path="*" element={<CurrentLocation />} />
+        </Routes>
       </MemoryRouter>,
     );
 
-    expect(
-      screen.getByRole("heading", { name: "Find care that fits your everyday." }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("See a doctor in minutes, not hours.");
     fireEvent.click(screen.getByRole("button", { name: "Next hero slide" }));
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Medicines delivered to your door, fast.");
+    fireEvent.click(screen.getByRole("tab", { name: "Doctors" }));
+    fireEvent.change(screen.getByRole("searchbox", { name: "Search doctors" }), { target: { value: "Cardiologist" } });
+    fireEvent.click(screen.getByRole("button", { name: "Search" }));
 
-    expect(
-      screen.getByRole("heading", { name: "The right care starts with a search." }),
-    ).toBeInTheDocument();
+    expect(screen.getByText("/doctors?search=Cardiologist")).toBeInTheDocument();
   });
 
   it("asks for a location before listing pharmacies", () => {

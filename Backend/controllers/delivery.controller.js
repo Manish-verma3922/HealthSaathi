@@ -5,6 +5,18 @@ import { distanceFrom, getCoordinates } from "../utils/geo.js";
 import { findServiceArea, publicArea } from "../utils/serviceArea.js";
 import { buildTracking } from "../utils/tracking.js";
 import { inBackground, notifyOrderDelivered, notifyOrderPickedUp, notifyRiderAssigned } from "../utils/notify.js";
+import { assignWaitingOrders, autoAssignOrder } from "../utils/riderAssignment.js";
+import { emitToRoom } from "../utils/realtime.js";
+import { orderTotal } from "../utils/deliveryCharges.js";
+import { riderCashFor } from "../utils/riderCash.js";
+
+const cashLimitMessage = (cash) =>
+  `You are holding ₹${cash.inHand} in collected cash (limit ₹${cash.limit}). Hand it over to Health Saathi to get cash orders again; prepaid orders still come to you.`;
+
+// Look for waiting orders without slowing the rider's request down.
+const assignInBackground = (options) => {
+  assignWaitingOrders(options).catch((error) => console.error("Auto-assign failed:", error.message));
+};
 
 const PICKUP_RADIUS_KM = Number(process.env.DELIVERY_PICKUP_RADIUS_KM || 10);
 const PHARMACY_FIELDS = "name address city phone latitude longitude";
@@ -24,8 +36,8 @@ const hasActiveDelivery = (req) =>
 export const getDeliveryStatus = async (req, res, next) => {
   try {
     const profile = await myProfile(req).select("isApproved isOnline currentLocation vehicleType vehicleNumber").lean();
-    const area = await findServiceArea(profile?.currentLocation);
-    return res.json({ profile, serviceArea: publicArea(area) });
+    const [area, cash] = await Promise.all([findServiceArea(profile?.currentLocation), riderCashFor(req.user._id)]);
+    return res.json({ profile, serviceArea: publicArea(area), cash, ...(cash.overLimit && { cashMessage: cashLimitMessage(cash) }) });
   } catch (error) {
     return next(error);
   }
@@ -50,6 +62,7 @@ export const setAvailability = async (req, res, next) => {
       { $set: { isOnline: req.body.isOnline } },
       { returnDocument: "after" },
     ).select("isOnline currentLocation").lean();
+    if (req.body.isOnline) assignInBackground({ force: true });
     return res.json({ profile });
   } catch (error) {
     return next(error);
@@ -66,6 +79,10 @@ export const updateLocation = async (req, res, next) => {
       { user: req.user._id },
       { $set: { currentLocation: { ...coordinates, updatedAt: new Date() } } },
     );
+    // People tracking this rider's live deliveries see the new position at once.
+    const active = await Order.find({ deliveryPartner: req.user._id, status: { $in: ["assigned", "picked_up"] } }).select("_id").lean();
+    active.forEach((order) => emitToRoom("order", order._id, "order:location", { orderId: String(order._id) }));
+    assignInBackground();
     return res.json({ message: "Location updated." });
   } catch (error) {
     return next(error);
@@ -82,12 +99,14 @@ export const getAvailableOrders = async (req, res, next) => {
       return res.json({ count: 0, orders: [], message: "Share your location to see nearby orders." });
     }
     const orders = await Order.find({ status: "accepted", deliveryPartner: null })
-      .select("pharmacy items subtotal delivery.mode delivery.destination delivery.trainArrival acceptedAt createdAt")
+      .select("pharmacy items subtotal total deliveryFee paymentMethod delivery.mode delivery.destination delivery.trainArrival acceptedAt createdAt")
       .populate("pharmacy", PHARMACY_FIELDS)
       .sort({ acceptedAt: 1 })
       .limit(100)
       .lean();
+    const cash = await riderCashFor(req.user._id);
     const nearby = orders
+      .filter((order) => !(cash.overLimit && order.paymentMethod === "cod"))
       .map((order) => ({
         ...order,
         distanceToStore: distanceFrom(here, order.pharmacy),
@@ -95,7 +114,7 @@ export const getAvailableOrders = async (req, res, next) => {
       }))
       .filter((order) => order.distanceToStore !== null && order.distanceToStore <= PICKUP_RADIUS_KM)
       .sort((first, second) => first.distanceToStore - second.distanceToStore);
-    return res.json({ count: nearby.length, orders: nearby });
+    return res.json({ count: nearby.length, orders: nearby, ...(cash.overLimit && { message: cashLimitMessage(cash) }) });
   } catch (error) {
     return next(error);
   }
@@ -125,6 +144,10 @@ export const acceptDelivery = async (req, res, next) => {
     if (await hasActiveDelivery(req)) {
       return res.status(409).json({ message: "Finish your current delivery before taking another." });
     }
+    const cash = await riderCashFor(req.user._id);
+    if (cash.overLimit && await Order.exists({ _id: req.params.orderId, paymentMethod: "cod" })) {
+      return res.status(409).json({ message: cashLimitMessage(cash) });
+    }
     // The status and empty-partner conditions make sure only one rider wins the order.
     const order = await Order.findOneAndUpdate(
       { _id: req.params.orderId, status: "accepted", deliveryPartner: null },
@@ -134,6 +157,27 @@ export const acceptDelivery = async (req, res, next) => {
     if (!order) return res.status(409).json({ message: "This order was already taken or is no longer available." });
     inBackground(notifyRiderAssigned(order, req.user.fullName));
     return res.json({ message: "Order assigned to you. Head to the pharmacy for pickup.", order });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+// A rider can hand back an order before picking it up; it goes to the next nearest rider.
+export const declineDelivery = async (req, res, next) => {
+  try {
+    if (invalidOrderId(req, res)) return undefined;
+    const order = await Order.findOneAndUpdate(
+      { _id: req.params.orderId, deliveryPartner: req.user._id, status: "assigned" },
+      {
+        $set: { status: "accepted", deliveryPartner: null },
+        $unset: { assignedAt: 1 },
+        $addToSet: { declinedBy: req.user._id },
+      },
+      { returnDocument: "after" },
+    );
+    if (!order) return res.status(409).json({ message: "Only an assigned order you have not picked up yet can be declined." });
+    autoAssignOrder(order._id).catch((error) => console.error("Auto-assign failed:", error.message));
+    return res.json({ message: "Order declined. It will go to another delivery partner." });
   } catch (error) {
     return next(error);
   }
@@ -167,7 +211,7 @@ export const markDelivered = async (req, res, next) => {
     }
     if (order.paymentMethod === "cod") {
       if (req.body?.cashCollected !== true) {
-        return res.status(400).json({ message: `Collect ₹${order.subtotal} in cash and confirm it before completing the delivery.` });
+        return res.status(400).json({ message: `Collect ₹${orderTotal(order)} in cash and confirm it before completing the delivery.` });
       }
       order.paymentStatus = "paid";
       order.payment.paidAt = new Date();
@@ -177,6 +221,7 @@ export const markDelivered = async (req, res, next) => {
     order.deliveredAt = new Date();
     await order.save();
     inBackground(notifyOrderDelivered(order));
+    assignInBackground({ force: true }); // this rider is free again
     return res.json({
       message: "Delivery completed.",
       order: { _id: order._id, status: order.status, deliveredAt: order.deliveredAt, paymentStatus: order.paymentStatus },

@@ -72,7 +72,7 @@ const doctors = [
 
 const images = {
   tablets: "1584308666744-24d5c474f2ae",
-  strip: "1550572017-edd951aa8ca5",
+  strip: "1631549916768-4119b2e5f926",
   pills: "1471864190281-a93a3070b6de",
   capsules: "1607619056574-7b8d3ee536b2",
   pack: "1585435557343-3b092031a831",

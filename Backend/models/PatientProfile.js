@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { healthFields } from "./healthFields.js";
 
 const schema = new mongoose.Schema(
   {
@@ -9,6 +10,12 @@ const schema = new mongoose.Schema(
     city: { type: String, required: true, trim: true, maxlength: 100 },
     state: { type: String, required: true, trim: true, maxlength: 100 },
     pincode: { type: String, required: true, trim: true, match: /^\d{6}$/ },
+    ...healthFields,
+    emergencyContact: {
+      name: { type: String, trim: true, maxlength: 120, default: "" },
+      phone: { type: String, trim: true, maxlength: 15, default: "" },
+      relation: { type: String, trim: true, maxlength: 40, default: "" },
+    },
   },
   { timestamps: true },
 );

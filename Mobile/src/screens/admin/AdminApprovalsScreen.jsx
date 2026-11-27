@@ -1,0 +1,133 @@
+import { useState } from "react";
+import { Alert, FlatList, Linking, RefreshControl, StyleSheet, View } from "react-native";
+import { useLocalSearchParams } from "expo-router";
+import { BadgeCheck, Ban, Mail, Phone, UserCheck } from "lucide-react-native";
+import { AppText, Badge, Button, Card, EmptyState, ErrorState, LoadingState, Notice, ScreenHeader, SegmentedTabs } from "@/components/ui";
+import { api } from "@/api/client";
+import { useAuth } from "@/context/useAuth";
+import { useApi } from "@/hooks/useApi";
+import { gradients, palette, roleThemes } from "@/theme";
+import { formatDate, titleCase } from "@/utils/format";
+
+// Approve / suspend doctors, delivery partners and ambulance providers (same actions as the website).
+const SOURCES = {
+  doctors: {
+    path: "/admin/doctors",
+    key: "doctors",
+    approved: (item) => item.isListed,
+    title: (item) => item.name || item.user?.fullName,
+    details: (item) => [item.specialization, item.qualification, item.registrationNumber && `Reg. ${item.registrationNumber}`, item.experience != null && `${item.experience} yrs`].filter(Boolean).join(" · "),
+    toggle: (item, value) => [`/admin/doctors/${item._id}/listing`, { isListed: value }],
+    approveLabel: "Verify & list",
+  },
+  riders: {
+    path: "/admin/riders",
+    key: "riders",
+    approved: (item) => item.isApproved,
+    title: (item) => item.user?.fullName,
+    details: (item) => [item.vehicleType && titleCase(item.vehicleType), item.vehicleNumber, item.drivingLicenseNumber && `DL ${item.drivingLicenseNumber}`, item.city].filter(Boolean).join(" · "),
+    toggle: (item, value) => [`/admin/riders/${item._id}/approval`, { isApproved: value }],
+    approveLabel: "Approve",
+  },
+  providers: {
+    path: "/admin/ambulance/providers",
+    key: "providers",
+    approved: (item) => item.isApproved,
+    title: (item) => item.providerName || item.user?.fullName,
+    details: (item) => [item.providerType && titleCase(item.providerType), item.registrationNumber, item.city].filter(Boolean).join(" · "),
+    toggle: (item, value) => [`/admin/ambulance/providers/${item._id}/approval`, { isApproved: value }],
+    approveLabel: "Approve",
+  },
+};
+
+const AdminApprovalsScreen = () => {
+  const params = useLocalSearchParams();
+  const { token } = useAuth();
+  const [tab, setTab] = useState(SOURCES[params.tab] ? params.tab : "doctors");
+  const [show, setShow] = useState("pending");
+  const [busy, setBusy] = useState("");
+  const [message, setMessage] = useState({ tone: "info", text: "" });
+  const source = SOURCES[tab];
+  const { data, error, loading, refreshing, refresh, reload } = useApi(`${source.path}?status=${show === "pending" ? "pending" : tab === "doctors" ? "listed" : "approved"}`);
+  const items = data?.[source.key] ?? [];
+
+  const toggle = (item, value) => {
+    const [path, body] = source.toggle(item, value);
+    const run = async () => {
+      setBusy(String(item._id));
+      setMessage({ tone: "info", text: "" });
+      try {
+        const result = await api.patch(path, body, { token });
+        setMessage({ tone: "success", text: result.message });
+        await reload();
+      } catch (err) {
+        setMessage({ tone: "error", text: err.message });
+      } finally {
+        setBusy("");
+      }
+    };
+    if (value) run();
+    else Alert.alert("Suspend this account?", "They will stop receiving bookings until approved again.", [{ text: "Cancel", style: "cancel" }, { text: "Suspend", style: "destructive", onPress: run }]);
+  };
+
+  return (
+    <View style={styles.flex}>
+      <ScreenHeader title="Approvals" subtitle="Check documents before approving" gradient={roleThemes.admin.gradient} />
+      <FlatList
+        data={loading || error ? [] : items}
+        keyExtractor={(item) => String(item._id)}
+        contentContainerStyle={styles.list}
+        ItemSeparatorComponent={() => <View style={styles.gap} />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={palette.indigo[600]} />}
+        ListHeaderComponent={(
+          <View style={styles.header}>
+            <SegmentedTabs options={[{ value: "doctors", label: "Doctors" }, { value: "riders", label: "Riders" }, { value: "providers", label: "Ambulance" }]} value={tab} onChange={setTab} gradient={roleThemes.admin.gradient} />
+            <SegmentedTabs options={[{ value: "pending", label: "Pending" }, { value: "approved", label: "Approved" }]} value={show} onChange={setShow} gradient={gradients.blue} />
+            <Notice tone={message.tone}>{message.text}</Notice>
+          </View>
+        )}
+        renderItem={({ item, index }) => {
+          const approved = source.approved(item);
+          return (
+            <Card index={index}>
+              <View style={styles.row}>
+                <View style={styles.flex}>
+                  <AppText variant="bodyStrong">{source.title(item) || "Unnamed"}</AppText>
+                  <AppText variant="caption" color={palette.slate[500]}>{source.details(item)}</AppText>
+                </View>
+                <Badge label={approved ? "Approved" : "Pending"} tone={approved ? "success" : "warning"} />
+              </View>
+              {item.user?.email ? <View style={styles.meta}><Mail size={13} color={palette.slate[400]} /><AppText variant="small" color={palette.slate[600]}>{item.user.email}</AppText></View> : null}
+              {item.user?.createdAt ? <AppText variant="caption" color={palette.slate[400]}>Registered {formatDate(item.user.createdAt)}</AppText> : null}
+              <View style={styles.actions}>
+                {approved ? (
+                  <Button title="Suspend" icon={Ban} size="sm" variant="secondary" fullWidth={false} loading={busy === String(item._id)} onPress={() => toggle(item, false)} />
+                ) : (
+                  <Button title={source.approveLabel} icon={tab === "doctors" ? BadgeCheck : UserCheck} size="sm" gradient={gradients.teal} fullWidth={false} loading={busy === String(item._id)} onPress={() => toggle(item, true)} />
+                )}
+                {item.user?.mobile ? <Button title="Call" icon={Phone} size="sm" variant="secondary" fullWidth={false} onPress={() => Linking.openURL(`tel:${item.user.mobile}`)} /> : null}
+              </View>
+            </Card>
+          );
+        }}
+        ListEmptyComponent={
+          loading ? <LoadingState /> :
+          error ? <ErrorState message={error} onRetry={reload} /> :
+          <EmptyState icon={UserCheck} title={show === "pending" ? "Nothing waiting" : "No approved accounts"} message="New registrations will appear here." gradient={roleThemes.admin.gradient} />
+        }
+      />
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  flex: { flex: 1 },
+  list: { padding: 16, paddingBottom: 40 },
+  header: { gap: 10, marginBottom: 12 },
+  gap: { height: 12 },
+  row: { flexDirection: "row", alignItems: "center", gap: 10 },
+  meta: { flexDirection: "row", alignItems: "center", gap: 6 },
+  actions: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+});
+
+export default AdminApprovalsScreen;

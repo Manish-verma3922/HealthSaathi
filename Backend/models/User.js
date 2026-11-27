@@ -17,9 +17,14 @@ const userSchema = new mongoose.Schema(
     role: {
       type: String,
       // "admin" is never accepted at registration; create admins with npm run create-admin.
-      enum: ["patient", "doctor", "medical_store", "delivery_boy", "admin"],
+      enum: ["patient", "doctor", "medical_store", "delivery_boy", "lab_partner", "ambulance_provider", "admin"],
       required: true,
     },
+    // The single owner admin. Only the owner can create, block or re-key other admins.
+    isOwner: { type: Boolean, default: false },
+    // Admins sign in with email + password + their own secret access code; only its hash is stored.
+    adminCodeHash: { type: String, select: false },
+    createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
     profileImage: { type: String, default: "" },
     isVerified: { type: Boolean, default: false },
     isActive: { type: Boolean, default: true },
@@ -58,6 +63,7 @@ userSchema.set("toJSON", {
     delete result.tokenVersion;
     delete result.passwordResetTokenHash;
     delete result.passwordResetExpiresAt;
+    delete result.adminCodeHash;
     delete result.__v;
     return result;
   },

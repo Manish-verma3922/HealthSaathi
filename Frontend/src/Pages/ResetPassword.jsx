@@ -35,16 +35,18 @@ const ResetPassword = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="relative isolate min-h-screen overflow-hidden bg-gradient-to-br from-indigo-50 via-white to-cyan-50">
+      <div className="absolute -left-32 top-24 -z-10 h-96 w-96 rounded-full bg-indigo-200/50 blur-3xl animate-blob" aria-hidden="true" />
+      <div className="absolute -right-32 bottom-10 -z-10 h-96 w-96 rounded-full bg-cyan-200/50 blur-3xl animate-blob [animation-delay:-7s]" aria-hidden="true" />
       <PageNavigation />
       <main className="mx-auto max-w-md px-4 py-16">
-        <div className="rounded-3xl bg-white p-8 shadow-sm ring-1 ring-slate-200">
+        <div className="rounded-[2rem] border border-white bg-white/90 p-8 shadow-2xl shadow-indigo-900/10 backdrop-blur animate-fade-up">
           {isDone ? (
             <div role="status" className="text-center">
               <CheckCircle2 size={40} className="mx-auto text-green-600" />
               <h1 className="mt-4 text-2xl font-bold text-slate-950">Password updated</h1>
               <p className="mt-3 text-sm text-slate-600">For your safety, all devices were signed out. Sign in with your new password.</p>
-              <Link to="/login" className="mt-6 inline-block rounded-xl bg-blue-600 px-5 py-3 font-semibold text-white">Sign in</Link>
+              <Link to="/login" className="mt-6 inline-block rounded-xl bg-blue-700 px-5 py-3 font-semibold text-white">Sign in</Link>
             </div>
           ) : !token ? (
             <div className="text-center">
@@ -65,7 +67,7 @@ const ResetPassword = () => {
                   {/expired|invalid/i.test(error) && <Link to="/forgot-password" className="font-semibold underline">Request a new link</Link>}
                 </p>
               )}
-              <button type="submit" disabled={isSaving} className="mt-6 w-full rounded-xl bg-blue-600 px-5 py-3 font-semibold text-white hover:bg-blue-700 disabled:opacity-60">
+              <button type="submit" disabled={isSaving} className="mt-6 w-full rounded-xl bg-blue-700 px-5 py-3 font-semibold text-white hover:bg-blue-800 disabled:opacity-60">
                 {isSaving ? "Saving..." : "Update password"}
               </button>
             </form>

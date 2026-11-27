@@ -2,7 +2,8 @@ import mongoose from "mongoose";
 
 export const MAX_PRESCRIPTION_BYTES = 5 * 1024 * 1024;
 
-const bucket = () => new mongoose.mongo.GridFSBucket(mongoose.connection.db, { bucketName: "prescriptions" });
+// Prescriptions and consultation attachments live in separate GridFS buckets.
+const bucket = (bucketName = "prescriptions") => new mongoose.mongo.GridFSBucket(mongoose.connection.db, { bucketName });
 
 // The file's real type from its first bytes, so a renamed file cannot pass as an image or PDF.
 export const detectFileType = (buffer) => {
@@ -12,12 +13,12 @@ export const detectFileType = (buffer) => {
   return null;
 };
 
-export const saveFile = (buffer, { fileName, mimeType, ownerId }) =>
+export const saveFile = (buffer, { fileName, mimeType, ownerId }, bucketName) =>
   new Promise((resolve, reject) => {
-    const upload = bucket().openUploadStream(fileName, { contentType: mimeType, metadata: { ownerId } });
+    const upload = bucket(bucketName).openUploadStream(fileName, { contentType: mimeType, metadata: { ownerId } });
     upload.once("finish", () => resolve(upload.id));
     upload.once("error", reject);
     upload.end(buffer);
   });
 
-export const openFile = (fileId) => bucket().openDownloadStream(fileId);
+export const openFile = (fileId, bucketName) => bucket(bucketName).openDownloadStream(fileId);

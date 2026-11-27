@@ -12,6 +12,7 @@ const styles = {
 };
 
 const appointmentLabels = {
+  payment_pending: "Payment pending",
   requested: "Awaiting confirmation",
   rejected: "Declined",
 };

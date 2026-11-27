@@ -1,9 +1,9 @@
 import jwt from "jsonwebtoken";
 
-export const ROLES = ["patient", "doctor", "medical_store", "delivery_boy"];
+export const ROLES = ["patient", "doctor", "medical_store", "delivery_boy", "lab_partner", "ambulance_provider"];
 
 // Bump when the Terms of Service or Privacy Policy change in a way users must accept again.
-export const LEGAL_VERSION = "2026-10-24";
+export const LEGAL_VERSION = "2026-11-01";
 
 // "v" is the user’s token version; bumping it (on password change or reset)
 // invalidates every token issued before, regardless of timing.

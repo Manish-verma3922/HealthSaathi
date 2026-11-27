@@ -16,6 +16,11 @@ import {
   Bike,
   Pill,
   ShieldCheck,
+  Users,
+  ClipboardList,
+  Wallet,
+  Siren,
+  FlaskConical,
 } from "lucide-react";
 import { Link, NavLink } from "react-router-dom";
 import { useCart } from "../context/useCart.js";
@@ -52,6 +57,12 @@ const Navbar = () => {
       case "delivery_boy":
         return "Delivery Partner";
 
+      case "lab_partner":
+        return "Diagnostic Lab";
+
+      case "ambulance_provider":
+        return "Ambulance Partner";
+
       case "patient":
         return "Patient";
 
@@ -72,19 +83,36 @@ const Navbar = () => {
       { name: "My Profile", icon: User, href: "/profile" },
       { name: "My Appointments", icon: CalendarDays, href: "/my-appointments" },
       { name: "My Orders", icon: ShoppingBag, href: "/my-orders" },
+      { name: "Health Records", icon: ClipboardList, href: "/health-records" },
+      { name: "My Family", icon: Users, href: "/family" },
+      { name: "Lab Bookings", icon: FlaskConical, href: "/lab-bookings" },
+      { name: "Ambulance", icon: Siren, href: "/ambulance" },
       { name: "AI Assistant", icon: Bot, href: "/ai-assistant" },
     ],
     doctor: [
       { name: "Doctor Dashboard", icon: CalendarDays, href: "/doctor" },
+      { name: "Earnings", icon: Wallet, href: "/earnings" },
       { name: "My Profile", icon: User, href: "/profile" },
     ],
     medical_store: [
       { name: "Store Orders", icon: Store, href: "/store/orders" },
       { name: "Inventory", icon: Pill, href: "/store/inventory" },
+      { name: "Earnings", icon: Wallet, href: "/earnings" },
       { name: "My Profile", icon: User, href: "/profile" },
     ],
     delivery_boy: [
       { name: "Delivery Dashboard", icon: Bike, href: "/delivery" },
+      { name: "Earnings", icon: Wallet, href: "/earnings" },
+      { name: "My Profile", icon: User, href: "/profile" },
+    ],
+    ambulance_provider: [
+      { name: "Ambulance Dashboard", icon: Siren, href: "/ambulance-partner" },
+      { name: "Earnings", icon: Wallet, href: "/earnings" },
+      { name: "My Profile", icon: User, href: "/profile" },
+    ],
+    lab_partner: [
+      { name: "Lab Dashboard", icon: FlaskConical, href: "/lab/dashboard" },
+      { name: "Earnings", icon: Wallet, href: "/earnings" },
       { name: "My Profile", icon: User, href: "/profile" },
     ],
     admin: [
@@ -92,6 +120,47 @@ const Navbar = () => {
       { name: "My Profile", icon: User, href: "/profile" },
     ],
   };
+  // Patients and visitors shop for care; doctors, stores, riders and admins see their work areas.
+  const isShopper = role === "guest" || role === "patient";
+  const shopperLinks = [
+    { to: "/", label: "Home", end: true },
+    { to: "/doctors", label: "Doctors" },
+    { to: "/medicines", label: "Medicines" },
+    { to: "/lab-tests", label: "Lab Tests" },
+    { to: "/ambulance", label: "Ambulance", icon: Siren },
+    { to: "/ai-assistant", label: "AI Assistant", icon: Bot },
+    { to: "/about", label: "About", icon: Info },
+  ];
+  const partnerLinks = {
+    doctor: [
+      { to: "/doctor", label: "Appointments", icon: CalendarDays },
+      { to: "/earnings", label: "Earnings", icon: Wallet },
+    ],
+    medical_store: [
+      { to: "/store/orders", label: "Orders", icon: Store },
+      { to: "/store/inventory", label: "Inventory", icon: Pill },
+      { to: "/earnings", label: "Earnings", icon: Wallet },
+    ],
+    delivery_boy: [
+      { to: "/delivery", label: "Deliveries", icon: Bike },
+      { to: "/earnings", label: "Earnings", icon: Wallet },
+    ],
+    ambulance_provider: [
+      { to: "/ambulance-partner", label: "Ambulance", icon: Siren },
+      { to: "/earnings", label: "Earnings", icon: Wallet },
+    ],
+    lab_partner: [
+      { to: "/lab/dashboard", label: "Lab bookings", icon: FlaskConical },
+      { to: "/earnings", label: "Earnings", icon: Wallet },
+    ],
+    admin: [
+      { to: "/admin", label: "Admin panel", icon: ShieldCheck },
+    ],
+  };
+  const mainLinks = isShopper
+    ? shopperLinks
+    : [{ to: "/", label: "Home", end: true }, ...(partnerLinks[role] ?? []), { to: "/profile", label: "Profile", icon: User }];
+
   const getProfileMenu = () => profileMenus[role] ?? [{ name: "My Profile", icon: User, href: "/profile" }];
 
   const displayName = user?.fullName || "User";
@@ -106,18 +175,17 @@ const Navbar = () => {
   // Center → Both Side Underline Animation
   // =====================================================
 
+  // Pill links: a soft tinted background on hover, a gradient pill when active.
   const navLinkClass =
-    "relative inline-flex items-center gap-2 px-2 py-2.5 text-sm font-medium text-slate-600 transition-colors duration-300 hover:text-blue-600 " +
-    "after:absolute after:left-1/2 after:bottom-0 after:h-[2px] after:w-full after:-translate-x-1/2 after:scale-x-0 after:origin-center after:rounded-full after:bg-blue-600 after:transition-transform after:duration-300 after:ease-out " +
-    "hover:after:scale-x-100";
+    "relative inline-flex items-center gap-2 whitespace-nowrap rounded-full px-3 py-2 text-sm 2xl:px-3.5 font-semibold text-slate-600 transition-all duration-300 hover:bg-indigo-50 hover:text-indigo-700";
 
   // =====================================================
   // MOBILE NAV LINK CLASS
   // =====================================================
 
   const mobileNavLinkClass =
-    "relative flex w-fit items-center gap-2 px-2 py-3 text-sm font-medium text-slate-700 transition-colors duration-300 hover:text-blue-600 " +
-    "after:absolute after:left-1/2 after:bottom-1 after:h-[2px] after:w-full after:-translate-x-1/2 after:scale-x-0 after:origin-center after:rounded-full after:bg-blue-600 after:transition-transform after:duration-300 after:ease-out " +
+    "relative flex w-fit items-center gap-2 px-2 py-3 text-sm font-medium text-slate-700 transition-colors duration-300 hover:text-indigo-600 " +
+    "after:absolute after:left-1/2 after:bottom-1 after:h-[2px] after:w-full after:-translate-x-1/2 after:scale-x-0 after:origin-center after:rounded-full after:bg-indigo-600 after:transition-transform after:duration-300 after:ease-out " +
     "hover:after:scale-x-100";
 
   // =====================================================
@@ -125,24 +193,24 @@ const Navbar = () => {
   // =====================================================
 
   return (
-    <nav className="sticky top-0 z-50 w-full border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
+    <nav className="sticky top-0 z-50 w-full border-b border-slate-200/70 bg-white/80 shadow-[0_8px_30px_-18px_rgb(30_41_59/0.25)] backdrop-blur-xl">
       {/* =================================================
           MAIN NAVBAR
       ================================================= */}
 
-      <div className="mx-auto flex h-20 max-w-7xl items-center justify-around px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-20 max-w-screen-2xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
         {/* =================================================
             LOGO
         ================================================= */}
 
-        <Link to="/" className="flex shrink-0 items-center gap-2.5">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-white shadow-sm">
+        <Link to="/" className="group flex shrink-0 items-center gap-2.5">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 via-blue-600 to-cyan-500 text-white shadow-lg shadow-indigo-600/30 transition duration-500 group-hover:rotate-[10deg] group-hover:scale-105">
             <HeartPulse size={23} strokeWidth={2.5} />
           </div>
 
           <div className="leading-none">
             <h1 className="text-lg font-bold tracking-tight text-slate-900">
-              Health<span className="text-blue-600">Saathi</span>
+              Health<span className="text-gradient">Saathi</span>
             </h1>
 
             <p className="mt-1 text-[9px] font-medium uppercase tracking-[0.18em] text-slate-400">
@@ -155,16 +223,18 @@ const Navbar = () => {
             LOCATION - DESKTOP
         ================================================= */}
 
+{isShopper && (
         <button
           onClick={openLocationPicker}
           disabled={isDetectingLocation}
-          className="hidden max-w-57.5 items-center gap-2 rounded-xl px-3 py-2 text-left transition-all duration-200 hover:bg-slate-50 lg:flex"
+          title={location?.address || "Choose location"}
+          className="hidden max-w-57.5 shrink-0 items-center gap-2 rounded-xl px-2 py-2 text-left transition-all duration-200 hover:bg-slate-50 xl:flex 2xl:px-3"
         >
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-50 to-cyan-50 text-indigo-600">
             <MapPin size={18} />
           </div>
 
-          <div className="min-w-0">
+          <div className="hidden min-w-0 2xl:block">
             <p className="text-[11px] font-medium text-slate-500">
               Deliver to
               {serviceStatus === "unavailable" && (
@@ -179,6 +249,7 @@ const Navbar = () => {
 
           <ChevronDown size={15} className="ml-auto shrink-0 text-slate-400" />
         </button>
+)}
         {locationError && (
           <span role="status" className="sr-only">{locationError}</span>
         )}
@@ -187,61 +258,28 @@ const Navbar = () => {
             DESKTOP NAVIGATION
         ================================================= */}
 
-        <div className=" hidden items-center gap-6 lg:flex">
-          <NavLink
-            to="/"
-            end
-            className={({ isActive }) =>
-              `${navLinkClass} ${isActive ? "text-blue-700 after:scale-x-100" : ""}`
-            }
-          >
-            Home
-          </NavLink>
-
-          <NavLink
-            to="/doctors"
-            className={({ isActive }) =>
-              `${navLinkClass} ${isActive ? "text-blue-700 after:scale-x-100" : ""}`
-            }
-          >
-            Doctors
-          </NavLink>
-
-          <NavLink
-            to="/medicines"
-            className={({ isActive }) =>
-              `${navLinkClass} ${isActive ? "text-blue-700 after:scale-x-100" : ""}`
-            }
-          >
-            Medicines
-          </NavLink>
-
-          <NavLink
-            to="/ai-assistant"
-            className={({ isActive }) =>
-              `${navLinkClass} ${isActive ? "text-blue-700 after:scale-x-100" : ""}`
-            }
-          >
-            <Bot size={16} />
-            AI Assistant
-          </NavLink>
-
-          <NavLink
-            to="/about"
-            className={({ isActive }) =>
-              `${navLinkClass} ${isActive ? "text-blue-700 after:scale-x-100" : ""}`
-            }
-          >
-            <Info size={16} />
-            About
-          </NavLink>
+        <div className="hidden min-w-0 items-center gap-0.5 xl:flex 2xl:gap-1">
+          {mainLinks.map(({ to, label, end, icon: Icon }) => (
+            <NavLink
+              key={to}
+              to={to}
+              end={end}
+              className={({ isActive }) =>
+                `${navLinkClass} ${isActive ? "bg-gradient-to-r from-indigo-600 to-blue-600 text-white! shadow-md shadow-indigo-600/25" : ""}`
+              }
+            >
+              {Icon && <Icon size={16} />}
+              {label}
+            </NavLink>
+          ))}
         </div>
 
         {/* =================================================
             RIGHT SIDE
         ================================================= */}
 
-        <div className="hidden items-center gap-4 lg:flex">
+        <div className="hidden shrink-0 items-center gap-3 xl:flex 2xl:gap-4">
+{isShopper && (
           <NavLink
             to="/cart"
             aria-label={`Shopping cart, ${itemCount} ${
@@ -260,6 +298,7 @@ const Navbar = () => {
               </span>
             )}
           </NavLink>
+)}
 
           <NotificationBell />
 
@@ -279,7 +318,7 @@ const Navbar = () => {
                   className="h-10 w-10 rounded-full border-2 border-slate-200 object-cover"
                 />
 
-                <div className="hidden text-left xl:block">
+                <div className="hidden text-left 2xl:block">
                   <p className="max-w-32 truncate text-sm font-semibold text-slate-800">
                     {displayName}
                   </p>
@@ -298,7 +337,7 @@ const Navbar = () => {
               {/* PROFILE DROPDOWN */}
 
               {isProfileOpen && (
-                <div className="absolute right-0 top-14 w-64 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl">
+                <div className="absolute right-0 top-14 w-64 origin-top-right overflow-hidden rounded-2xl border border-slate-200 bg-white/95 shadow-2xl backdrop-blur-xl animate-fade-up [animation-duration:0.3s]">
                   {/* Header */}
 
                   <div className="border-b border-slate-100 bg-slate-50 px-4 py-4">
@@ -332,7 +371,7 @@ const Navbar = () => {
                           key={item.name}
                           to={item.href}
                           onClick={() => setIsProfileOpen(false)}
-                          className="mb-1 flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600 transition-all duration-200 hover:bg-blue-50 hover:text-blue-600"
+                          className="mb-1 flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600 transition-all duration-200 hover:bg-indigo-50 hover:text-indigo-700"
                         >
                           <Icon size={17} />
                           {item.name}
@@ -363,7 +402,7 @@ const Navbar = () => {
 
             <Link
               to="/login"
-              className="flex h-10 items-center justify-center rounded-xl bg-blue-600 px-5 text-sm font-semibold text-white shadow-sm transition-all duration-300 hover:bg-blue-700 hover:shadow-md active:translate-y-0"
+              className="flex h-10 items-center justify-center rounded-xl bg-gradient-to-r from-indigo-600 via-blue-600 to-cyan-500 px-5 text-sm font-bold text-white shadow-lg shadow-indigo-600/25 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl active:translate-y-0"
             >
               Login
             </Link>
@@ -374,7 +413,8 @@ const Navbar = () => {
             MOBILE BUTTONS
         ================================================= */}
 
-        <div className="flex items-center gap-2 lg:hidden">
+        <div className="flex items-center gap-2 xl:hidden">
+{isShopper && (
           <NavLink
             to="/cart"
             aria-label={`Shopping cart, ${itemCount} ${
@@ -393,9 +433,11 @@ const Navbar = () => {
               </span>
             )}
           </NavLink>
+)}
 
           {/* Mobile Location */}
 
+{isShopper && (
           <button
             onClick={openLocationPicker}
             disabled={isDetectingLocation}
@@ -404,6 +446,7 @@ const Navbar = () => {
           >
             <Navigation size={20} />
           </button>
+)}
 
           <NotificationBell />
 
@@ -434,14 +477,15 @@ const Navbar = () => {
       ================================================= */}
 
       {isMenuOpen && (
-        <div className="border-t border-slate-100 bg-white px-4 pb-5 pt-4 shadow-sm lg:hidden">
+        <div className="border-t border-slate-100 bg-white/95 px-4 pb-5 pt-4 shadow-lg backdrop-blur-xl animate-fade-up [animation-duration:0.35s] xl:hidden">
           {/* Mobile Location Card */}
 
+{isShopper && (
           <button
             onClick={openLocationPicker}
             className="mb-3 flex w-full items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-left"
           >
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-100 text-blue-600">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-50 to-cyan-50 text-indigo-600">
               <MapPin size={19} />
             </div>
 
@@ -457,62 +501,25 @@ const Navbar = () => {
 
             <ChevronDown size={16} className="ml-auto text-slate-400" />
           </button>
+)}
 
           {/* Main Navigation */}
 
           <div className="flex flex-col gap-1">
-            <NavLink
-              to="/"
-              end
-              onClick={() => setIsMenuOpen(false)}
-              className={({ isActive }) =>
-                `${mobileNavLinkClass} ${isActive ? "rounded-lg bg-blue-50 font-semibold text-blue-800" : ""}`
-              }
-            >
-              Home
-            </NavLink>
-
-            <NavLink
-              to="/doctors"
-              onClick={() => setIsMenuOpen(false)}
-              className={({ isActive }) =>
-                `${mobileNavLinkClass} ${isActive ? "rounded-lg bg-blue-50 font-semibold text-blue-800" : ""}`
-              }
-            >
-              Doctors
-            </NavLink>
-
-            <NavLink
-              to="/medicines"
-              onClick={() => setIsMenuOpen(false)}
-              className={({ isActive }) =>
-                `${mobileNavLinkClass} ${isActive ? "rounded-lg bg-blue-50 font-semibold text-blue-800" : ""}`
-              }
-            >
-              Medicines
-            </NavLink>
-
-            <NavLink
-              to="/ai-assistant"
-              onClick={() => setIsMenuOpen(false)}
-              className={({ isActive }) =>
-                `${mobileNavLinkClass} ${isActive ? "rounded-lg bg-blue-50 font-semibold text-blue-800" : ""}`
-              }
-            >
-              <Bot size={17} />
-              AI Assistant
-            </NavLink>
-
-            <NavLink
-              to="/about"
-              onClick={() => setIsMenuOpen(false)}
-              className={({ isActive }) =>
-                `${mobileNavLinkClass} ${isActive ? "rounded-lg bg-blue-50 font-semibold text-blue-800" : ""}`
-              }
-            >
-              <Info size={17} />
-              About
-            </NavLink>
+            {mainLinks.map(({ to, label, end, icon: Icon }) => (
+              <NavLink
+                key={to}
+                to={to}
+                end={end}
+                onClick={() => setIsMenuOpen(false)}
+                className={({ isActive }) =>
+                  `${mobileNavLinkClass} ${isActive ? "rounded-full bg-gradient-to-r from-indigo-50 to-cyan-50 px-4 font-bold text-indigo-700" : ""}`
+                }
+              >
+                {Icon && <Icon size={17} />}
+                {label}
+              </NavLink>
+            ))}
           </div>
 
           {/* =================================================
@@ -550,7 +557,7 @@ const Navbar = () => {
                       key={item.name}
                       to={item.href}
                       onClick={() => setIsMenuOpen(false)}
-                      className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-slate-600 transition-all duration-200 hover:bg-blue-50 hover:text-blue-600"
+                      className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-slate-600 transition-all duration-200 hover:bg-indigo-50 hover:text-indigo-700"
                     >
                       <Icon size={17} />
                       {item.name}
@@ -581,7 +588,7 @@ const Navbar = () => {
               <Link
                 to="/login"
                 onClick={() => setIsMenuOpen(false)}
-                className="block w-full rounded-xl bg-blue-600 py-3 text-center text-sm font-semibold text-white shadow-sm transition-all duration-300 hover:bg-blue-700 hover:shadow-md active:scale-[0.98]"
+                className="block w-full rounded-xl bg-gradient-to-r from-indigo-600 via-blue-600 to-cyan-500 py-3 text-center text-sm font-bold text-white shadow-lg transition-all duration-300 hover:shadow-xl active:scale-[0.98]"
               >
                 Login
               </Link>

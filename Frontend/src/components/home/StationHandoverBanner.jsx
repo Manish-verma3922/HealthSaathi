@@ -11,15 +11,15 @@ const StationHandoverBanner = () => (
       <div className="relative max-w-2xl">
         <span className="inline-flex items-center gap-2 rounded-full border border-cyan-200/20 bg-cyan-300/10 px-3 py-1.5 text-xs font-semibold text-cyan-100">
           <TrainFront size={15} />
-          Station handover · prototype
+          Railway station handover
         </span>
         <h2 className="mt-4 text-2xl font-bold sm:text-3xl">
           Travelling? Choose a station handover at checkout.
         </h2>
         <p className="mt-3 text-sm leading-6 text-slate-300">
-          The demo includes Gorakhpur Junction and Lucknow Charbagh. Add
-          medicines to your cart, then select railway station handover and enter
-          your train details.
+          Available at Gorakhpur Junction and Lucknow Charbagh. Add medicines to
+          your cart, choose station handover and enter your train, coach and
+          arrival time.
         </p>
         <div className="mt-5 flex flex-wrap gap-2 text-xs font-medium text-slate-200">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-2">
@@ -30,9 +30,8 @@ const StationHandoverBanner = () => (
           </span>
         </div>
         <p className="mt-4 max-w-xl text-xs leading-5 text-slate-400">
-          Sample workflow only: no live train status, pharmacy fulfilment, or
-          railway permission is connected. Handover is not available inside
-          train coaches.
+          We do not track live train status, so enter your expected arrival time.
+          The parcel is handed over on the platform, not inside the coach.
         </p>
       </div>
       <Link

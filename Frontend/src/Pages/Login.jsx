@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import PageNavigation from "../components/PageNavigation";
 import { useAuth } from "../context/useAuth";
+import AuthShowcase from "../components/account/AuthShowcase";
 
 const Login = () => {
   const navigate = useNavigate();
@@ -28,89 +29,13 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="relative isolate min-h-screen overflow-hidden bg-gradient-to-br from-indigo-50 via-white to-cyan-50">
+      <div className="absolute -right-32 top-20 -z-10 h-96 w-96 rounded-full bg-indigo-200/40 blur-3xl animate-blob" aria-hidden="true" />
       <PageNavigation />
       <div className="px-4 py-10 sm:px-6 lg:px-8">
         <div className="mx-auto flex min-h-[85vh] max-w-6xl items-center justify-center">
-        <div className="grid w-full overflow-hidden rounded-3xl bg-white shadow-xl shadow-slate-200/60 lg:grid-cols-2">
-          {/* ================= LEFT SECTION ================= */}
-          <div className="relative hidden overflow-hidden bg-linear-to-br from-blue-600 via-blue-600 to-cyan-500 p-10 text-white lg:flex lg:flex-col lg:justify-between">
-            {/* Background Decorations */}
-            <div className="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-white/10"></div>
-            <div className="absolute -bottom-24 -left-20 h-72 w-72 rounded-full bg-white/10"></div>
-
-            {/* Logo */}
-            <div className="relative z-10">
-              <Link to="/" className="inline-flex items-center gap-3">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-xl font-bold text-blue-600 shadow-lg">
-                  H
-                </div>
-
-                <div>
-                  <h1 className="text-2xl font-bold tracking-tight">
-                    Health Saathi
-                  </h1>
-                  <p className="text-xs text-blue-100">
-                    Your Healthcare Companion
-                  </p>
-                </div>
-              </Link>
-            </div>
-
-            {/* Main Content */}
-            <div className="relative z-10 max-w-md">
-              <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-white/15 text-3xl backdrop-blur-sm">
-                ❤️
-              </div>
-
-              <h2 className="text-4xl font-bold leading-tight">
-                Your Health,
-                <br />
-                Our Priority.
-              </h2>
-
-              <p className="mt-5 text-base leading-7 text-blue-100">
-                Connect with doctors, manage your healthcare, access medicines
-                and get the support you need — all in one place.
-              </p>
-
-              {/* Features */}
-              <div className="mt-8 space-y-4">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15">
-                    ✓
-                  </div>
-                  <span className="text-sm text-blue-50">
-                    Connect with qualified healthcare professionals
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-3">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15">
-                    ✓
-                  </div>
-                  <span className="text-sm text-blue-50">
-                    Order medicines from trusted stores
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-3">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15">
-                    ✓
-                  </div>
-                  <span className="text-sm text-blue-50">
-                    Manage your healthcare in one place
-                  </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Bottom Text */}
-            <div className="relative z-10 text-sm text-blue-100">
-              <p>Healthcare made simpler with Health Saathi.</p>
-            </div>
-          </div>
+        <div className="grid w-full overflow-hidden rounded-[2rem] border border-white bg-white/90 shadow-2xl shadow-indigo-900/10 backdrop-blur animate-fade-up lg:grid-cols-2">
+          <AuthShowcase />
 
           {/* ================= RIGHT SECTION ================= */}
           <div className="flex items-center justify-center p-6 sm:p-10 lg:p-12">
@@ -118,7 +43,7 @@ const Login = () => {
               {/* Mobile Logo */}
               <div className="mb-8 flex justify-center lg:hidden">
                 <Link to="/" className="flex items-center gap-3">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-600 text-xl font-bold text-white shadow-md">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 via-blue-600 to-cyan-500 text-xl font-bold text-white shadow-md">
                     H
                   </div>
 
@@ -283,10 +208,16 @@ const Login = () => {
                     Create Account
                   </Link>
                 </p>
+                <p className="mt-2 text-xs text-slate-500">
+                  Admin?{" "}
+                  <Link to="/admin/login" className="font-semibold text-slate-700 hover:text-slate-900">
+                    Sign in on the admin page
+                  </Link>
+                </p>
               </div>
 
               {/* Security Note */}
-              <div className="mt-8 flex items-start gap-3 rounded-xl bg-blue-50 p-4">
+              <div className="mt-8 flex items-start gap-3 rounded-xl bg-gradient-to-r from-indigo-50 to-cyan-50 p-4 ring-1 ring-indigo-100">
                 <div className="mt-0.5 text-blue-600">🔐</div>
 
                 <p className="text-xs leading-5 text-blue-700">
@@ -296,6 +227,7 @@ const Login = () => {
               </div>
             </div>
           </div>
+        </div>
         </div>
       </div>
     </div>
