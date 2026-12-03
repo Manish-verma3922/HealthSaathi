@@ -1,5 +1,6 @@
 import { ArrowLeft, HeartPulse, Home } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import LanguageSwitcher from "./LanguageSwitcher";
 
 const PageNavigation = () => {
   const location = useLocation();
@@ -27,13 +28,16 @@ const PageNavigation = () => {
           Health Saathi
         </Link>
 
-        <Link
-          to="/"
-          className="inline-flex min-h-10 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-blue-800 transition hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-blue-500"
-        >
-          <Home size={17} />
-          <span className="hidden sm:inline">Home</span>
-        </Link>
+        <div className="flex items-center gap-2">
+          <LanguageSwitcher className="hidden sm:inline-flex" />
+          <Link
+            to="/"
+            className="inline-flex min-h-10 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-blue-800 transition hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          >
+            <Home size={17} />
+            <span className="hidden sm:inline">Home</span>
+          </Link>
+        </div>
       </div>
     </header>
   );

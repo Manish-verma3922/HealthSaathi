@@ -1,3 +1,4 @@
+import VoiceSearchButton from "../VoiceSearchButton";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
@@ -161,7 +162,7 @@ const HomeHero = () => {
           <div className="mt-8 flex flex-wrap items-center gap-3 animate-fade-up [animation-delay:240ms]">
             <Link
               to={slide.cta.href}
-              className="group inline-flex items-center gap-2 rounded-2xl bg-white px-6 py-3.5 text-sm font-bold text-slate-950 shadow-lg shadow-white/10 transition hover:-translate-y-0.5 hover:shadow-xl"
+              className="keep-light group inline-flex items-center gap-2 rounded-2xl bg-white px-6 py-3.5 text-sm font-bold text-slate-950 shadow-lg shadow-white/10 transition hover:-translate-y-0.5 hover:shadow-xl"
             >
               {slide.cta.label} <ArrowRight size={17} className="transition group-hover:translate-x-1" />
             </Link>
@@ -255,6 +256,12 @@ const HomeHero = () => {
                 onChange={(event) => setSearch(event.target.value)}
                 placeholder={searchMode.placeholder}
                 className="h-12 min-w-0 flex-1 bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-400"
+              />
+              <VoiceSearchButton
+                onResult={(text) => {
+                  setSearch(text);
+                  navigate(`${searchMode.path}?search=${encodeURIComponent(text)}`);
+                }}
               />
             </label>
             <button

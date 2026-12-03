@@ -5,6 +5,8 @@ import EmergencyNumbers from "../components/ambulance/EmergencyNumbers";
 import AmbulanceTrackingView from "../components/ambulance/AmbulanceTrackingView";
 import { usePolling } from "../hooks/usePolling";
 import { api } from "../api/client";
+import { promptDialog } from "../components/ui/dialog.js";
+import LoadingSkeleton from "../components/ui/LoadingSkeleton.jsx";
 
 // The page family members open from the shared link. No sign-in: the secret link is the key.
 const SharedAmbulanceTrack = () => {
@@ -15,7 +17,7 @@ const SharedAmbulanceTrack = () => {
   const tracking = data?.tracking;
 
   const raise = async () => {
-    const message = window.prompt("What is wrong? (e.g. ambulance going the wrong way, cannot reach the patient)");
+    const message = await promptDialog({ title: "Raise a safety alert", message: "What is wrong? (e.g. ambulance going the wrong way, cannot reach the patient)", confirmLabel: "Send alert", tone: "danger" });
     if (message === null) return;
     try {
       const result = await api.post(`/ambulance/track/${token}/safety`, { message: message || "Family needs help" });
@@ -38,7 +40,7 @@ const SharedAmbulanceTrack = () => {
         {error && !tracking && (
           <p role="alert" className="rounded-2xl bg-slate-100 p-6 text-center text-sm text-slate-700">{error}</p>
         )}
-        {!tracking && !error && <p role="status" className="text-sm text-slate-500">Loading live location…</p>}
+        {!tracking && !error && <LoadingSkeleton label="Loading live location…" variant="block" />}
         {tracking && (
           <>
             <h1 className="text-xl font-extrabold text-slate-950">Ambulance for {data.patientFirstName}</h1>

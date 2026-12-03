@@ -1,16 +1,19 @@
 import { useState } from "react";
-import { KeyRound, Lock, Mail, ShieldCheck } from "lucide-react-native";
+import { KeyRound, Lock, Mail, MailCheck, ShieldCheck } from "lucide-react-native";
 import { Button, Notice, TextField } from "@/components/ui";
 import { useAuth } from "@/context/useAuth";
 import { roleThemes } from "@/theme";
 import AuthLayout from "./AuthLayout";
 
-// Admins sign in with email + password + their secret access code (same as /admin/login on the site).
+// Admins sign in with email + password + their secret access code, then a 6-digit code
+// emailed to them (same as /admin/login on the site).
 const AdminLoginScreen = () => {
-  const { adminLogin } = useAuth();
+  const { adminLogin, verifyAdminLogin } = useAuth();
   const [form, setForm] = useState({ email: "", password: "", accessCode: "" });
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [challenge, setChallenge] = useState(null);
+  const [code, setCode] = useState("");
   const set = (key) => (value) => setForm((prev) => ({ ...prev, [key]: value }));
 
   const submit = async () => {
@@ -21,12 +24,52 @@ const AdminLoginScreen = () => {
     setError("");
     setSubmitting(true);
     try {
-      await adminLogin(form);
+      const result = await adminLogin(form);
+      if (result?.otpRequired) {
+        setChallenge({ id: result.challenge, message: result.message });
+        setSubmitting(false);
+      }
     } catch (err) {
       setError(err.message);
       setSubmitting(false);
     }
   };
+
+  const verify = async () => {
+    if (!/^\d{6}$/.test(code.trim())) {
+      setError("Enter the 6-digit code from your email.");
+      return;
+    }
+    setError("");
+    setSubmitting(true);
+    try {
+      await verifyAdminLogin({ challenge: challenge.id, code });
+    } catch (err) {
+      setError(err.message);
+      setSubmitting(false);
+      if (/expired|again/i.test(err.message)) setChallenge(null);
+    }
+  };
+
+  if (challenge) {
+    return (
+      <AuthLayout eyebrow="Restricted" title="Check your" highlight="email" subtitle={`${challenge.message} It expires in 10 minutes.`} glow={roleThemes.admin.gradient}>
+        <Notice tone="error">{error}</Notice>
+        <TextField
+          label="Sign-in code"
+          icon={MailCheck}
+          value={code}
+          onChangeText={(value) => setCode(value.replace(/\D/g, "").slice(0, 6))}
+          keyboardType="number-pad"
+          autoComplete="one-time-code"
+          returnKeyType="go"
+          onSubmitEditing={verify}
+        />
+        <Button title="Verify and sign in" icon={ShieldCheck} gradient={roleThemes.admin.gradient} loading={submitting} onPress={verify} />
+        <Button title="Start again" variant="secondary" onPress={() => { setChallenge(null); setCode(""); setError(""); }} />
+      </AuthLayout>
+    );
+  }
 
   return (
     <AuthLayout

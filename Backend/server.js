@@ -15,6 +15,11 @@ import { sendAppointmentReminders } from "./utils/reminders.js";
 import { startAiLearning, stopAiLearning } from "./ai-assistant/index.js";
 import { recordError } from "./utils/errorLog.js";
 import { isJobLeader, startJobLock, stopJobLock } from "./utils/jobLock.js";
+import { isAlertingEnabled, sendAlert } from "./utils/alerts.js";
+import { sendMedicineReminders } from "./utils/medicineReminders.js";
+import { sendExpiryAlerts } from "./utils/expiryAlerts.js";
+import { sendVaccinationReminders } from "./utils/vaccinations.js";
+import { backfillCompositionKeys } from "./utils/generics.js";
 
 const validateEnvironment = () => {
   const problems = [];
@@ -23,6 +28,7 @@ const validateEnvironment = () => {
     problems.push("JWT_SECRET must be configured with at least 32 characters.");
   }
   if (process.env.NODE_ENV === "production") {
+    if (!isAlertingEnabled()) console.warn("ALERT_EMAIL is not set: nobody will be emailed when the server has errors.");
     if (!process.env.CLIENT_ORIGIN) problems.push("CLIENT_ORIGIN must list the deployed frontend origin in production.");
     if (/localhost|127\.0\.0\.1/.test(process.env.MONGODB_URI || "")) {
       problems.push("MONGODB_URI points at a local database in production.");
@@ -57,6 +63,7 @@ const startServer = async () => {
     expireUnpaidOrders().catch(jobFailed("Order expiry failed"));
     expireUnpaidAppointments().catch(jobFailed("Appointment expiry failed"));
     sendAppointmentReminders().catch(jobFailed("Appointment reminders failed"));
+    sendMedicineReminders().catch(jobFailed("Medicine reminders failed"));
     expireUnpaidLabBookings().catch(jobFailed("Lab booking expiry failed"));
   }, 60_000);
   expiryTimer.unref();
@@ -75,6 +82,18 @@ const startServer = async () => {
     sweepAmbulanceRequests().catch(jobFailed("Ambulance dispatch failed"));
   }, 5_000);
   ambulanceTimer.unref();
+
+  // Hourly: expiring stock alerts for stores, children's vaccine reminders, and finding the
+  // salt of new listings so cheaper substitutes can be offered.
+  const hourlyJobs = () => {
+    if (!isJobLeader()) return;
+    sendExpiryAlerts().catch(jobFailed("Expiry alerts failed"));
+    sendVaccinationReminders().catch(jobFailed("Vaccination reminders failed"));
+    backfillCompositionKeys().catch(jobFailed("Medicine salt lookup failed"));
+  };
+  const hourlyTimer = setInterval(hourlyJobs, 60 * 60 * 1000);
+  hourlyTimer.unref();
+  setTimeout(hourlyJobs, 60_000).unref();
 
   // The AI assistant studies newly completed consultations in the background.
   startAiLearning();
@@ -100,7 +119,16 @@ process.on("unhandledRejection", (reason) => {
   recordError({ source: "server", error: reason, where: "unhandledRejection" });
 });
 
+// A crash that nothing caught: report it, then let the host restart the process.
+process.on("uncaughtException", (error) => {
+  console.error("Uncaught exception:", error);
+  recordError({ source: "server", error, where: "uncaughtException" });
+  sendAlert({ key: "crash", subject: "The API crashed and is restarting", lines: [error?.message || String(error)] })
+    .finally(() => setTimeout(() => process.exit(1), 1000).unref());
+});
+
 startServer().catch((error) => {
   console.error("API startup failed:", error.message);
+  sendAlert({ key: "startup", subject: "The API could not start", lines: [error.message] });
   process.exitCode = 1;
 });

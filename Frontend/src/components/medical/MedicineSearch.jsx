@@ -1,3 +1,5 @@
+import VoiceSearchButton from "../VoiceSearchButton";
+
 const MedicineSearch = ({ searchTerm, setSearchTerm, onSearch }) => {
   return (
     <div className="w-full">
@@ -34,8 +36,11 @@ const MedicineSearch = ({ searchTerm, setSearchTerm, onSearch }) => {
           }}
           aria-label="Search medicines"
           placeholder="Search medicines, brands or health products..."
-          className="w-full h-14 pl-14 pr-32 rounded-2xl border border-gray-200 bg-white text-gray-800 placeholder-gray-400 outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent shadow-sm"
+          className="w-full h-14 pl-14 pr-44 rounded-2xl border border-gray-200 bg-white text-gray-800 placeholder-gray-400 outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent shadow-sm"
         />
+
+        {/* Speak to search */}
+        <VoiceSearchButton className="absolute right-28 top-2" onResult={setSearchTerm} />
 
         {/* Search Button */}
         <button
@@ -50,7 +55,7 @@ const MedicineSearch = ({ searchTerm, setSearchTerm, onSearch }) => {
 
       {/* Search Hint */}
       <p className="text-xs text-gray-400 mt-2 ml-2">
-        Search by medicine name or brand name
+        Search by medicine name, brand or problem — in English or Hindi (e.g. "बुखार की दवा")
       </p>
 
     </div>

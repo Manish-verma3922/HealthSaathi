@@ -7,6 +7,7 @@ import SignInRequired from "../components/account/SignInRequired";
 import { useAuth } from "../context/useAuth";
 import { usePolling } from "../hooks/usePolling";
 import { api } from "../api/client";
+import LoadingSkeleton from "../components/ui/LoadingSkeleton.jsx";
 
 const formatWhen = (value) =>
   new Date(value).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
@@ -75,7 +76,7 @@ const Notifications = () => {
             </div>
             {error && <p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-800">{error}</p>}
             {!data ? (
-              <p role="status" className="mt-8 text-center text-slate-500">Loading notifications…</p>
+              <LoadingSkeleton label="Loading notifications…" />
             ) : notifications.length === 0 ? (
               <p className="mt-6 rounded-3xl border border-dashed border-slate-300 bg-white p-12 text-center text-sm text-slate-500">
                 {unreadOnly ? "You have read everything." : "No notifications yet."}

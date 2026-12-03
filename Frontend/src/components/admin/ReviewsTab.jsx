@@ -2,6 +2,8 @@ import { useState } from "react";
 import { api } from "../../api/client";
 import StarRating from "../reviews/StarRating";
 import { formatDate, useAdminData } from "./adminData";
+import { confirmDialog } from "../ui/dialog.js";
+import LoadingSkeleton from "../ui/LoadingSkeleton.jsx";
 
 const TARGET_NAMES = { doctor: "Doctor", pharmacy: "Pharmacy", medicine: "Medicine" };
 
@@ -26,7 +28,7 @@ const ReviewsTab = ({ token }) => {
       <p className="mt-1 text-sm text-slate-600">Only patients with a completed consultation or delivered order can review. Hidden reviews do not count towards ratings.</p>
       {(error || actionError) && <p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-800">{error || actionError}</p>}
       {!data ? (
-        <p role="status" className="mt-6 text-sm text-slate-500">Loading reviews…</p>
+        <LoadingSkeleton label="Loading reviews…" />
       ) : data.reviews.length === 0 ? (
         <p className="mt-6 rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500">No reviews yet.</p>
       ) : (
@@ -45,7 +47,7 @@ const ReviewsTab = ({ token }) => {
                 <button type="button" onClick={() => act(() => api.patch(`/admin/reviews/${review._id}/hidden`, { isHidden: !review.isHidden }, { token }))} className="ml-auto rounded-lg border border-slate-300 px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-50">
                   {review.isHidden ? "Show" : "Hide"}
                 </button>
-                <button type="button" onClick={() => window.confirm("Delete this review permanently?") && act(() => api.delete(`/admin/reviews/${review._id}`, { token }))} className="rounded-lg border border-red-200 px-3 py-1.5 font-semibold text-red-700 hover:bg-red-50">
+                <button type="button" onClick={async () => (await confirmDialog({ title: "Delete this review?", message: "It will be removed permanently.", confirmLabel: "Delete" })) && act(() => api.delete(`/admin/reviews/${review._id}`, { token }))} className="rounded-lg border border-red-200 px-3 py-1.5 font-semibold text-red-700 hover:bg-red-50">
                   Delete
                 </button>
               </div>

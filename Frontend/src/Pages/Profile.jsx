@@ -3,11 +3,14 @@ import { BadgeCheck, Camera, Mail, Phone } from "lucide-react";
 import Navbar from "../components/Navbar";
 import SignInRequired from "../components/account/SignInRequired";
 import ChangePassword from "../components/account/ChangePassword";
+import LicenseUpload from "../components/account/LicenseUpload";
+import AccountSecurity from "../components/account/AccountSecurity";
 import { useAuth } from "../context/useAuth";
 import { api } from "../api/client";
 import { avatarFor, toProfileImage } from "../utils/profileImage";
 import PageHeader from "../components/PageHeader";
 import { UserRound as HeaderIcon } from "lucide-react";
+import LoadingSkeleton from "../components/ui/LoadingSkeleton.jsx";
 
 const genderOptions = [
   { value: "male", label: "Male" },
@@ -293,7 +296,7 @@ const Profile = () => {
             )}
 
             {isLoading ? (
-              <p role="status" className="mt-10 text-center text-slate-600">Loading your profile...</p>
+              <LoadingSkeleton label="Loading your profile..." variant="cards" rows={4} />
             ) : (
               <form
                 onSubmit={handleSubmit}
@@ -372,7 +375,9 @@ const Profile = () => {
               </form>
             )}
 
+            <LicenseUpload />
             <ChangePassword />
+            <AccountSecurity />
           </>
         )}
       </main>

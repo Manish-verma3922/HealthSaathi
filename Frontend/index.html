@@ -11,6 +11,13 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <meta property="og:title" content="Health Saathi" />
     <meta property="og:description" content="Find doctors and order medicines from nearby pharmacies." />
+    <script>
+      // Apply the saved theme before the page paints (see src/utils/theme.js).
+      try {
+        var t = localStorage.getItem("hs-theme");
+        if (t === "dark" || (t !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches)) document.documentElement.classList.add("dark");
+      } catch (e) {}
+    </script>
     <title>Health Saathi – Doctors &amp; Medicines Near You</title>
   </head>
   <body>

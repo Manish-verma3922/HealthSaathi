@@ -69,14 +69,19 @@ const Privacy = () => (
         Passwords are stored as one-way hashes, connections are encrypted, and access is limited by role: for
         example, a prescription can be opened only by you, the pharmacy that received your order, and our
         administrators; a lab report only by you, the lab that issued it and the doctors you allowed; and partner
-        documents only by our verification team. No system is perfectly secure; if a breach affects you, we will inform you and the Data
+        documents only by our verification team. Every time a doctor, pharmacy or administrator opens your health
+        data, it is recorded, and you can see that list under Health Records → Who viewed my data. Sign-in sessions
+        expire on their own, and you can sign out on all devices from My Profile. No system is perfectly secure; if a breach affects you, we will inform you and the Data
         Protection Board as the law requires.
       </p>
     </Section>
 
     <Section title="6. Your rights">
       <p>
-        You can see and correct most of your data on the My Profile page. You may also ask us to give you a summary
+        You can see and correct most of your data on the My Profile page, and delete your account yourself there
+        (My Profile → Account and privacy → Delete my account): your profile, health records, uploaded
+        prescriptions and family members are erased at once, and records the law requires us to keep (invoices,
+        doctors' consultation notes) are kept without your name. You may also ask us to give you a summary
         of your data, correct or erase it, withdraw consent, or nominate someone to act for you, by writing to the
         Grievance Officer below. Withdrawing consent or erasing data may mean we can no longer provide the service,
         and some records must be kept by law.

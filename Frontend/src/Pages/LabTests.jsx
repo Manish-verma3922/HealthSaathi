@@ -7,6 +7,7 @@ import ServiceUnavailable from "../components/ServiceUnavailable";
 import { useLocation } from "../context/useLocation";
 import { api } from "../api/client";
 import { CATEGORY_LABELS, formatReportTime, rupees } from "../components/lab/labLabels";
+import LoadingSkeleton from "../components/ui/LoadingSkeleton.jsx";
 
 const TYPES = [["", "All"], ["package", "Packages"], ["test", "Single tests"]];
 
@@ -171,7 +172,7 @@ const LabTests = () => {
 
         {error && <p role="alert" className="mt-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-900">{error}</p>}
 
-        {!result && !error && <p role="status" className="mt-8 text-sm text-slate-500">Loading tests...</p>}
+        {!result && !error && <LoadingSkeleton label="Loading tests..." />}
 
         {result?.available === false && <ServiceUnavailable className="mt-8" />}
 

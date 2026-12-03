@@ -5,6 +5,9 @@ import { api } from "../../api/client";
 import PinPicker from "../map/PinPicker";
 import { EmptyState, Notice, StatusFilter } from "./shared";
 import { formatDate, useAdminData } from "./adminData";
+import LicenseLink from "./LicenseLink";
+import { confirmDialog } from "../ui/dialog.js";
+import LoadingSkeleton from "../ui/LoadingSkeleton.jsx";
 
 const ApproveDialog = ({ store, token, onDone, onClose }) => {
   const current = store.pharmacy;
@@ -64,7 +67,7 @@ const StoresTab = ({ token }) => {
   const [notice, setNotice] = useState({ error: "", message: "" });
 
   const suspend = async (store) => {
-    if (!window.confirm(`Suspend ${store.storeName}? It will disappear for customers.`)) return;
+    if (!(await confirmDialog({ title: `Suspend ${store.storeName}?`, message: "It will disappear for customers.", confirmLabel: "Suspend" }))) return;
     try {
       const result = await api.patch(`/admin/stores/${store._id}/suspend`, undefined, { token });
       setNotice({ error: "", message: result.message });
@@ -79,7 +82,7 @@ const StoresTab = ({ token }) => {
       <StatusFilter value={status} onChange={setStatus} options={[["pending", "Pending"], ["approved", "Approved"], ["all", "All"]]} />
       <Notice error={notice.error || error} message={notice.message} />
       {!data ? (
-        <p role="status" className="mt-4 text-sm text-slate-500">Loading stores...</p>
+        <LoadingSkeleton label="Loading stores..." />
       ) : data.stores.length === 0 ? (
         <EmptyState>No stores here.</EmptyState>
       ) : (
@@ -102,6 +105,7 @@ const StoresTab = ({ token }) => {
                     <a href={`tel:${store.user?.mobile}`} className="inline-flex items-center gap-1 text-blue-700"><Phone size={13} /> {store.user?.mobile}</a>
                     <span>Registered {formatDate(store.createdAt)}</span>
                   </p>
+                  <LicenseLink profile={store} token={token} />
                   {store.pharmacy && (
                     <p className="mt-1 flex items-center gap-1 text-xs text-slate-500">
                       <MapPin size={13} /> Pin {store.pharmacy.latitude?.toFixed(4)}, {store.pharmacy.longitude?.toFixed(4)}

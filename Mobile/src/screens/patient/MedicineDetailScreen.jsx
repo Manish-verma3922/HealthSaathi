@@ -6,6 +6,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { FileText, MapPin, Pill, ShieldCheck, ShoppingBag, Store } from "lucide-react-native";
 import { AppText, Badge, Button, Card, ErrorState, Float, LoadingState, QuantityStepper, ScreenHeader } from "@/components/ui";
 import { toCartItem, useCart } from "@/context/CartContext";
+import { CheaperOptions } from "@/components/patient/CheaperOptions";
 import { coordsQuery, useLocation } from "@/context/LocationContext";
 import { useApi } from "@/hooks/useApi";
 import { fonts, gradients, palette, radius, shadows } from "@/theme";
@@ -79,6 +80,7 @@ const MedicineDetailScreen = () => {
             <View style={styles.storeRow}><ShieldCheck size={14} color={palette.emerald[600]} /><AppText variant="caption" color={palette.emerald[700]}>Licensed pharmacy, verified by Health Saathi</AppText></View>
           </Card>
         ) : null}
+        <CheaperOptions medicine={medicine} index={3} />
       </ScrollView>
 
       <View style={[styles.footer, shadows.lg]}>

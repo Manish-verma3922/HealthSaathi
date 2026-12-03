@@ -1,3 +1,4 @@
+import { DoctorQueueCard } from "@/components/clinic/ClinicQueue";
 import { useState } from "react";
 import { Alert, FlatList, Linking, RefreshControl, StyleSheet, Switch, View } from "react-native";
 import { useRouter } from "expo-router";
@@ -82,6 +83,7 @@ const DoctorAppointmentsScreen = () => {
             {availability && !availability.isListed ? (
               <Notice tone="warning">Your profile is being verified by our team. Patients can book you once it&apos;s approved.</Notice>
             ) : null}
+            <DoctorQueueCard />
             <Card style={styles.onlineCard}>
               <Zap size={20} color={availability?.instantAvailable ? palette.emerald[600] : palette.slate[400]} />
               <View style={styles.flex}>

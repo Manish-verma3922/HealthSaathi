@@ -20,6 +20,7 @@ import ReviewsList from "../components/reviews/ReviewsList";
 import { useAuth } from "../context/useAuth";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { api } from "../api/client";
+import LoadingSkeleton from "../components/ui/LoadingSkeleton.jsx";
 
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const to12h = (time) => {
@@ -74,7 +75,7 @@ const DoctorProfile = () => {
               <Link to="/doctors" className="mt-6 rounded-xl bg-blue-700 px-5 py-3 text-sm font-bold text-white">Browse doctors</Link>
             </>
           ) : (
-            <p role="status" className="text-slate-600">Loading doctor profile…</p>
+            <LoadingSkeleton label="Loading doctor profile…" />
           )}
         </main>
       </div>

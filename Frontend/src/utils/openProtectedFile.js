@@ -1,11 +1,11 @@
-import { API_BASE_URL } from "../api/client";
+import { authFetch } from "../api/client";
 
 // Opens a file that needs the sign-in token (e.g. a prescription) in a new tab.
 // The tab is opened before the download starts so pop-up blockers allow it.
 export const openProtectedFile = async (path, token) => {
   const tab = window.open("", "_blank");
   try {
-    const response = await fetch(`${API_BASE_URL}${path}`, { headers: { Authorization: `Bearer ${token}` } });
+    const response = await authFetch(path, token);
     if (!response.ok) {
       const body = await response.json().catch(() => ({}));
       throw new Error(body.message || "The file could not be opened.");

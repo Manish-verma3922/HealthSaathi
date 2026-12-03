@@ -225,7 +225,7 @@ export const platformEarnings = async (period = "30d") => {
     ]),
     Order.aggregate([
       { $match: { status: "delivered", ...within("deliveredAt", since) } },
-      { $group: { _id: null, gross: { $sum: "$subtotal" }, deliveryFees: { $sum: { $ifNull: ["$deliveryFee", 0] } }, count: { $sum: 1 } } },
+      { $group: { _id: null, gross: { $sum: "$subtotal" }, deliveryFees: { $sum: { $ifNull: ["$deliveryFee", 0] } }, discounts: { $sum: { $add: [{ $ifNull: ["$discount", 0] }, { $ifNull: ["$walletUsed", 0] }] } }, count: { $sum: 1 } } },
     ]),
     Order.countDocuments({ status: "delivered", deliveryPartner: { $ne: null }, ...within("deliveredAt", since) }),
     LabBooking.aggregate([
@@ -279,7 +279,9 @@ export const platformEarnings = async (period = "30d") => {
     ambulanceTrips: { count: trips[0]?.count ?? 0, gross: tripGross, commission: ambulanceCommission },
     // Cash riders collected on COD orders and have not handed over yet.
     cashWithRiders: money(partners.reduce((total, partner) => total + partner.cashInHand, 0)),
-    platformNet: money(doctorCommission + storeCommission + labCommission + ambulanceCommission + (orders[0]?.deliveryFees ?? 0) - riderCost),
+    // Coupons and wallet money are paid for by the platform, not the store.
+    discountsGiven: money(orders[0]?.discounts ?? 0),
+    platformNet: money(doctorCommission + storeCommission + labCommission + ambulanceCommission + (orders[0]?.deliveryFees ?? 0) - riderCost - (orders[0]?.discounts ?? 0)),
     partners,
   };
 };

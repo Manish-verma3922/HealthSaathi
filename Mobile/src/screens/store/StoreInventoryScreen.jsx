@@ -2,14 +2,14 @@ import { useMemo, useState } from "react";
 import { FlatList, Modal, RefreshControl, ScrollView, StyleSheet, Switch, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Minus, Pencil, Pill, Plus, X } from "lucide-react-native";
-import { AppText, Badge, Button, Card, EmptyState, ErrorState, HeaderIconButton, LoadingState, Notice, OptionChips, PressableScale, ScreenHeader, SearchBar, TextField } from "@/components/ui";
+import { AppText, Badge, Button, Card, DateField, EmptyState, ErrorState, HeaderIconButton, LoadingState, Notice, OptionChips, PressableScale, ScreenHeader, SearchBar, TextField } from "@/components/ui";
 import { api } from "@/api/client";
 import { useAuth } from "@/context/useAuth";
 import { useApi } from "@/hooks/useApi";
 import { fonts, palette, radius, roleThemes } from "@/theme";
 import { rupees } from "@/utils/format";
 
-const emptyForm = { name: "", brand: "", category: "", packSize: "", price: "", originalPrice: "", stockQuantity: "", prescriptionRequired: "no", description: "" };
+const emptyForm = { name: "", brand: "", category: "", packSize: "", price: "", originalPrice: "", stockQuantity: "", prescriptionRequired: "no", gstRate: 12, composition: "", batchNumber: "", expiryDate: "", description: "" };
 
 const StoreInventoryScreen = () => {
   const { token } = useAuth();
@@ -19,6 +19,7 @@ const StoreInventoryScreen = () => {
   const [busy, setBusy] = useState("");
   const [message, setMessage] = useState({ tone: "info", text: "" });
   const [editing, setEditing] = useState(null);
+  const [now] = useState(() => Date.now());
 
   const medicines = useMemo(() => {
     const term = search.trim().toLowerCase();
@@ -78,9 +79,12 @@ const StoreInventoryScreen = () => {
             <View style={styles.row}>
               <View style={styles.flex}>
                 <AppText variant="bodyStrong" numberOfLines={1}>{item.name}</AppText>
-                <AppText variant="caption" color={palette.slate[500]} numberOfLines={1}>{[item.brand, item.packSize, item.category].filter(Boolean).join(" · ")}</AppText>
+                <AppText variant="caption" color={palette.slate[500]} numberOfLines={1}>{[item.brand, item.packSize, item.category, item.expiryDate && `Exp ${String(item.expiryDate).slice(0, 7)}`].filter(Boolean).join(" · ")}</AppText>
+                {item.expiryDate && new Date(item.expiryDate).getTime() < now + 30 * 86_400_000 ? (
+                  <Badge label={new Date(item.expiryDate).getTime() <= now ? "Expired" : "Expiring soon"} tone={new Date(item.expiryDate).getTime() <= now ? "danger" : "warning"} />
+                ) : null}
               </View>
-              <PressableScale onPress={() => setEditing({ ...item, price: String(item.price), originalPrice: String(item.originalPrice ?? ""), stockQuantity: String(item.stockQuantity), prescriptionRequired: item.prescriptionRequired ? "yes" : "no" })} accessibilityLabel={`Edit ${item.name}`} style={styles.iconBtn}>
+              <PressableScale onPress={() => setEditing({ ...item, price: String(item.price), originalPrice: String(item.originalPrice ?? ""), stockQuantity: String(item.stockQuantity), prescriptionRequired: item.prescriptionRequired ? "yes" : "no", gstRate: item.gstRate ?? 12, composition: item.composition ?? "", batchNumber: item.batchNumber ?? "", expiryDate: item.expiryDate ? String(item.expiryDate).slice(0, 10) : "" })} accessibilityLabel={`Edit ${item.name}`} style={styles.iconBtn}>
                 <Pencil size={16} color={palette.slate[500]} />
               </PressableScale>
             </View>
@@ -162,6 +166,10 @@ const MedicineForm = ({ initial, onClose, onSave }) => {
         ...(form.originalPrice ? { originalPrice: Number(form.originalPrice) } : {}),
         ...(form.stockQuantity !== "" ? { stockQuantity: Number(form.stockQuantity) } : {}),
         prescriptionRequired: form.prescriptionRequired === "yes",
+        gstRate: Number(form.gstRate ?? 12),
+        composition: (form.composition ?? "").trim(),
+        batchNumber: (form.batchNumber ?? "").trim(),
+        expiryDate: form.expiryDate || "",
       });
     } catch (err) {
       setError(err.message);
@@ -188,6 +196,12 @@ const MedicineForm = ({ initial, onClose, onSave }) => {
           </View>
           {!initial._id ? <TextField label="Stock quantity" keyboardType="number-pad" value={form.stockQuantity} onChangeText={set("stockQuantity")} /> : null}
           <OptionChips label="Needs prescription?" options={[{ value: "no", label: "No" }, { value: "yes", label: "Yes" }]} value={form.prescriptionRequired} onChange={set("prescriptionRequired")} />
+          <OptionChips label="GST rate (included in price)" options={[0, 5, 12, 18, 28].map((rate) => ({ value: rate, label: `${rate}%` }))} value={form.gstRate ?? 12} onChange={set("gstRate")} />
+          <TextField label="Salt / composition (optional)" value={form.composition} onChangeText={set("composition")} placeholder="e.g. Paracetamol (650mg)" hint="Lets patients find cheaper medicines with the same salt." />
+          <View style={styles.twoCols}>
+            <TextField style={styles.flex} label="Batch no." value={form.batchNumber} onChangeText={set("batchNumber")} />
+            <View style={styles.flex}><DateField label="Expiry date" value={form.expiryDate} onChange={set("expiryDate")} maximumDate={new Date(2040, 0, 1)} placeholder="Select expiry" /></View>
+          </View>
           <TextField label="Description (optional)" multiline value={form.description} onChangeText={set("description")} />
           <Notice tone="error">{error}</Notice>
           <Button title="Save" gradient={roleThemes.medical_store.gradient} loading={saving} onPress={save} />

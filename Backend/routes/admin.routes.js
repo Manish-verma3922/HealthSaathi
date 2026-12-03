@@ -32,6 +32,13 @@ import {
 } from "../controllers/ambulanceAdmin.controller.js";
 import { listContactMessages, updateContactMessage } from "../controllers/contact.controller.js";
 import { listErrors, resolveError } from "../controllers/errorLog.controller.js";
+import { adminDownloadLicense, adminGetLicense } from "../controllers/license.controller.js";
+import { listAccessLogs } from "../controllers/accessLog.controller.js";
+import { listOrderIssues, resolveOrderIssue } from "../controllers/orderIssue.controller.js";
+import { adminCreateCoupon, adminListCoupons, adminUpdateCoupon } from "../controllers/coupon.controller.js";
+import {
+  adminCreateService, adminImportStarterServices, adminListBookings, adminListServices, adminUpdateBooking, adminUpdateService,
+} from "../controllers/homeCare.controller.js";
 
 const router = express.Router();
 router.use(requireAuth, requireRole("admin"));
@@ -66,6 +73,20 @@ router.patch("/service-areas/:areaId", updateServiceArea);
 router.get("/orders", listOrders);
 router.get("/users", listUsers);
 router.patch("/users/:userId/active", setUserActive);
+router.get("/users/:userId/license", adminGetLicense);
+router.get("/users/:userId/license/file", adminDownloadLicense);
+router.get("/access-logs", listAccessLogs);
+router.get("/order-issues", listOrderIssues);
+router.patch("/order-issues/:orderId", resolveOrderIssue);
+router.get("/coupons", adminListCoupons);
+router.post("/coupons", adminCreateCoupon);
+router.patch("/coupons/:couponId", adminUpdateCoupon);
+router.get("/home-care/services", adminListServices);
+router.post("/home-care/services", adminCreateService);
+router.post("/home-care/services/import-starter", adminImportStarterServices);
+router.patch("/home-care/services/:serviceId", adminUpdateService);
+router.get("/home-care/bookings", adminListBookings);
+router.patch("/home-care/bookings/:bookingId", adminUpdateBooking);
 
 router.get("/earnings", getPlatformEarnings);
 router.get("/earnings/:userId", getPartnerEarnings);

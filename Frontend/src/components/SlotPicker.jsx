@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "../api/client";
+import LoadingSkeleton from "./ui/LoadingSkeleton.jsx";
 
 const TIME_ZONE = "Asia/Kolkata";
 const DAYS_SHOWN = 7;
@@ -67,7 +68,7 @@ const SlotPicker = ({ doctorId, value, onChange }) => {
       <p className="mt-4 text-sm font-semibold text-slate-700">Choose a time</p>
       {error && <p role="alert" className="mt-2 text-sm text-red-700">{error}</p>}
       {!isLoaded ? (
-        <p role="status" className="mt-2 text-sm text-slate-500">Loading free slots...</p>
+        <LoadingSkeleton label="Loading free slots..." variant="chips" rows={6} />
       ) : !result.hasSchedule ? (
         <p className="mt-2 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">This doctor has not opened online bookings yet.</p>
       ) : freeCount === 0 ? (

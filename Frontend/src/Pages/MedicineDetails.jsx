@@ -6,6 +6,7 @@ import { useCart } from "../context/useCart.js";
 import { useLocation } from "../context/useLocation";
 import { api } from "../api/client";
 import NearbyAvailability from "../components/medical/NearbyAvailability";
+import CheaperOptions from "../components/medical/CheaperOptions";
 import ReviewsList from "../components/reviews/ReviewsList";
 import ReviewForm from "../components/reviews/ReviewForm";
 import { useAuth } from "../context/useAuth";
@@ -242,6 +243,7 @@ const MedicineDetails = () => {
             </section>
           </div>
           <NearbyAvailability medicine={medicine} />
+          <CheaperOptions medicine={medicine} />
           <section className="mt-6 rounded-3xl border border-slate-200 bg-white p-6 sm:p-8">
             <h2 className="text-xl font-bold text-slate-950">Ratings & reviews</h2>
             {token && user?.role === "patient" && (

@@ -13,6 +13,10 @@ import EarningsTab from "../components/admin/EarningsTab";
 import ReviewsTab from "../components/admin/ReviewsTab";
 import MessagesTab from "../components/admin/MessagesTab";
 import ErrorsTab from "../components/admin/ErrorsTab";
+import ComplaintsTab from "../components/admin/ComplaintsTab";
+import CouponsTab from "../components/admin/CouponsTab";
+import HomeCareTab from "../components/admin/HomeCareTab";
+import AccessLogsTab from "../components/admin/AccessLogsTab";
 import AiLearningTab from "../ai-assistant/admin/AiLearningTab";
 import { DoctorsTab, OrdersTab, RidersTab, UsersTab } from "../components/admin/PeopleTabs";
 import { useAuth } from "../context/useAuth";
@@ -29,11 +33,15 @@ const tabs = [
   ["riders", "Delivery partners"],
   ["areas", "Service areas"],
   ["orders", "Orders"],
+  ["complaints", "Complaints"],
+  ["coupons", "Coupons"],
+  ["home-care", "Home care"],
   ["earnings", "Earnings"],
   ["reviews", "Reviews"],
   ["messages", "Messages"],
   ["ai", "AI assistant"],
   ["errors", "Errors"],
+  ["access-logs", "Data access log"],
   ["users", "Users"],
 ];
 // Only the owner admin can create and manage other admins.
@@ -92,11 +100,15 @@ const AdminPanel = () => {
               {tab === "riders" && <RidersTab token={token} />}
               {tab === "areas" && <AreasTab token={token} />}
               {tab === "orders" && <OrdersTab token={token} />}
+              {tab === "complaints" && <ComplaintsTab token={token} />}
+              {tab === "coupons" && <CouponsTab token={token} />}
+              {tab === "home-care" && <HomeCareTab token={token} />}
               {tab === "earnings" && <EarningsTab token={token} />}
               {tab === "reviews" && <ReviewsTab token={token} />}
               {tab === "messages" && <MessagesTab token={token} />}
               {tab === "ai" && <AiLearningTab token={token} />}
               {tab === "errors" && <ErrorsTab token={token} />}
+              {tab === "access-logs" && <AccessLogsTab token={token} />}
               {tab === "users" && <UsersTab token={token} currentUserId={user._id} />}
               {tab === "admins" && user.isOwner && <AdminsTab token={token} />}
             </div>

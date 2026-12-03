@@ -27,7 +27,8 @@
         "MODIFY_AUDIO_SETTINGS",
         "ACCESS_FINE_LOCATION",
         "ACCESS_COARSE_LOCATION"
-      ]
+      ],
+      "googleServicesFile": "./google-services.json"
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -70,8 +71,21 @@
         {
           "color": "#4F46E5"
         }
+      ],
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Health Saathi uses the microphone so you can search medicines by speaking, in Hindi or English.",
+          "speechRecognitionPermission": "Health Saathi turns your spoken search into text."
+        }
       ]
     ],
-    "scheme": "healthsaathi"
+    "scheme": "healthsaathi",
+    "extra": {
+      "eas": {
+        "projectId": "29c6dfb5-bb7d-4215-a084-d6b74fcccdc6"
+      }
+    },
+    "owner": "manish392255"
   }
 }

@@ -9,10 +9,12 @@ import { resumePayment } from "../utils/razorpayCheckout";
 import { useAuth } from "../context/useAuth";
 import { api } from "../api/client";
 import ReviewForm from "../components/reviews/ReviewForm";
+import OrderIssue from "../components/orders/OrderIssue";
 import PageHeader, { HeaderButton } from "../components/PageHeader";
 import { PackageCheck as HeaderIcon } from "lucide-react";
 import { openProtectedFile } from "../utils/openProtectedFile";
 import { Download } from "lucide-react";
+import LoadingSkeleton from "../components/ui/LoadingSkeleton.jsx";
 
 const formatDateTime = (value) =>
   new Date(value).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
@@ -95,7 +97,7 @@ const MyOrders = () => {
             )}
 
             {isLoading ? (
-              <p role="status" className="mt-10 text-center text-slate-600">Loading your orders...</p>
+              <LoadingSkeleton label="Loading your orders..." />
             ) : orders.length === 0 ? (
               <section className="mt-8 rounded-3xl border border-slate-200 bg-white px-6 py-14 text-center shadow-sm">
                 <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-blue-700">
@@ -201,6 +203,11 @@ const MyOrders = () => {
                           <Download size={15} /> Download receipt
                         </button>
                       )}
+                      <OrderIssue
+                        order={order}
+                        token={token}
+                        onChange={(updated) => setOrders((current) => current.map((item) => (item._id === updated._id ? updated : item)))}
+                      />
                       {order.status === "delivered" && order.pharmacy?._id && (
                         <ReviewForm
                           targetType="pharmacy"

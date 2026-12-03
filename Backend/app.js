@@ -27,6 +27,13 @@ import healthRoutes from "./routes/health.routes.js";
 import earningsRoutes from "./routes/earnings.routes.js";
 import contactRoutes from "./routes/contact.routes.js";
 import { aiAssistantRouter } from "./ai-assistant/index.js";
+import walletRoutes from "./routes/wallet.routes.js";
+import medicineReminderRoutes from "./routes/medicineReminder.routes.js";
+import rxRequestRoutes from "./routes/rxRequest.routes.js";
+import vitalRoutes from "./routes/vital.routes.js";
+import vaccinationRoutes from "./routes/vaccination.routes.js";
+import homeCareRoutes from "./routes/homeCare.routes.js";
+import myHealthRoutes from "./routes/myHealth.routes.js";
 import { getMedia } from "./controllers/media.controller.js";
 import { reportClientError } from "./controllers/errorLog.controller.js";
 import { optionalAuth } from "./middleware/auth.js";
@@ -63,6 +70,7 @@ app.use("/api/consultations", express.json({ limit: "8mb" }));
 app.use("/api/health-records/records", express.json({ limit: "8mb" }));
 app.use("/api/ambulance-partner/vehicles", express.json({ limit: "8mb" }));
 app.use("/api/lab-partner/bookings", express.json({ limit: "8mb" }));
+app.use("/api/auth/me/license", express.json({ limit: "8mb" }));
 app.use(express.json({ limit: "1mb" }));
 app.use("/api", rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -115,6 +123,13 @@ app.use("/api/lab-bookings", labBookingRoutes);
 app.use("/api/lab-partner", labPartnerRoutes);
 app.use("/api/ambulance-partner", ambulanceProviderRoutes);
 app.use("/api/ai-assistant", aiAssistantRouter);
+app.use("/api/medicine-reminders", medicineReminderRoutes);
+app.use("/api/rx-requests", rxRequestRoutes);
+app.use("/api/vitals", vitalRoutes);
+app.use("/api/vaccinations", vaccinationRoutes);
+app.use("/api/home-care", homeCareRoutes);
+app.use("/api/my-health", myHealthRoutes);
+app.use("/api", walletRoutes);
 app.use((_req, res) => res.status(404).json({ message: "API route not found." }));
 app.use(errorHandler);
 

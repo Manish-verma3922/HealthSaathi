@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { rewardReferralOnDelivery } from "../utils/wallet.js";
 import DeliveryBoyProfile from "../models/DeliveryBoyProfile.js";
 import Order from "../models/Order.js";
 import { distanceFrom, getCoordinates } from "../utils/geo.js";
@@ -221,6 +222,8 @@ export const markDelivered = async (req, res, next) => {
     order.deliveredAt = new Date();
     await order.save();
     inBackground(notifyOrderDelivered(order));
+    // Refer & earn: a referred customer's first delivered order rewards both people.
+    inBackground(rewardReferralOnDelivery(order));
     assignInBackground({ force: true }); // this rider is free again
     return res.json({
       message: "Delivery completed.",

@@ -1,15 +1,15 @@
 import { useState } from "react";
 import { AlertTriangle, FileText, Phone } from "lucide-react";
-import { API_BASE_URL, api } from "../../api/client";
+import { api, authFetch } from "../../api/client";
 import { EmptyState, Notice, StatusFilter } from "./shared";
 import { formatDate, useAdminData } from "./adminData";
+import LicenseLink from "./LicenseLink";
 import { AMBULANCE_TYPES, DOCUMENT_LABELS, EQUIPMENT_LABELS, STATUS_LABELS, VEHICLE_STATUS_LABELS, rupees } from "../ambulance/ambulanceLabels";
+import { confirmDialog, promptDialog } from "../ui/dialog.js";
 
 // Documents need the admin's token, so they are fetched and opened as a local file.
 const openDocument = async (vehicleId, documentId, token) => {
-  const response = await fetch(`${API_BASE_URL}/admin/ambulance/vehicles/${vehicleId}/documents/${documentId}`, {
-    headers: { Authorization: `Bearer ${token}` },
-  });
+  const response = await authFetch(`/admin/ambulance/vehicles/${vehicleId}/documents/${documentId}`, token);
   if (!response.ok) throw new Error("The document could not be opened.");
   const url = URL.createObjectURL(await response.blob());
   window.open(url, "_blank", "noopener");
@@ -40,6 +40,7 @@ const Providers = ({ token, onNotice }) => {
               <div className="text-sm">
                 <p className="font-bold text-slate-950">{provider.providerName} <span className="font-normal text-slate-500">· {provider.providerType}</span></p>
                 <p className="text-slate-600">{provider.address}, {provider.city} {provider.pincode}{provider.registrationNumber && ` · Reg. ${provider.registrationNumber}`}</p>
+                <LicenseLink profile={provider} token={token} />
                 <p className="text-slate-500">
                   {provider.user?.fullName} · <a href={`tel:${provider.user?.mobile}`} className="text-blue-700"><Phone size={12} className="inline" /> {provider.user?.mobile}</a>
                   {" · "}{provider.vehicles.approved}/{provider.vehicles.total} ambulances verified
@@ -63,9 +64,9 @@ const Vehicles = ({ token, onNotice }) => {
   const review = async (vehicle, nextStatus) => {
     let note = "";
     if (nextStatus !== "approved") {
-      note = window.prompt(`Reason to ${nextStatus === "rejected" ? "reject" : "suspend"} ${vehicle.vehicleNumber} (the provider sees this):`) ?? "";
+      note = (await promptDialog({ title: `${nextStatus === "rejected" ? "Reject" : "Suspend"} ${vehicle.vehicleNumber}`, message: "Reason (the provider sees this):", confirmLabel: nextStatus === "rejected" ? "Reject" : "Suspend" })) ?? "";
       if (!note) return;
-    } else if (!window.confirm(`Have you checked every document for ${vehicle.vehicleNumber} and its driver?`)) {
+    } else if (!(await confirmDialog({ title: `Approve ${vehicle.vehicleNumber}?`, message: "Have you checked every document for this vehicle and its driver?", confirmLabel: "Approve", tone: "default" }))) {
       return;
     }
     try {

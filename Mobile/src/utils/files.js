@@ -2,7 +2,7 @@ import * as DocumentPicker from "expo-document-picker";
 import * as ImagePicker from "expo-image-picker";
 import * as Sharing from "expo-sharing";
 import { Directory, File, Paths } from "expo-file-system";
-import { API_BASE_URL } from "@/api/client";
+import { API_BASE_URL, renewToken } from "@/api/client";
 
 // Uploads in this app send files as data URLs inside JSON, exactly like the website.
 const MAX_BYTES = 5 * 1024 * 1024;
@@ -47,10 +47,19 @@ export const openProtectedFile = async (path, token, fileName) => {
   const directory = new Directory(Paths.cache, "downloads");
   if (!directory.exists) directory.create({ intermediates: true, idempotent: true });
   const target = new File(directory, fileName.replace(/[^\w.-]+/g, "_"));
-  const file = await File.downloadFileAsync(`${API_BASE_URL}${path}`, target, {
-    headers: { Authorization: `Bearer ${token}` },
+  const download = (currentToken) => File.downloadFileAsync(`${API_BASE_URL}${path}`, target, {
+    headers: { Authorization: `Bearer ${currentToken}` },
     idempotent: true,
   });
+  let file;
+  try {
+    file = await download(token);
+  } catch (error) {
+    // The sign-in may have expired (access tokens last ~15 minutes): renew it and try once more.
+    const nextToken = await renewToken(token);
+    if (!nextToken || nextToken === token) throw error;
+    file = await download(nextToken);
+  }
   if (await Sharing.isAvailableAsync()) await Sharing.shareAsync(file.uri);
   return file.uri;
 };

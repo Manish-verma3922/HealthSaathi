@@ -10,6 +10,8 @@ import { usePolling } from "../hooks/usePolling";
 import { openProtectedFile } from "../utils/openProtectedFile";
 import { resumeLabPayment } from "../utils/razorpayCheckout";
 import { api } from "../api/client";
+import { confirmDialog } from "../components/ui/dialog.js";
+import LoadingSkeleton from "../components/ui/LoadingSkeleton.jsx";
 
 const STEPS = ["pending", "confirmed", "sample_collected", "report_ready", "completed"];
 const CANCELLABLE = ["payment_pending", "pending", "confirmed", "rescheduled", "collector_assigned", "sample_rejected"];
@@ -31,7 +33,7 @@ const BookingDetails = ({ bookingId, token }) => {
   };
 
   if (error && !booking) return <p role="alert" className="mt-6 rounded-xl bg-red-50 p-4 text-sm text-red-800">{error}</p>;
-  if (!booking) return <p role="status" className="mt-6 text-sm text-slate-500">Loading booking…</p>;
+  if (!booking) return <LoadingSkeleton label="Loading booking…" />;
   const reached = STEPS.indexOf(booking.status === "rescheduled" || booking.status === "collector_assigned" ? "confirmed" : booking.status === "processing" ? "sample_collected" : booking.status);
 
   return (
@@ -86,7 +88,7 @@ const BookingDetails = ({ bookingId, token }) => {
           <button type="button" onClick={() => run(() => resumeLabPayment({ bookingId: booking._id, token }))} className="rounded-xl bg-violet-700 px-4 py-2.5 text-sm font-bold text-white">Pay now</button>
         )}
         {CANCELLABLE.includes(booking.status) && (
-          <button type="button" onClick={() => window.confirm("Cancel this lab booking?") && run(() => api.post(`/lab-bookings/${booking._id}/cancel`, {}, { token }))} className="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700">Cancel booking</button>
+          <button type="button" onClick={async () => (await confirmDialog({ title: "Cancel this lab booking?", message: "Any online payment is refunded as per the refund policy.", confirmLabel: "Cancel booking", cancelLabel: "Keep it" })) && run(() => api.post(`/lab-bookings/${booking._id}/cancel`, {}, { token }))} className="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700">Cancel booking</button>
         )}
       </div>
       {notice && <p role="status" className="text-sm text-slate-700">{notice}</p>}
@@ -98,7 +100,7 @@ const BookingList = ({ token }) => {
   const load = useCallback((signal) => api.get("/lab-bookings", { token, signal }), [token]);
   const { data, error } = usePolling(load, 30_000);
   if (error && !data) return <p role="alert" className="mt-6 text-sm text-red-700">{error}</p>;
-  if (!data) return <p role="status" className="mt-6 text-sm text-slate-500">Loading bookings…</p>;
+  if (!data) return <LoadingSkeleton label="Loading bookings…" />;
   if (!data.bookings.length) {
     return (
       <section className="mt-6 rounded-3xl border border-dashed border-slate-300 bg-white p-8 text-center">

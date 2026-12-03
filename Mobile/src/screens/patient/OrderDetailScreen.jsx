@@ -13,6 +13,7 @@ import { fonts, gradients, palette, radius } from "@/theme";
 import { deliveryLabel, formatDateTime, rupees } from "@/utils/format";
 import { openProtectedFile } from "@/utils/files";
 import { ORDER_STEPS, statusLabel } from "@/utils/status";
+import OrderIssueCard from "@/components/patient/OrderIssueCard";
 
 const ACTIVE = ["requested", "accepted", "assigned", "picked_up"];
 
@@ -158,6 +159,7 @@ const OrderDetailScreen = () => {
             onPress={() => run("receipt", () => openProtectedFile(`/orders/${order._id}/receipt`, token, `receipt-${order._id}.pdf`))}
           />
         ) : null}
+        <OrderIssueCard order={order} token={token} onChange={reload} />
       </ScrollView>
     </View>
   );

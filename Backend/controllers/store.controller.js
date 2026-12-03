@@ -3,7 +3,7 @@ import Order from "../models/Order.js";
 import Pharmacy from "../models/Pharmacy.js";
 import { adjustStock } from "../utils/stock.js";
 import { autoAssignOrder } from "../utils/riderAssignment.js";
-import { refundIfPaid } from "../utils/payments.js";
+import { refundIfPaid, releaseOrderExtras, releasePrescriptionUse } from "../utils/payments.js";
 import { inBackground, notifyOrderAccepted, notifyOrderRejected } from "../utils/notify.js";
 import { buildTracking } from "../utils/tracking.js";
 
@@ -106,6 +106,8 @@ export const rejectStoreOrder = async (req, res, next) => {
     }
     if (!order) return undefined;
     await adjustStock(order.items, 1);
+    await releasePrescriptionUse(order.prescription);
+    await releaseOrderExtras(order);
     await refundIfPaid(order);
     inBackground(notifyOrderRejected(order));
     return res.json({

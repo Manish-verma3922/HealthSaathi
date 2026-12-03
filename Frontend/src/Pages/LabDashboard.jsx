@@ -9,6 +9,7 @@ import { usePolling } from "../hooks/usePolling";
 import { openProtectedFile } from "../utils/openProtectedFile";
 import { readFileForUpload } from "../utils/readFileForUpload";
 import { api } from "../api/client";
+import { promptDialog } from "../components/ui/dialog.js";
 
 const inputClass = "mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm";
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -26,8 +27,8 @@ const BookingCard = ({ booking, token, onChange }) => {
       setMessage(error.message);
     }
   };
-  const withReason = (status, question) => {
-    const note = window.prompt(question);
+  const withReason = async (status, question) => {
+    const note = await promptDialog({ message: question });
     if (note) move(status, { note });
   };
   const upload = async (file) => {
@@ -276,6 +277,7 @@ const LabDashboard = () => {
         {data && !data.lab.isListed && (
           <p className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
             Your lab is waiting for verification. Set your prices and hours now; patients can book once our team approves you.
+            Upload your lab licence from your <a href="/profile" className="font-semibold underline">Profile</a> page.
           </p>
         )}
         {data && (

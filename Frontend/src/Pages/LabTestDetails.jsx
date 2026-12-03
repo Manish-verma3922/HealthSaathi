@@ -7,6 +7,7 @@ import { useLocation } from "../context/useLocation";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { api } from "../api/client";
 import { CATEGORY_LABELS, SAMPLE_LABELS, formatReportTime, rupees } from "../components/lab/labLabels";
+import LoadingSkeleton from "../components/ui/LoadingSkeleton.jsx";
 
 const Fact = ({ icon: Icon, label, value }) => (
   <div className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-white p-4">
@@ -91,7 +92,7 @@ const LabTestDetails = () => {
         </Link>
 
         {error && <p role="alert" className="mt-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-900">{error}</p>}
-        {!data && !error && <p role="status" className="mt-6 text-sm text-slate-500">Loading test...</p>}
+        {!data && !error && <LoadingSkeleton label="Loading test..." />}
 
         {test && (
           <>

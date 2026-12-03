@@ -4,6 +4,7 @@ import { api } from "../../api/client";
 import PinPicker from "../map/PinPicker";
 import { EmptyState, Notice } from "./shared";
 import { useAdminData } from "./adminData";
+import LoadingSkeleton from "../ui/LoadingSkeleton.jsx";
 
 const AreaForm = ({ area, token, onSaved, onCancel }) => {
   const [name, setName] = useState(area?.name ?? "");
@@ -88,7 +89,7 @@ const AreasTab = ({ token }) => {
           }}
         />
       )}
-      {!data ? <p role="status" className="mt-4 text-sm text-slate-500">Loading service areas...</p> : data.serviceAreas.length === 0 ? (
+      {!data ? <LoadingSkeleton label="Loading service areas..." /> : data.serviceAreas.length === 0 ? (
         <EmptyState>No service areas yet. Add your first city.</EmptyState>
       ) : (
         <ul className="mt-4 divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white">

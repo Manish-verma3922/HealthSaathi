@@ -71,3 +71,15 @@ jest.mock("expo-location", () => ({
   watchPositionAsync: jest.fn(async () => ({ remove: jest.fn() })),
   Accuracy: { Balanced: 3, High: 4 },
 }));
+
+// Speech recognition (voice search) has no native module in tests.
+jest.mock("expo-speech-recognition", () => ({
+  ExpoSpeechRecognitionModule: {
+    isRecognitionAvailable: jest.fn(() => true),
+    requestPermissionsAsync: jest.fn(async () => ({ granted: true })),
+    start: jest.fn(),
+    stop: jest.fn(),
+    abort: jest.fn(),
+  },
+  useSpeechRecognitionEvent: jest.fn(),
+}));

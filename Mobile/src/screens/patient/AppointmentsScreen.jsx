@@ -1,3 +1,4 @@
+import { PatientTokenBadge } from "@/components/clinic/ClinicQueue";
 import { useState } from "react";
 import { Alert, FlatList, RefreshControl, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
@@ -87,6 +88,7 @@ const AppointmentsScreen = () => {
                 <View style={styles.metaItem}><CalendarDays size={14} color={palette.slate[400]} /><AppText variant="small" color={palette.slate[700]}>{formatDateTime(item.scheduledAt)}</AppText></View>
                 <View style={styles.metaItem}>{online ? <Video size={14} color={palette.slate[400]} /> : <Building2 size={14} color={palette.slate[400]} />}<AppText variant="small" color={palette.slate[700]}>{online ? "Online" : "Clinic"} · {rupees(item.fee)}</AppText></View>
               </View>
+              {!online && item.status === "confirmed" ? <PatientTokenBadge appointmentId={item._id} /> : null}
               {item.statusReason ? <AppText variant="caption" color={palette.slate[500]}>{item.statusReason}</AppText> : null}
               <View style={styles.actions}>
                 {item.status === "payment_pending" ? (

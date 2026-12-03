@@ -16,6 +16,8 @@ const Register = () => {
     return ["patient", "doctor", "medical_store", "delivery_boy", "lab_partner", "ambulance_provider"].includes(requested) ? requested : "";
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
+  // Refer & earn: /register?ref=ASHA4821 fills in a friend's code.
+  const [referralCode, setReferralCode] = useState(() => (searchParams.get("ref") ?? "").toUpperCase());
 
   const [formData, setFormData] = useState({
     fullName: "",
@@ -240,6 +242,7 @@ const Register = () => {
         profile,
         ...(profileImage ? { profileImage } : {}),
         acceptedTerms: true,
+        ...(role === "patient" && referralCode.trim() && { referralCode: referralCode.trim() }),
         ...(emailProof && { verification: { email: emailProof } }),
       });
       navigate("/");
@@ -1008,6 +1011,19 @@ const Register = () => {
                 />
               </div>
             </div>
+
+            {role === "patient" && (
+              <label className="mt-6 block text-sm font-semibold text-slate-700">
+                Referral code <span className="font-normal text-slate-500">(optional, from a friend)</span>
+                <input
+                  value={referralCode}
+                  onChange={(event) => setReferralCode(event.target.value.toUpperCase())}
+                  placeholder="e.g. ASHA4821"
+                  maxLength={10}
+                  className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 font-mono text-sm uppercase"
+                />
+              </label>
+            )}
 
             {/* ================= TERMS ================= */}
 

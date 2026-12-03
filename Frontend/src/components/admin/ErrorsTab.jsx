@@ -2,6 +2,7 @@ import { useState } from "react";
 import { api } from "../../api/client";
 import { formatDate, useAdminData } from "./adminData";
 import { EmptyState, Notice, StatusFilter } from "./shared";
+import LoadingSkeleton from "../ui/LoadingSkeleton.jsx";
 
 const SOURCES = { server: "Server", web: "Website", mobile: "Mobile app" };
 
@@ -70,7 +71,7 @@ const ErrorsTab = ({ token }) => {
       </div>
       <Notice error={error} />
       {!data ? (
-        <p role="status" className="mt-6 text-sm text-slate-500">Loading errors…</p>
+        <LoadingSkeleton label="Loading errors…" />
       ) : data.errors.length === 0 ? (
         <EmptyState>{view === "open" ? "No open errors. Everything is running smoothly." : "No fixed errors yet."}</EmptyState>
       ) : (

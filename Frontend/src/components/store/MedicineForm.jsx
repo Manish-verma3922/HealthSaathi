@@ -28,6 +28,10 @@ const emptyForm = {
   originalPrice: "",
   stockQuantity: "",
   prescriptionRequired: false,
+  gstRate: 12,
+  composition: "",
+  batchNumber: "",
+  expiryDate: "",
   image: "",
   description: "",
 };
@@ -37,7 +41,7 @@ const MedicineForm = ({ medicine, onSave, onClose }) => {
   const isEditing = Boolean(medicine);
   const [form, setForm] = useState(() =>
     isEditing
-      ? Object.fromEntries(Object.keys(emptyForm).map((key) => [key, medicine[key] ?? emptyForm[key]]))
+      ? Object.fromEntries(Object.keys(emptyForm).map((key) => [key, key === "expiryDate" && medicine.expiryDate ? String(medicine.expiryDate).slice(0, 10) : medicine[key] ?? emptyForm[key]]))
       : emptyForm,
   );
   const [error, setError] = useState("");
@@ -126,6 +130,25 @@ const MedicineForm = ({ medicine, onSave, onClose }) => {
           <label className="text-sm font-medium text-slate-700">
             MRP (₹)
             <input type="number" min="0" step="0.01" value={form.originalPrice} onChange={(event) => set("originalPrice", event.target.value)} className={`${inputClass} mt-1`} placeholder="Same as selling price" />
+          </label>
+          <label className="text-sm font-medium text-slate-700 sm:col-span-2">
+            Salt / composition
+            <input maxLength={300} value={form.composition} onChange={(event) => set("composition", event.target.value)} className={`${inputClass} mt-1`} placeholder="e.g. Paracetamol (650mg)" />
+            <span className="mt-1 block text-xs font-normal text-slate-500">Lets patients find cheaper medicines with the same salt. Leave empty and we try to fill it in.</span>
+          </label>
+          <label className="text-sm font-medium text-slate-700">
+            Batch number
+            <input maxLength={40} value={form.batchNumber} onChange={(event) => set("batchNumber", event.target.value)} className={`${inputClass} mt-1`} placeholder="e.g. B2611" />
+          </label>
+          <label className="text-sm font-medium text-slate-700">
+            Expiry date
+            <input type="date" value={form.expiryDate} onChange={(event) => set("expiryDate", event.target.value)} className={`${inputClass} mt-1`} />
+          </label>
+          <label className="text-sm font-medium text-slate-700">
+            GST rate (included in price)
+            <select value={form.gstRate} onChange={(event) => set("gstRate", Number(event.target.value))} className={`${inputClass} mt-1`}>
+              {[0, 5, 12, 18, 28].map((rate) => <option key={rate} value={rate}>{rate}%</option>)}
+            </select>
           </label>
           {!isEditing && (
             <label className="text-sm font-medium text-slate-700">

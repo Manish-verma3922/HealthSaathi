@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Alert, FlatList, Linking, RefreshControl, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
-import { Bell, Bike, Check, FileText, MapPin, Phone, Store, X } from "lucide-react-native";
+import { Bell, Bike, Check, FileText, MapPin, Phone, Store, X, ScrollText } from "lucide-react-native";
 import { AppText, Badge, Button, Card, EmptyState, ErrorState, HeaderIconButton, InfoRow, LoadingState, Notice, ScreenHeader, SegmentedTabs } from "@/components/ui";
 import { api } from "@/api/client";
 import { useAuth } from "@/context/useAuth";
@@ -27,6 +27,9 @@ const StoreOrdersScreen = () => {
   const [message, setMessage] = useState({ tone: "info", text: "" });
   const { data, error, loading, refreshing, refresh, reload } = useApi("/store/orders", { pollMs: 30000 });
   const { data: notes } = useApi("/notifications");
+  // Prescriptions customers sent for a price list (quoted from the full store page).
+  const { data: rx } = useApi("/store/rx-requests?status=open", { pollMs: 60000 });
+  const rxWaiting = (rx?.requests ?? []).filter((request) => request.status === "requested").length;
   useRealtimeEvent("notification:new", reload);
 
   const all = data?.orders ?? [];
@@ -87,6 +90,14 @@ const StoreOrdersScreen = () => {
               gradient={theme.gradient}
             />
             <Notice tone={message.tone}>{message.text}</Notice>
+            {rxWaiting ? (
+              <Button
+                title={`${rxWaiting} prescription${rxWaiting > 1 ? "s" : ""} to quote`}
+                icon={ScrollText}
+                variant="secondary"
+                onPress={() => router.push(`/store/web?path=${encodeURIComponent("/store/orders")}&title=${encodeURIComponent("Prescriptions to quote")}`)}
+              />
+            ) : null}
           </View>
         )}
         renderItem={({ item, index }) => (

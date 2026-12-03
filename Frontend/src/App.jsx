@@ -3,6 +3,7 @@ import { Routes, Route, useLocation } from "react-router-dom";
 import Home from "./Pages/Home.jsx";
 import SiteFooter from "./components/home/SiteFooter.jsx";
 import ErrorBoundary from "./components/ErrorBoundary.jsx";
+import DialogHost from "./components/ui/DialogHost.jsx";
 import { CartProvider } from "./context/CartContext.jsx";
 import { AuthProvider } from "./context/AuthContext.jsx";
 import { LocationProvider } from "./context/LocationContext.jsx";
@@ -10,6 +11,12 @@ import { DEFAULT_TITLE, SITE_NAME, titleForPath } from "./hooks/useDocumentTitle
 
 // Pages other than Home load on demand to keep the first download small.
 const Login = lazy(() => import("./Pages/Login.jsx"));
+const Reminders = lazy(() => import("./Pages/Reminders.jsx"));
+const Vitals = lazy(() => import("./Pages/Vitals.jsx"));
+const Vaccinations = lazy(() => import("./Pages/Vaccinations.jsx"));
+const WalletPage = lazy(() => import("./Pages/Wallet.jsx"));
+const RxRequests = lazy(() => import("./Pages/RxRequests.jsx"));
+const HomeCare = lazy(() => import("./Pages/HomeCare.jsx"));
 const Register = lazy(() => import("./Pages/Register.jsx"));
 const Doctors = lazy(() => import("./Pages/Doctors.jsx"));
 const Medicines = lazy(() => import("./Pages/Medicines.jsx"));
@@ -132,12 +139,19 @@ const App = () => (
               <Route path="/prescriptions/:appointmentId/order" element={<PrescriptionOrder />} />
               <Route path="/family" element={<Family />} />
               <Route path="/health-records" element={<HealthRecords />} />
+              <Route path="/reminders" element={<Reminders />} />
+              <Route path="/vitals" element={<Vitals />} />
+              <Route path="/vaccinations" element={<Vaccinations />} />
+              <Route path="/wallet" element={<WalletPage />} />
+              <Route path="/rx-requests" element={<RxRequests />} />
+              <Route path="/home-care" element={<HomeCare />} />
               <Route path="/earnings" element={<Earnings />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
             </PageTransition>
           </Suspense>
           <Footer />
+          <DialogHost />
         </CartProvider>
       </LocationProvider>
     </AuthProvider>

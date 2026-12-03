@@ -8,7 +8,7 @@ const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const exactName = (name) => new RegExp(`^${escapeRegex(name)}$`, "i");
 
 // Fields a store owner may set on its own medicine listings.
-const TEXT_FIELDS = ["name", "brand", "category", "packSize", "description"];
+const TEXT_FIELDS = ["name", "brand", "category", "packSize", "description", "composition", "batchNumber"];
 const NUMBER_FIELDS = ["price", "originalPrice", "stockQuantity"];
 
 // Builds a safe update from the request body; returns { update } or { error }.
@@ -30,6 +30,20 @@ const readMedicineFields = (body, { requireAll }) => {
     if (typeof body[field] !== "boolean") return { error: `${field} must be true or false.` };
     update[field] = body[field];
   }
+  if (body.expiryDate !== undefined) {
+    if (body.expiryDate === "" || body.expiryDate === null) {
+      update.expiryDate = null;
+    } else {
+      const date = new Date(`${String(body.expiryDate).slice(0, 10)}T23:59:59+05:30`);
+      if (Number.isNaN(date.getTime())) return { error: "Enter a valid expiry date." };
+      update.expiryDate = date;
+    }
+  }
+  if (body.gstRate !== undefined && body.gstRate !== "") {
+    const rate = Number(body.gstRate);
+    if (![0, 5, 12, 18, 28].includes(rate)) return { error: "GST rate must be 0, 5, 12, 18 or 28 percent." };
+    update.gstRate = rate;
+  }
   if (body.image !== undefined) {
     const imageError = validateProductImage(body.image);
     if (imageError) return { error: imageError };
@@ -47,13 +61,22 @@ const readMedicineFields = (body, { requireAll }) => {
   return { update };
 };
 
+export const EXPIRY_WARNING_DAYS = 30;
+
 export const getInventory = async (req, res, next) => {
   try {
     const medicines = await Medicine.find({ pharmacy: req.pharmacy._id })
       .sort({ isActive: -1, name: 1 })
       .limit(500)
       .lean();
-    return res.json({ count: medicines.length, medicines });
+    const now = Date.now();
+    const soon = now + EXPIRY_WARNING_DAYS * 86_400_000;
+    const expiry = {
+      expired: medicines.filter((item) => item.expiryDate && new Date(item.expiryDate).getTime() <= now).length,
+      expiringSoon: medicines.filter((item) => item.expiryDate && new Date(item.expiryDate).getTime() > now && new Date(item.expiryDate).getTime() <= soon).length,
+      warningDays: EXPIRY_WARNING_DAYS,
+    };
+    return res.json({ count: medicines.length, medicines, expiry });
   } catch (error) {
     return next(error);
   }

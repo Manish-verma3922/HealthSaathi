@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { FlatList, RefreshControl, StyleSheet, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { MapPinOff, Pill, ShoppingBag } from "lucide-react-native";
+import VoiceSearchButton from "@/components/search/VoiceSearchButton";
 import { ChipRow, EmptyState, ErrorState, HeaderIconButton, LoadingState, Notice, ScreenHeader, SearchBar } from "@/components/ui";
 import CartBar from "@/components/patient/CartBar";
 import LocationBar from "@/components/patient/LocationBar";
@@ -18,6 +19,8 @@ const MedicinesScreen = () => {
   const { itemCount } = useCart();
   const [search, setSearch] = useState(typeof params.search === "string" ? params.search : "");
   const [category, setCategory] = useState("All");
+  // A spoken search replaces the box's text, so the box is re-created with it.
+  const [voiceKey, setVoiceKey] = useState(0);
 
   const { data: categoryData } = useApi("/medicines/categories", { auth: false });
   const query = useMemo(() => {
@@ -56,8 +59,9 @@ const MedicinesScreen = () => {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={palette.indigo[600]} />}
         ListHeaderComponent={(
           <View style={styles.header}>
-            <View style={styles.pad}>
-              <SearchBar value={search} onChangeText={setSearch} placeholder="Search medicines, brands…" />
+            <View style={[styles.pad, styles.searchRow]}>
+              <SearchBar key={voiceKey} value={search} onChangeText={setSearch} placeholder="Search medicines, brands, बुखार…" style={styles.flexOne} />
+              <VoiceSearchButton onResult={(text) => { setSearch(text); setVoiceKey((key) => key + 1); }} />
             </View>
             <ChipRow options={categories} value={category} onChange={setCategory} />
             {!location ? (
@@ -83,6 +87,8 @@ const MedicinesScreen = () => {
 };
 
 const styles = StyleSheet.create({
+  searchRow: { flexDirection: "row", alignItems: "center", gap: 8 },
+  flexOne: { flex: 1 },
   flex: { flex: 1 },
   list: { paddingBottom: 190 },
   header: { gap: 12, paddingVertical: 14 },

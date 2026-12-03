@@ -17,6 +17,7 @@ import { useAuth } from "../context/useAuth";
 import { usePolling } from "../hooks/usePolling";
 import { readFileForUpload } from "../utils/readFileForUpload";
 import { api } from "../api/client";
+import { alertDialog, confirmDialog, promptDialog } from "../components/ui/dialog.js";
 
 const LOCATION_SEND_MS = 10_000;
 const inputClass = "mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm";
@@ -95,7 +96,7 @@ const OfferCard = ({ offer, token, onDone }) => {
     try {
       await api.post(`/ambulance-partner/offers/${offer._id}/${action}`, { vehicleId: offer.offeredVehicle }, { token });
     } catch (error) {
-      window.alert(error.message);
+      await alertDialog({ title: "Couldn't update the offer", message: error.message });
     }
     setBusy(false);
     onDone();
@@ -188,9 +189,9 @@ const ActiveTrip = ({ trip, vehicle, token, onDone }) => {
         )}
         <div className="flex flex-wrap gap-2">
           {["accepted", "arrived"].includes(trip.status) && (
-            <button type="button" onClick={() => window.confirm("Release this trip to another ambulance? This is recorded.") && act("/cancel")} className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700">I can't make it</button>
+            <button type="button" onClick={async () => (await confirmDialog({ title: "Release this trip?", message: "It will go to another ambulance. This is recorded.", confirmLabel: "Release trip" })) && act("/cancel")} className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700">I can't make it</button>
           )}
-          <button type="button" onClick={() => { const text = window.prompt("What is the problem?"); if (text !== null) act("/safety", { message: text || "Crew needs help" }); }} className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 px-4 py-2 text-sm font-semibold text-red-700">
+          <button type="button" onClick={async () => { const text = await promptDialog({ title: "Safety alert", message: "What is the problem?", confirmLabel: "Send alert", tone: "danger" }); if (text !== null) act("/safety", { message: text || "Crew needs help" }); }} className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 px-4 py-2 text-sm font-semibold text-red-700">
             <ShieldAlert size={15} /> Safety alert
           </button>
         </div>
@@ -333,7 +334,7 @@ const AmbulancePartner = () => {
   const locationError = useVehicleLocation(onlineVehicle?._id, token, testPin);
   useScreenOn(Boolean(onlineVehicle));
   const recordCash = async (trip) => {
-    if (!window.confirm(`Did ${trip.patientName} pay ${rupees(trip.fare?.final)} in cash?`)) return;
+    if (!(await confirmDialog({ title: "Cash received?", message: `Did ${trip.patientName} pay ${rupees(trip.fare?.final)} in cash?`, confirmLabel: "Yes, received", tone: "default" }))) return;
     try {
       const result = await api.patch(`/ambulance-partner/trips/${trip._id}/cash`, undefined, { token });
       setNotice(result.message);
@@ -360,7 +361,8 @@ const AmbulancePartner = () => {
         {error && <p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-800">{error}</p>}
         {data && !data.profile?.isApproved && (
           <p className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-            Your provider account is waiting for verification. Add your ambulances and upload their documents meanwhile.
+            Your provider account is waiting for verification. Add your ambulances and upload their documents meanwhile,
+            and upload your agency / registration certificate from your <a href="/profile" className="font-semibold underline">Profile</a> page.
           </p>
         )}
 

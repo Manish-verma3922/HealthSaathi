@@ -1,7 +1,9 @@
 import mongoose from "mongoose";
 import DoctorProfile from "../models/DoctorProfile.js";
 import { withAvailableNow } from "../utils/instant.js";
-import Medicine from "../models/Medicine.js";
+import Medicine, { notExpired } from "../models/Medicine.js";
+import { expandSearch } from "../utils/searchTerms.js";
+import { findCheaperListings, marketBrands } from "../utils/generics.js";
 import Pharmacy from "../models/Pharmacy.js";
 import PilotStation from "../models/PilotStation.js";
 import { distanceFrom, distanceInKm, getCoordinates } from "../utils/geo.js";
@@ -88,13 +90,16 @@ export const getMedicines = async (req, res, next) => {
     const coordinates = getCoordinates(req.query);
     if (coordinates === false) return invalidCoordinates(res);
 
-    const filter = { isActive: true };
+    // Expired stock is never shown to patients.
+    const filter = { isActive: true, $and: [notExpired()] };
     const search = queryText(req.query.search);
     const category = queryText(req.query.category);
     const storeId = queryText(req.query.storeId);
     if (search) {
-      const safe = new RegExp(escapeRegex(search.slice(0, 80)), "i");
-      filter.$or = [{ name: safe }, { brand: safe }, { category: safe }];
+      // "बुखार की दवा" / "sir dard ki goli" also search for "fever", "paracetamol"…
+      const terms = expandSearch(search.slice(0, 80));
+      const patterns = terms.map((term) => new RegExp(escapeRegex(term), "i"));
+      filter.$and.push({ $or: patterns.flatMap((safe) => [{ name: safe }, { brand: safe }, { category: safe }, { composition: safe }]) });
     }
     if (category && category !== "All") filter.category = category;
     if (storeId) {
@@ -144,7 +149,7 @@ export const getMedicine = async (req, res, next) => {
     const coordinates = getCoordinates(req.query);
     if (coordinates === false) return invalidCoordinates(res);
 
-    const medicine = await Medicine.findOne({ _id: req.params.medicineId, isActive: true })
+    const medicine = await Medicine.findOne({ _id: req.params.medicineId, isActive: true, ...notExpired() })
       .populate("pharmacy", PHARMACY_FIELDS)
       .lean();
     if (!medicine) return res.status(404).json({ message: "Medicine was not found." });
@@ -175,7 +180,7 @@ export const getMedicineAvailability = async (req, res, next) => {
     if (coordinates && !area) return undefined;
 
     const sameName = new RegExp(`^${escapeRegex(medicine.name)}$`, "i");
-    const listings = await Medicine.find({ name: sameName, isActive: true, stockQuantity: { $gt: 0 } })
+    const listings = await Medicine.find({ name: sameName, isActive: true, stockQuantity: { $gt: 0 }, ...notExpired() })
       .select("name price originalPrice stockQuantity prescriptionRequired pharmacy")
       .populate({ path: "pharmacy", select: PHARMACY_FIELDS, match: { isActive: true } })
       .limit(100)
@@ -195,9 +200,63 @@ export const getMedicineAvailability = async (req, res, next) => {
   }
 };
 
+// Cheaper medicines with the same salt and strength. Nearby ones (in the visitor's service area)
+// come first; the cheapest brands sold in India are added for information.
+export const getMedicineAlternatives = async (req, res, next) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.medicineId)) {
+      return res.status(400).json({ message: "Medicine identifier is invalid." });
+    }
+    const coordinates = getCoordinates(req.query);
+    if (coordinates === false) return invalidCoordinates(res);
+    const medicine = await Medicine.findOne({ _id: req.params.medicineId, isActive: true })
+      .select("name price composition compositionKey pharmacy").lean();
+    if (!medicine) return res.status(404).json({ message: "Medicine was not found." });
+    const area = coordinates ? await findServiceArea(coordinates) : null;
+    const { compositionKey, composition, listings } = await findCheaperListings(medicine, { limit: 10 });
+    const nearby = listings
+      .filter((listing) => !area || inArea(area, listing.pharmacy))
+      .map((listing) => ({
+        ...listing,
+        image: mediaUrl(req, "medicine", listing._id, listing.image),
+        distance: distanceFrom(coordinates, listing.pharmacy),
+        samePharmacy: String(listing.pharmacy._id) === String(medicine.pharmacy),
+      }))
+      .sort((a, b) => Number(b.samePharmacy) - Number(a.samePharmacy) || a.price - b.price)
+      .slice(0, 5);
+    return res.json({
+      composition: composition || medicine.composition || "",
+      alternatives: nearby,
+      marketBrands: await marketBrands(compositionKey),
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+// For the cart: { medicineIds: [...] } → the best cheaper swap from the same pharmacy for each.
+export const getCartAlternatives = async (req, res, next) => {
+  try {
+    const ids = Array.isArray(req.body?.medicineIds) ? req.body.medicineIds.filter((id) => mongoose.isValidObjectId(id)).slice(0, 20) : [];
+    const medicines = await Medicine.find({ _id: { $in: ids }, isActive: true })
+      .select("name price composition compositionKey pharmacy").lean();
+    const swaps = {};
+    for (const medicine of medicines) {
+      const { listings } = await findCheaperListings(medicine, { pharmacyId: medicine.pharmacy, limit: 1 });
+      if (listings[0]) {
+        const { pharmacy, ...best } = listings[0];
+        swaps[medicine._id] = { ...best, image: mediaUrl(req, "medicine", best._id, best.image), pharmacy: pharmacy._id };
+      }
+    }
+    return res.json({ swaps });
+  } catch (error) {
+    return next(error);
+  }
+};
+
 export const getCategories = async (_req, res, next) => {
   try {
-    const categories = await Medicine.distinct("category", { isActive: true });
+    const categories = await Medicine.distinct("category", { isActive: true, ...notExpired() });
     return res.json({ categories: categories.sort((a, b) => a.localeCompare(b)) });
   } catch (error) {
     return next(error);

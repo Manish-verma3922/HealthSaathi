@@ -13,6 +13,7 @@ import { useRealtimeRoom } from "../realtime/useRealtime";
 import { api } from "../api/client";
 import PageHeader from "../components/PageHeader";
 import { Bike as HeaderIcon } from "lucide-react";
+import LoadingSkeleton from "../components/ui/LoadingSkeleton.jsx";
 
 const ACTIVE_STATUSES = ["requested", "accepted", "assigned", "picked_up"];
 
@@ -46,7 +47,7 @@ const TrackOrder = () => {
               <p role="alert" className="mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-900">{error}</p>
             )}
             {!order ? (
-              !error && <p role="status" className="mt-10 text-center text-slate-600">Loading order tracking...</p>
+              !error && <LoadingSkeleton label="Loading order tracking..." />
             ) : (
               <>
                 <PageHeader

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { AlertTriangle, CalendarDays, Download, FileText, HeartPulse, Pencil, Trash2, Upload } from "lucide-react";
+import { AlertTriangle, CalendarDays, Download, Eye, FileText, HeartPulse, Pencil, Trash2, Upload } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import SignInRequired from "../components/account/SignInRequired";
@@ -13,6 +13,8 @@ import { openProtectedFile } from "../utils/openProtectedFile";
 import { readFileForUpload } from "../utils/readFileForUpload";
 import PageHeader from "../components/PageHeader";
 import { HeartPulse as HeaderIcon } from "lucide-react";
+import { confirmDialog } from "../components/ui/dialog.js";
+import LoadingSkeleton from "../components/ui/LoadingSkeleton.jsx";
 
 const formatDate = (value) => new Date(value).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 const fieldClass = "mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-normal";
@@ -26,6 +28,54 @@ const Section = ({ title, icon: Icon, action, children }) => (
     <div className="mt-4">{children}</div>
   </section>
 );
+
+const ACCESS_TEXT = {
+  "health_profile.view": "viewed your health profile and reports list",
+  "medical_record.view": "opened one of your reports",
+  "prescription.view": "opened a prescription",
+  "consultation_file.view": "opened a file you shared in a consultation",
+  "lab_report.view": "opened a lab report",
+};
+const ROLE_TEXT = { doctor: "Doctor", medical_store: "Pharmacy", lab_partner: "Lab", admin: "Health Saathi admin" };
+
+// Everyone (doctors, pharmacies, admins) who opened this patient's health data.
+const AccessLog = ({ token }) => {
+  const [entries, setEntries] = useState(null);
+  const [isOpen, setIsOpen] = useState(false);
+  useEffect(() => {
+    if (!isOpen || entries) return undefined;
+    const controller = new AbortController();
+    api.get("/health-records/access-log", { token, signal: controller.signal })
+      .then((result) => setEntries(result.entries))
+      .catch((error) => error.name !== "AbortError" && setEntries([]));
+    return () => controller.abort();
+  }, [isOpen, entries, token]);
+
+  return (
+    <Section
+      title="Who viewed my data"
+      icon={Eye}
+      action={<button type="button" onClick={() => setIsOpen((value) => !value)} className="text-sm font-semibold text-blue-700">{isOpen ? "Hide" : "Show"}</button>}
+    >
+      {!isOpen ? (
+        <p className="text-sm text-slate-500">Every time a doctor, pharmacy or admin opens your health data, it is recorded here.</p>
+      ) : entries === null ? (
+        <LoadingSkeleton label="Loading…" />
+      ) : entries.length === 0 ? (
+        <p className="text-sm text-slate-500">Nobody else has opened your health data yet.</p>
+      ) : (
+        <ul className="divide-y divide-slate-100 text-sm">
+          {entries.map((entry) => (
+            <li key={entry._id} className="flex flex-wrap justify-between gap-2 py-2">
+              <span className="text-slate-800"><strong>{entry.by.name}</strong> ({ROLE_TEXT[entry.by.role] ?? entry.by.role}) {ACCESS_TEXT[entry.action] ?? "opened your data"}</span>
+              <span className="text-slate-500">{new Date(entry.createdAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Section>
+  );
+};
 
 // Blood group, measurements, allergies, conditions, medicines and (for the account holder) the emergency contact.
 const HealthProfileForm = ({ person, onSave, onCancel, busy }) => {
@@ -208,8 +258,8 @@ const HealthRecords = () => {
     return result;
   });
   const upload = (body) => run(() => api.post("/health-records/records", { ...body, member: memberId || undefined }, { token }));
-  const removeRecord = (record) => {
-    if (window.confirm(`Delete "${record.title}"?`)) run(() => api.delete(`/health-records/records/${record._id}`, { token }));
+  const removeRecord = async (record) => {
+    if (await confirmDialog({ title: `Delete "${record.title}"?`, message: "This report will be removed from your health records.", confirmLabel: "Delete" })) run(() => api.delete(`/health-records/records/${record._id}`, { token }));
   };
   const open = (path) => openProtectedFile(path, token).catch((openError) => setError(openError.message));
 
@@ -252,7 +302,7 @@ const HealthRecords = () => {
             {error && <p role="alert" className="mt-6 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-900">{error}</p>}
 
             {!data ? (
-              !error && <p role="status" className="mt-10 text-center text-slate-500">Loading health records…</p>
+              !error && <LoadingSkeleton label="Loading health records…" />
             ) : (
               <div className="mt-6 space-y-6">
                 <Section
@@ -351,6 +401,7 @@ const HealthRecords = () => {
                     </ol>
                   )}
                 </Section>
+                <AccessLog token={token} />
               </div>
             )}
           </>

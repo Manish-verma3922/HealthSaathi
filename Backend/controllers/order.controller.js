@@ -4,12 +4,16 @@ import Medicine from "../models/Medicine.js";
 import Pharmacy from "../models/Pharmacy.js";
 import PilotStation from "../models/PilotStation.js";
 import Order from "../models/Order.js";
-import Prescription from "../models/Prescription.js";
+import Prescription, { prescriptionExpiry, prescriptionMaxOrders } from "../models/Prescription.js";
 import { getCoordinates } from "../utils/geo.js";
 import { findServiceArea } from "../utils/serviceArea.js";
 import { adjustStock, reserveStock } from "../utils/stock.js";
 import { buildTracking } from "../utils/tracking.js";
-import { PAYMENT_WINDOW_MS, markOnlineOrderPaid, refundIfPaid } from "../utils/payments.js";
+import { PAYMENT_WINDOW_MS, markOnlineOrderPaid, refundIfPaid, releaseOrderExtras, releasePrescriptionUse } from "../utils/payments.js";
+import { checkCoupon, redeemCoupon, releaseCoupon } from "../utils/coupons.js";
+import { payFromWallet, walletBalance } from "../utils/wallet.js";
+
+const money = (value) => Math.round(value * 100) / 100;
 import { inBackground, notifyNewOrder, notifyOrderCancelledByCustomer } from "../utils/notify.js";
 import { resolvePerson } from "../utils/health.js";
 import {
@@ -46,7 +50,7 @@ export const createOrder = async (req, res, next) => {
     const { items, delivery, memberId } = req.body || {};
     const person = await resolvePerson(req.user, memberId);
     if (person.error) return res.status(person.status).json({ message: person.error });
-    const paymentMethod = req.body?.paymentMethod ?? "cod";
+    let paymentMethod = req.body?.paymentMethod ?? "cod";
     if (!["cod", "online"].includes(paymentMethod)) {
       return res.status(400).json({ message: "Choose cash on delivery or online payment." });
     }
@@ -85,6 +89,9 @@ export const createOrder = async (req, res, next) => {
       if (medicine.stockQuantity < item.quantity) {
         return res.status(409).json({ message: `${medicine.name} does not have enough stock.` });
       }
+      if (medicine.expiryDate && medicine.expiryDate <= new Date()) {
+        return res.status(409).json({ message: `${medicine.name} is out of date at this pharmacy. Remove it from your cart.` });
+      }
     }
 
     // Prescription medicines need the patient’s own uploaded prescription.
@@ -93,10 +100,16 @@ export const createOrder = async (req, res, next) => {
     if (needsPrescription) {
       const prescriptionId = req.body?.prescriptionId;
       prescription = mongoose.isValidObjectId(prescriptionId)
-        ? await Prescription.findOne({ _id: prescriptionId, patient: req.user._id }).select("_id").lean()
+        ? await Prescription.findOne({ _id: prescriptionId, patient: req.user._id }).select("_id validUntil createdAt ordersPlaced").lean()
         : null;
       if (!prescription) {
         return res.status(422).json({ message: "Upload your prescription to order prescription medicines." });
+      }
+      if (prescriptionExpiry(prescription) <= new Date()) {
+        return res.status(422).json({ message: "This prescription has expired. Upload a recent prescription from your doctor." });
+      }
+      if ((prescription.ordersPlaced ?? 0) >= prescriptionMaxOrders()) {
+        return res.status(422).json({ message: "This prescription has already been used for the most orders allowed. Upload a new prescription." });
       }
     }
 
@@ -170,11 +183,25 @@ export const createOrder = async (req, res, next) => {
         quantity,
         unitPrice: medicine.price,
         lineTotal: medicine.price * quantity,
+        gstRate: medicine.gstRate ?? 12,
       };
     });
     const subtotal = orderItems.reduce((total, item) => total + item.lineTotal, 0);
     const deliveryFee = deliveryFeeFor(subtotal);
-    const total = subtotal + deliveryFee;
+
+    // Offer code, then wallet money; what is left is paid online or in cash.
+    let coupon = null;
+    let discount = 0;
+    if (typeof req.body?.couponCode === "string" && req.body.couponCode.trim()) {
+      const checked = await checkCoupon({ code: req.body.couponCode, userId: req.user._id, subtotal });
+      if (checked.error) return res.status(422).json({ message: checked.error });
+      ({ coupon, discount } = checked);
+    }
+    const beforeWallet = money(subtotal + deliveryFee - discount);
+    const walletUsed = req.body?.useWallet === true ? money(Math.min(await walletBalance(req.user._id), beforeWallet)) : 0;
+    const total = money(beforeWallet - walletUsed);
+    // Nothing left to pay: no online payment is needed.
+    if (total <= 0) paymentMethod = "cod";
     const shortLine = await reserveStock(orderItems);
     if (shortLine) {
       return res.status(409).json({ message: `${shortLine.name} just ran out of stock. Please reduce the quantity.` });
@@ -187,6 +214,9 @@ export const createOrder = async (req, res, next) => {
       items: orderItems,
       subtotal,
       deliveryFee,
+      couponCode: coupon?.code ?? "",
+      discount,
+      walletUsed,
       total,
       delivery: normalizedDelivery,
       // Online orders wait for payment before the pharmacy sees them.
@@ -202,6 +232,16 @@ export const createOrder = async (req, res, next) => {
       throw error;
     });
 
+    // Take the coupon use and wallet money now; undo the order if either was used up meanwhile.
+    const couponOk = !coupon || await redeemCoupon({ coupon, userId: req.user._id, orderId: created._id, amount: discount });
+    const walletOk = couponOk && await payFromWallet({ userId: req.user._id, orderId: created._id, amount: walletUsed });
+    if (!couponOk || !walletOk) {
+      if (couponOk && coupon) await releaseCoupon(created._id);
+      await Order.updateOne({ _id: created._id }, { $set: { status: "cancelled", rejectionReason: "Coupon or wallet could not be applied." } });
+      await adjustStock(orderItems, 1);
+      return res.status(409).json({ message: !couponOk ? "This coupon was just used up. Try again without it." : "Your wallet balance changed. Please try again." });
+    }
+
     if (paymentMethod === "online") {
       try {
         const razorpayOrder = await createPaymentOrder({
@@ -216,11 +256,13 @@ export const createOrder = async (req, res, next) => {
         created.rejectionReason = "Online payment could not be started.";
         await created.save();
         await adjustStock(orderItems, 1);
+        await releaseOrderExtras(created);
         console.error("Razorpay order creation failed:", error.message);
         return res.status(502).json({ message: "Online payment could not be started. Please try again or choose cash on delivery." });
       }
     }
 
+    if (prescription) await Prescription.updateOne({ _id: prescription._id }, { $inc: { ordersPlaced: 1 } });
     if (paymentMethod === "cod") inBackground(notifyNewOrder(created));
     const order = await Order.findById(created._id).select("+deliveryCode").populate("pharmacy", PHARMACY_FIELDS);
     return res.status(201).json({
@@ -290,6 +332,8 @@ export const cancelMyOrder = async (req, res, next) => {
       return res.status(409).json({ message: "Orders can be cancelled only before the pharmacy accepts them." });
     }
     await adjustStock(order.items, 1);
+    await releasePrescriptionUse(order.prescription);
+    await releaseOrderExtras(order);
     await refundIfPaid(order);
     // The pharmacy only knew about orders that had reached it (cash orders, or paid online ones).
     if (order.paymentMethod === "cod" || order.paymentStatus !== "unpaid") inBackground(notifyOrderCancelledByCustomer(order));

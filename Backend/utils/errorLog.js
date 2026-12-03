@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 import ErrorLog from "../models/ErrorLog.js";
 import User from "../models/User.js";
 import { notify } from "./notify.js";
+import { sendAlert } from "./alerts.js";
 
 const clip = (value, max) => (typeof value === "string" ? value.slice(0, max) : "");
 
@@ -43,6 +44,10 @@ export const recordError = async ({ source, error, message, stack, where = "", s
       },
       { upsert: true, returnDocument: "after", includeResultMetadata: true },
     );
+    // Server errors are also emailed to ALERT_EMAIL (each kind at most once per ALERT_REPEAT_MINUTES).
+    if (source === "server") {
+      sendAlert({ key: fingerprint, subject: `Server error: ${text.slice(0, 80)}`, lines: [where ? `Where: ${where}` : "", text].filter(Boolean) });
+    }
     if (!result.lastErrorObject?.updatedExisting) {
       const admins = await User.find({ role: "admin", isActive: true }).select("_id").lean();
       await notify(admins.map((admin) => admin._id), {

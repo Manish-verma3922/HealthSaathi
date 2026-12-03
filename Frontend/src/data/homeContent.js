@@ -1,4 +1,7 @@
 import {
+  AlarmClock,
+  HeartHandshake,
+  ScrollText,
   Activity,
   Baby,
   Bot,
@@ -18,7 +21,9 @@ import {
   TrainFront,
   Truck,
   Users,
+  Syringe,
   Video,
+  Wallet,
 } from "lucide-react";
 
 export const medicineCategories = [
@@ -70,6 +75,30 @@ export const serviceHighlights = [
     color: "rose",
   },
   {
+    title: "Nursing & physiotherapy at home",
+    description: "Nurse visits, injections, dressing, physiotherapy and elder care at your home.",
+    icon: HeartHandshake,
+    href: "/home-care",
+    label: "Book care",
+    color: "rose",
+  },
+  {
+    title: "Medicine reminders",
+    description: "Get a notification for every dose, and a reminder to reorder before you run out.",
+    icon: AlarmClock,
+    href: "/reminders",
+    label: "Set reminders",
+    color: "indigo",
+  },
+  {
+    title: "Send prescription, get medicines",
+    description: "Just upload the doctor's parchi. The pharmacist makes your cart and sends the price.",
+    icon: ScrollText,
+    href: "/rx-requests",
+    label: "Upload prescription",
+    color: "teal",
+  },
+  {
     title: "AI health assistant",
     description: "Describe your symptoms in Hindi or English and get guidance on what to do next.",
     icon: Bot,
@@ -100,6 +129,30 @@ export const serviceHighlights = [
     href: "/family",
     label: "Add family",
     color: "rose",
+  },
+  {
+    title: "BP & sugar tracker",
+    description: "Note BP, sugar, weight and oxygen readings and see the trend over months.",
+    icon: Activity,
+    href: "/vitals",
+    label: "Track vitals",
+    color: "rose",
+  },
+  {
+    title: "Child vaccinations",
+    description: "Full vaccine schedule for your children with reminders before every due date.",
+    icon: Syringe,
+    href: "/vaccinations",
+    label: "See schedule",
+    color: "emerald",
+  },
+  {
+    title: "Wallet, coupons & refer",
+    description: "Cashback on orders, offer coupons at checkout, and credit for every friend you refer.",
+    icon: Wallet,
+    href: "/wallet",
+    label: "Open wallet",
+    color: "indigo",
   },
 ];
 

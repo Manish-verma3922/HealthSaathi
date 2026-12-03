@@ -1,3 +1,4 @@
+import { CartSwap, useCartSwaps } from "@/components/patient/CheaperOptions";
 import { Alert, ScrollView, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { ArrowRight, FileText, ShoppingBag, Store, Trash2 } from "lucide-react-native";
@@ -18,6 +19,7 @@ const CartScreen = () => {
   const router = useRouter();
   const { user } = useAuth();
   const { items, setQuantity, removeItem, clearCart, subtotal, storeName, needsPrescription } = useCart();
+  const swaps = useCartSwaps(items);
   const { data: config } = useApi("/payments/config", { auth: false });
   const fee = deliveryFeeFor(subtotal, config?.delivery);
 
@@ -78,6 +80,7 @@ const CartScreen = () => {
               <AppText style={styles.price}>{rupees(item.price * item.quantity)}</AppText>
               <QuantityStepper value={item.quantity} max={Math.min(20, item.stockQuantity ?? 20)} onChange={(next) => setQuantity(item.id, next)} />
             </View>
+            <CartSwap item={item} swap={swaps[item.id]} />
           </Card>
         ))}
 

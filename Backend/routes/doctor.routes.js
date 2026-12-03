@@ -9,6 +9,8 @@ import {
   rejectAppointment,
   setMyAvailability,
   setInstantAvailability,
+  getMyQueue,
+  moveMyQueue,
 } from "../controllers/doctor.controller.js";
 import { requireAuth, requireRole } from "../middleware/auth.js";
 
@@ -22,5 +24,7 @@ router.patch("/appointments/:appointmentId/confirm", confirmAppointment);
 router.patch("/appointments/:appointmentId/reject", rejectAppointment);
 router.patch("/appointments/:appointmentId/cancel", cancelConfirmedAppointment);
 router.patch("/appointments/:appointmentId/complete", completeAppointment);
+router.get("/queue", getMyQueue);
+router.patch("/queue", moveMyQueue);
 
 export default router;

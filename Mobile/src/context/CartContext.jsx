@@ -67,6 +67,9 @@ export const CartProvider = ({ children }) => {
 
   const removeItem = useCallback((id) => save(items.filter((line) => line.id !== id)), [items, save]);
   const clearCart = useCallback(() => save([]), [save]);
+  // Replaces the whole cart, e.g. with a pharmacy's price list: lines are cart items with `quantity`.
+  const replaceItems = useCallback((lines) => save(lines.filter((line) => line.inStock && line.quantity > 0)
+    .map((line) => ({ ...line, quantity: Math.min(line.quantity, MAX_QUANTITY, line.stockQuantity ?? MAX_QUANTITY) }))), [save]);
   const quantityOf = useCallback((id) => items.find((line) => line.id === id)?.quantity ?? 0, [items]);
 
   const value = useMemo(() => ({
@@ -75,13 +78,14 @@ export const CartProvider = ({ children }) => {
     setQuantity,
     removeItem,
     clearCart,
+    replaceItems,
     quantityOf,
     itemCount: items.reduce((total, line) => total + line.quantity, 0),
     subtotal: items.reduce((total, line) => total + line.price * line.quantity, 0),
     storeId: items[0]?.storeId ?? null,
     storeName: items[0]?.storeName ?? null,
     needsPrescription: items.some((line) => line.prescriptionRequired),
-  }), [items, addItem, setQuantity, removeItem, clearCart, quantityOf]);
+  }), [items, addItem, setQuantity, removeItem, clearCart, replaceItems, quantityOf]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 };

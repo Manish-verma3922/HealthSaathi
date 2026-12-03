@@ -1,12 +1,32 @@
+import { createHmac, timingSafeEqual } from "node:crypto";
+import jwt from "jsonwebtoken";
 import mongoose from "mongoose";
 import User from "../models/User.js";
-import { createAccessToken, validateCredentials } from "../utils/auth.js";
+import OtpCode from "../models/OtpCode.js";
+import { validateCredentials } from "../utils/auth.js";
 import { checkAdminCode, generateAdminCode, hashAdminCode } from "../utils/adminCode.js";
+import { issueSession } from "../utils/sessions.js";
+import { OTP_MAX_ATTEMPTS, OTP_TTL_MS, generateOtp } from "../utils/otp.js";
+import { renderEmail, sendEmail } from "../utils/email.js";
 
 const ADMIN_FIELDS = "fullName email mobile isActive isOwner createdBy createdAt";
 const BAD_LOGIN = "The email, password or admin access code is not valid.";
 
 // ---------- Admin sign-in (email + password + access code) ----------
+
+// After the password and access code, admins also enter a code emailed to them, so a leaked
+// password + code alone is not enough. ADMIN_LOGIN_OTP=off turns this step off.
+export const isAdminOtpRequired = () => {
+  const setting = String(process.env.ADMIN_LOGIN_OTP ?? "").trim().toLowerCase();
+  if (["off", "false", "0"].includes(setting)) return false;
+  if (["on", "true", "email", "1"].includes(setting)) return true;
+  return process.env.NODE_ENV !== "test";
+};
+
+const OTP_CHANNEL = "admin_login";
+const hashLoginCode = (userId, code) =>
+  createHmac("sha256", process.env.JWT_SECRET).update(`${OTP_CHANNEL}:${userId}:${code}`).digest("hex");
+const maskEmail = (email) => email.replace(/^(.{2})[^@]*(@.*)$/, "$1***$2");
 
 export const adminLogin = async (req, res, next) => {
   try {
@@ -22,7 +42,69 @@ export const adminLogin = async (req, res, next) => {
     if (!user || !user.isActive || !passwordOk || !codeOk) {
       return res.status(401).json({ message: BAD_LOGIN });
     }
-    return res.json({ message: "Login successful.", token: createAccessToken(user), user: user.toJSON() });
+    if (!isAdminOtpRequired()) {
+      return res.json({ message: "Login successful.", ...(await issueSession(user, req)), user: user.toJSON() });
+    }
+
+    const code = generateOtp();
+    const now = new Date();
+    await OtpCode.findOneAndUpdate(
+      { channel: OTP_CHANNEL, target: String(user._id) },
+      {
+        $set: { codeHash: hashLoginCode(user._id, code), expiresAt: new Date(now.getTime() + OTP_TTL_MS), attempts: 0, lastSentAt: now, windowStartedAt: now },
+        $inc: { sentInWindow: 1 },
+      },
+      { upsert: true },
+    );
+    const { html, text } = renderEmail({
+      heading: "Your admin sign-in code",
+      paragraphs: [
+        `Hi ${user.fullName}, use this code to finish signing in to the Health Saathi admin panel:`,
+        code,
+        "It expires in 10 minutes.",
+      ],
+      footer: "If this was not you, someone knows your password and access code. Change them immediately.",
+    });
+    await sendEmail({ to: user.email, subject: `${code} is your Health Saathi admin sign-in code`, html, text });
+    const challenge = jwt.sign({ purpose: "admin-login", sub: String(user._id) }, process.env.JWT_SECRET, { expiresIn: "10m" });
+    return res.json({
+      message: `We emailed a 6-digit code to ${maskEmail(user.email)}.`,
+      otpRequired: true,
+      challenge,
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+// Second step: { challenge, code }.
+export const verifyAdminLogin = async (req, res, next) => {
+  try {
+    const { challenge, code } = req.body || {};
+    let payload;
+    try {
+      payload = jwt.verify(String(challenge || ""), process.env.JWT_SECRET);
+    } catch {
+      return res.status(401).json({ message: "This sign-in has expired. Please start again." });
+    }
+    if (payload.purpose !== "admin-login" || !/^\d{6}$/.test(String(code || ""))) {
+      return res.status(400).json({ message: "Enter the 6-digit code from your email." });
+    }
+    const saved = await OtpCode.findOne({ channel: OTP_CHANNEL, target: payload.sub });
+    if (!saved || saved.expiresAt <= new Date() || saved.attempts >= OTP_MAX_ATTEMPTS) {
+      return res.status(401).json({ message: "This code has expired. Please sign in again." });
+    }
+    const expected = Buffer.from(saved.codeHash);
+    const actual = Buffer.from(hashLoginCode(payload.sub, String(code)));
+    if (expected.length !== actual.length || !timingSafeEqual(expected, actual)) {
+      saved.attempts += 1;
+      await saved.save();
+      return res.status(401).json({ message: "The code is not correct." });
+    }
+    await OtpCode.deleteOne({ _id: saved._id });
+    const user = await User.findOne({ _id: payload.sub, role: "admin" }).select("+tokenVersion");
+    if (!user?.isActive) return res.status(401).json({ message: BAD_LOGIN });
+    return res.json({ message: "Login successful.", ...(await issueSession(user, req)), user: user.toJSON() });
   } catch (error) {
     return next(error);
   }

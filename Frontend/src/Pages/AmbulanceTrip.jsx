@@ -11,6 +11,8 @@ import { usePolling } from "../hooks/usePolling";
 import { useRealtimeRoom } from "../realtime/useRealtime";
 import { api } from "../api/client";
 import { payAmbulanceFare } from "../utils/razorpayCheckout";
+import { confirmDialog, promptDialog } from "../components/ui/dialog.js";
+import LoadingSkeleton from "../components/ui/LoadingSkeleton.jsx";
 
 // While a trip is live the page refreshes every 5 seconds (slower when live updates are connected).
 const LIVE_REFRESH_MS = 5_000;
@@ -96,7 +98,7 @@ const ShareCard = ({ booking, token, onChange }) => {
 const SafetyCard = ({ booking, token, onChange }) => {
   const [notice, setNotice] = useState("");
   const raise = async () => {
-    const message = window.prompt("What is wrong? (e.g. wrong vehicle number, driver asking for more money, unsafe driving)");
+    const message = await promptDialog({ title: "Raise a safety alert", message: "What is wrong? (e.g. wrong vehicle number, driver asking for more money, unsafe driving)", confirmLabel: "Send alert", tone: "danger" });
     if (message === null) return;
     try {
       const result = await api.post(`/ambulance/bookings/${booking._id}/safety`, { message: message || "Help needed" }, { token });
@@ -135,7 +137,7 @@ const AmbulanceTrip = () => {
   }
 
   const cancel = async () => {
-    if (!window.confirm("Cancel this ambulance request?")) return;
+    if (!(await confirmDialog({ title: "Cancel this ambulance request?", message: "The ambulance will be told to stop coming.", confirmLabel: "Cancel request", cancelLabel: "Keep it" }))) return;
     try {
       const result = await api.post(`/ambulance/bookings/${bookingId}/cancel`, { reason: "Cancelled by patient" }, { token });
       setNotice(result.message);
@@ -161,7 +163,7 @@ const AmbulanceTrip = () => {
         <Link to="/ambulance" className="inline-flex items-center gap-1.5 text-sm font-semibold text-red-700"><ArrowLeft size={16} /> Ambulance</Link>
         <EmergencyNumbers compact className="mt-4" />
         {error && !booking && <p role="alert" className="mt-6 rounded-xl bg-red-50 p-4 text-sm text-red-800">{error}</p>}
-        {!booking && !error && <p role="status" className="mt-6 text-sm text-slate-500">Loading your ambulance…</p>}
+        {!booking && !error && <LoadingSkeleton label="Loading your ambulance…" />}
 
         {booking && (
           <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_22rem]">

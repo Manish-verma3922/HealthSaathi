@@ -1,13 +1,14 @@
 import { useState } from "react";
 import { Alert, FlatList, Linking, RefreshControl, StyleSheet, View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
-import { BadgeCheck, Ban, Mail, Phone, UserCheck } from "lucide-react-native";
+import { BadgeCheck, Ban, FileCheck2, FileWarning, Mail, Phone, UserCheck } from "lucide-react-native";
 import { AppText, Badge, Button, Card, EmptyState, ErrorState, LoadingState, Notice, ScreenHeader, SegmentedTabs } from "@/components/ui";
 import { api } from "@/api/client";
 import { useAuth } from "@/context/useAuth";
 import { useApi } from "@/hooks/useApi";
 import { gradients, palette, roleThemes } from "@/theme";
 import { formatDate, titleCase } from "@/utils/format";
+import { openProtectedFile } from "@/utils/files";
 
 // Approve / suspend doctors, delivery partners and ambulance providers (same actions as the website).
 const SOURCES = {
@@ -99,12 +100,29 @@ const AdminApprovalsScreen = () => {
               </View>
               {item.user?.email ? <View style={styles.meta}><Mail size={13} color={palette.slate[400]} /><AppText variant="small" color={palette.slate[600]}>{item.user.email}</AppText></View> : null}
               {item.user?.createdAt ? <AppText variant="caption" color={palette.slate[400]}>Registered {formatDate(item.user.createdAt)}</AppText> : null}
+              {item.license ? null : (
+                <View style={styles.meta}>
+                  <FileWarning size={13} color={palette.amber[500]} />
+                  <AppText variant="small" color={palette.amber[900]}>Licence document not uploaded yet</AppText>
+                </View>
+              )}
               <View style={styles.actions}>
                 {approved ? (
                   <Button title="Suspend" icon={Ban} size="sm" variant="secondary" fullWidth={false} loading={busy === String(item._id)} onPress={() => toggle(item, false)} />
                 ) : (
                   <Button title={source.approveLabel} icon={tab === "doctors" ? BadgeCheck : UserCheck} size="sm" gradient={gradients.teal} fullWidth={false} loading={busy === String(item._id)} onPress={() => toggle(item, true)} />
                 )}
+                {item.license && item.user?._id ? (
+                  <Button
+                    title="View licence"
+                    icon={FileCheck2}
+                    size="sm"
+                    variant="secondary"
+                    fullWidth={false}
+                    onPress={() => openProtectedFile(`/admin/users/${item.user._id}/license/file`, token, item.license.fileName)
+                      .catch((err) => setMessage({ tone: "error", text: err.message }))}
+                  />
+                ) : null}
                 {item.user?.mobile ? <Button title="Call" icon={Phone} size="sm" variant="secondary" fullWidth={false} onPress={() => Linking.openURL(`tel:${item.user.mobile}`)} /> : null}
               </View>
             </Card>

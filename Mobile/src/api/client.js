@@ -23,7 +23,25 @@ export const setUnauthorizedHandler = (handler) => {
   unauthorizedHandler = handler;
 };
 
+// Access tokens last about 15 minutes. AuthContext registers a function that swaps the saved
+// refresh token for a new access token; a request that gets a 401 is retried once with it.
+let tokenRefresher = null;
+export const setTokenRefresher = (refresher) => {
+  tokenRefresher = refresher;
+};
+
+// A fresh access token for `token` (or null when the session is over). Used by downloads too.
+export const renewToken = async (token) => (tokenRefresher ? tokenRefresher(token).catch(() => null) : null);
+
 export const apiRequest = async (path, { token, signal, ...options } = {}) => {
+  const first = await sendRequest(path, { token, signal, ...options });
+  if (first.status !== 401 || !token || !tokenRefresher) return finish(first, token);
+  const nextToken = await renewToken(token);
+  if (!nextToken || nextToken === token) return finish(first, token);
+  return finish(await sendRequest(path, { token: nextToken, signal, ...options }), nextToken);
+};
+
+const sendRequest = async (path, { token, signal, ...options } = {}) => {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
   const abortFromCaller = () => controller.abort();
@@ -55,7 +73,10 @@ export const apiRequest = async (path, { token, signal, ...options } = {}) => {
     clearTimeout(timer);
     signal?.removeEventListener?.("abort", abortFromCaller);
   }
+  return response;
+};
 
+const finish = async (response, token) => {
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) {
     // Only a request that carried a token can mean "your session ended";
@@ -84,4 +105,7 @@ export const api = {
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     }),
   delete: (path, options = {}) => apiRequest(path, { ...options, method: "DELETE" }),
+  // DELETE with a JSON body (e.g. a password to confirm).
+  deleteWithBody: (path, body, options = {}) =>
+    apiRequest(path, { ...options, method: "DELETE", body: JSON.stringify(body ?? {}) }),
 };

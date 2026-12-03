@@ -8,6 +8,9 @@ import LabBooking from "../models/LabBooking.js";
 import { streamReport } from "./labBooking.controller.js";
 import { MAX_PRESCRIPTION_BYTES, detectFileType, openFile, saveFile } from "../utils/prescriptionFiles.js";
 import { personDetails, readHealthInput, resolvePerson } from "../utils/health.js";
+import { logAccess } from "../utils/accessLog.js";
+import AccessLog from "../models/AccessLog.js";
+import { recentVitalsFor } from "./vital.controller.js";
 
 const RECORD_BUCKET = "medical_records";
 const RECORD_FIELDS = "member title category recordDate notes fileName mimeType size createdAt";
@@ -127,7 +130,30 @@ export const downloadRecord = async (req, res, next) => {
     if (!mongoose.isValidObjectId(req.params.recordId)) return res.status(400).json({ message: "Report identifier is invalid." });
     const record = await MedicalRecord.findOne({ _id: req.params.recordId, patient: req.user._id }).lean();
     if (!record) return res.status(404).json({ message: "Report was not found." });
+    logAccess(req, { subject: record.patient, action: "medical_record.view", resourceId: record._id });
     return streamRecord(res, record, next);
+  } catch (error) {
+    return next(error);
+  }
+};
+
+// The patient's own list of who opened their health data (doctors, pharmacies, admins).
+export const getMyAccessLog = async (req, res, next) => {
+  try {
+    const entries = await AccessLog.find({ subject: req.user._id })
+      .populate("actor", "fullName role")
+      .sort({ createdAt: -1 })
+      .limit(100)
+      .lean();
+    return res.json({
+      count: entries.length,
+      entries: entries.map((entry) => ({
+        _id: entry._id,
+        action: entry.action,
+        createdAt: entry.createdAt,
+        by: entry.actor ? { name: entry.actor.fullName, role: entry.actor.role } : { name: "Deleted user", role: entry.actorRole },
+      })),
+    });
   } catch (error) {
     return next(error);
   }
@@ -157,7 +183,7 @@ export const getConsultationHealth = async (req, res, next) => {
     }
     const patientId = req.appointment.patient._id;
     const member = req.appointment.member ?? null;
-    const [person, records, labReports] = await Promise.all([
+    const [person, records, labReports, vitals] = await Promise.all([
       personDetails(patientId, member),
       MedicalRecord.find({ patient: patientId, member }).select(RECORD_FIELDS).sort({ recordDate: -1, createdAt: -1 }).limit(50).lean(),
       // Lab reports the patient chose to share with their doctors.
@@ -167,9 +193,12 @@ export const getConsultationHealth = async (req, res, next) => {
         .sort({ "report.uploadedAt": -1 })
         .limit(20)
         .lean(),
+      // Home BP / sugar / weight readings, so the doctor sees the trend.
+      recentVitalsFor(patientId, member),
     ]);
     const { emergencyContact: _contact, ...summary } = person ?? {};
-    return res.json({ person: summary, records, labReports });
+    logAccess(req, { subject: patientId, action: "health_profile.view", resourceId: req.appointment._id });
+    return res.json({ person: summary, records, labReports, vitals });
   } catch (error) {
     return next(error);
   }
@@ -189,6 +218,7 @@ export const downloadConsultationLabReport = async (req, res, next) => {
       "report.fileId": { $exists: true },
     }).lean();
     if (!booking) return res.status(404).json({ message: "Report was not found." });
+    logAccess(req, { subject: booking.patient, action: "lab_report.view", resourceId: booking._id });
     return streamReport(res, booking, next);
   } catch (error) {
     return next(error);

@@ -11,7 +11,10 @@ import { useAuth } from "../context/useAuth";
 import { usePolling } from "../hooks/usePolling";
 import { api } from "../api/client";
 import PageHeader, { HeaderButton } from "../components/PageHeader";
+import RxRequestsPanel from "../components/store/RxRequestsPanel";
 import { Store as HeaderIcon } from "lucide-react";
+import { promptDialog } from "../components/ui/dialog.js";
+import LoadingSkeleton from "../components/ui/LoadingSkeleton.jsx";
 
 const tabs = [
   { id: "new", label: "New", statuses: ["requested"] },
@@ -29,7 +32,7 @@ const OrderTracking = ({ orderId, token }) => {
   );
   const { data, error } = usePolling(load, 15_000);
   if (error) return <p className="text-sm text-red-700">{error}</p>;
-  return data ? <TrackingMap tracking={data.tracking} className="h-72" /> : <p className="text-sm text-slate-500">Loading map...</p>;
+  return data ? <TrackingMap tracking={data.tracking} className="h-72" /> : <LoadingSkeleton label="Loading map..." variant="block" />;
 };
 
 const StoreOrders = () => {
@@ -59,8 +62,8 @@ const StoreOrders = () => {
     }
   };
 
-  const reject = (orderId) => {
-    const reason = window.prompt("Reason for rejecting this order (shown to the customer):", "Medicine not available");
+  const reject = async (orderId) => {
+    const reason = await promptDialog({ title: "Reject this order", message: "Reason (shown to the customer):", defaultValue: "Medicine not available", confirmLabel: "Reject order" });
     if (reason !== null) act(orderId, "reject", { reason });
   };
 
@@ -80,6 +83,7 @@ const StoreOrders = () => {
               subtitle="New orders appear here instantly. Accept to send them to nearby delivery partners."
               actions={<HeaderButton as={Link} to="/store/inventory">Manage inventory</HeaderButton>}
             />
+            <RxRequestsPanel token={token} />
 
             <div className="mt-6 flex gap-2" role="tablist">
               {tabs.map((item) => {
@@ -104,7 +108,7 @@ const StoreOrders = () => {
             )}
 
             {!data ? (
-              !error && <p role="status" className="mt-10 text-center text-slate-600">Loading orders...</p>
+              !error && <LoadingSkeleton label="Loading orders..." />
             ) : shown.length === 0 ? (
               <p className="mt-8 rounded-3xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-600">No orders here.</p>
             ) : (

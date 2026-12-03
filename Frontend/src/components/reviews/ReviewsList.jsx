@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { api } from "../../api/client";
 import StarRating from "./StarRating";
+import LoadingSkeleton from "../ui/LoadingSkeleton.jsx";
 
 const formatDate = (value) => new Date(value).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 
@@ -30,7 +31,7 @@ const ReviewsList = ({ targetType, target, refreshKey = 0 }) => {
   }, [load, refreshKey]);
 
   if (error) return <p role="alert" className="text-sm text-red-700">{error}</p>;
-  if (!data) return <p role="status" className="text-sm text-slate-500">Loading reviews…</p>;
+  if (!data) return <LoadingSkeleton label="Loading reviews…" />;
   const { summary } = data;
 
   return (

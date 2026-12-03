@@ -30,6 +30,11 @@ const schema = new mongoose.Schema(
       }],
     },
     isListed: { type: Boolean, default: false },
+    // Clinic token queue for today's in-person visits: the token being seen now (0 = not started).
+    queue: {
+      date: { type: String, default: "" },
+      current: { type: Number, default: 0, min: 0 },
+    },
     // "Consult now": the doctor switched it on and their dashboard is open (seen recently).
     instantAvailable: { type: Boolean, default: false },
     instantSeenAt: Date,

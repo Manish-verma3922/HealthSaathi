@@ -7,9 +7,10 @@ export const LEGAL_VERSION = "2026-11-01";
 
 // "v" is the user’s token version; bumping it (on password change or reset)
 // invalidates every token issued before, regardless of timing.
+// Access tokens are short-lived; clients get a new one with their refresh token (POST /auth/refresh).
 export const createAccessToken = (user) =>
   jwt.sign({ sub: user._id.toString(), v: user.tokenVersion ?? 0 }, process.env.JWT_SECRET, {
-    expiresIn: process.env.JWT_EXPIRES_IN || "1d",
+    expiresIn: process.env.JWT_EXPIRES_IN || "15m",
   });
 
 export const validateCredentials = ({ fullName, email, mobile, password, role }) => {

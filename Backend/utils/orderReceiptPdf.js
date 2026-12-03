@@ -20,6 +20,31 @@ const PAYMENT_TEXT = {
   refund_failed: "Refund pending",
 };
 
+// Prices include GST. Splits a GST-inclusive amount into taxable value and tax.
+export const splitGst = (amount, rate) => {
+  const taxable = Math.round((amount / (1 + rate / 100)) * 100) / 100;
+  return { taxable, tax: Math.round((amount - taxable) * 100) / 100 };
+};
+
+// Totals per GST slab, plus overall taxable value and tax, for the receipt.
+export const gstSummary = (items) => {
+  const slabs = new Map();
+  for (const item of items) {
+    const rate = item.gstRate ?? 12;
+    const { taxable, tax } = splitGst(item.lineTotal, rate);
+    const slab = slabs.get(rate) ?? { rate, taxable: 0, tax: 0 };
+    slab.taxable = Math.round((slab.taxable + taxable) * 100) / 100;
+    slab.tax = Math.round((slab.tax + tax) * 100) / 100;
+    slabs.set(rate, slab);
+  }
+  const list = [...slabs.values()].sort((a, b) => a.rate - b.rate);
+  return {
+    slabs: list,
+    taxable: Math.round(list.reduce((sum, slab) => sum + slab.taxable, 0) * 100) / 100,
+    tax: Math.round(list.reduce((sum, slab) => sum + slab.tax, 0) * 100) / 100,
+  };
+};
+
 /**
  * @param {object} input
  * @param {object} input.order     Order with items, subtotal, deliveryFee, total, delivery, payment fields
@@ -48,7 +73,9 @@ export const renderOrderReceiptPdf = ({ order, pharmacy, store, customer }) =>
     // Header
     doc.font("Helvetica-Bold").fontSize(20).fillColor(BLUE).text("Health Saathi", left, 48);
     doc.font("Helvetica").fontSize(9).fillColor(MUTED).text("Medicines delivered from licensed pharmacies", left, doc.y);
-    doc.font("Helvetica-Bold").fontSize(14).fillColor(INK).text("Order receipt", left, 50, { width, align: "right" });
+    // With the pharmacy's GSTIN this is a tax invoice; without one it is a plain receipt.
+    const isTaxInvoice = Boolean(store?.gstNumber);
+    doc.font("Helvetica-Bold").fontSize(14).fillColor(INK).text(isTaxInvoice ? "Tax invoice" : "Order receipt", left, 50, { width, align: "right" });
     doc.font("Helvetica").fontSize(9).fillColor(MUTED)
       .text(`Order No. ${orderNo}`, left, doc.y, { width, align: "right" })
       .text(formatDate(order.createdAt), { width, align: "right" });
@@ -86,7 +113,8 @@ export const renderOrderReceiptPdf = ({ order, pharmacy, store, customer }) =>
     // Items
     const columns = [
       { label: "#", width: 24, align: "left" },
-      { label: "Medicine", width: width - 24 - 50 - 80 - 90, align: "left" },
+      { label: "Medicine", width: width - 24 - 50 - 50 - 80 - 90, align: "left" },
+      { label: "GST", width: 50, align: "right" },
       { label: "Qty", width: 50, align: "right" },
       { label: "Rate", width: 80, align: "right" },
       { label: "Amount", width: 90, align: "right" },
@@ -105,13 +133,20 @@ export const renderOrderReceiptPdf = ({ order, pharmacy, store, customer }) =>
     };
     row(columns.map((column) => column.label), true);
     order.items.forEach((item, index) => row([
-      String(index + 1), clean(item.name), String(item.quantity), rupees(item.unitPrice), rupees(item.lineTotal),
+      String(index + 1), clean(item.name), `${item.gstRate ?? 12}%`, String(item.quantity), rupees(item.unitPrice), rupees(item.lineTotal),
     ]));
 
     // Totals
     doc.moveDown(0.8);
+    const gst = gstSummary(order.items);
     const totals = [
-      ["Medicines", rupees(order.subtotal)],
+      ["Taxable value", rupees(gst.taxable)],
+      // Same-state sale: GST is split equally into central and state tax.
+      ...gst.slabs.filter((slab) => slab.tax > 0).flatMap((slab) => [
+        [`CGST @ ${slab.rate / 2}%`, rupees(slab.tax / 2)],
+        [`SGST @ ${slab.rate / 2}%`, rupees(slab.tax / 2)],
+      ]),
+      ["Medicines (incl. GST)", rupees(order.subtotal)],
       ["Delivery", order.deliveryFee ? rupees(order.deliveryFee) : "Free"],
     ];
     totals.forEach(([label, value]) => {
@@ -133,7 +168,7 @@ export const renderOrderReceiptPdf = ({ order, pharmacy, store, customer }) =>
     doc.moveTo(left, doc.y).lineTo(left + width, doc.y).lineWidth(0.7).strokeColor(LINE).stroke();
     doc.moveDown(0.6);
     doc.font("Helvetica").fontSize(8).fillColor(MUTED).text(
-      "This is a receipt for your order on Health Saathi, issued on behalf of the pharmacy named above. Keep it for your records.",
+      `${isTaxInvoice ? "Tax invoice" : "Receipt"} for your order on Health Saathi, issued on behalf of the pharmacy named above. Prices include GST. Keep it for your records.`,
       left, doc.y, { width, align: "center" },
     );
     doc.end();

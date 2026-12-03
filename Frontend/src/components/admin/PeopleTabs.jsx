@@ -5,6 +5,9 @@ import StatusBadge from "../account/StatusBadge";
 import PaymentInfo from "../account/PaymentInfo";
 import { EmptyState, Notice, StatusFilter } from "./shared";
 import { formatDate, useAdminData } from "./adminData";
+import LicenseLink from "./LicenseLink";
+import { confirmDialog } from "../ui/dialog.js";
+import LoadingSkeleton from "../ui/LoadingSkeleton.jsx";
 
 // Runs an admin action, then shows its message and reloads the list.
 const useAction = (token, refresh) => {
@@ -40,7 +43,7 @@ export const DoctorsTab = ({ token }) => {
     <div>
       <StatusFilter value={status} onChange={setStatus} options={[["pending", "Pending"], ["listed", "Listed"], ["all", "All"]]} />
       <Notice error={notice.error || error} message={notice.message} />
-      {!data ? <p role="status" className="mt-4 text-sm text-slate-500">Loading doctors...</p> : data.doctors.length === 0 ? (
+      {!data ? <LoadingSkeleton label="Loading doctors..." /> : data.doctors.length === 0 ? (
         <EmptyState>No doctors here. (Sample doctors from the seed have no account and are not shown.)</EmptyState>
       ) : (
         <ul className="mt-4 space-y-3">
@@ -62,6 +65,7 @@ export const DoctorsTab = ({ token }) => {
                 </a>
                 {doctor.clinicName && <p className="text-sm text-slate-600">{doctor.clinicName}, {doctor.clinicAddress}</p>}
                 <ContactLine user={doctor.user} />
+                <LicenseLink profile={doctor} token={token} />
               </div>
               {doctor.isListed ? (
                 <button type="button" onClick={() => setListing(doctor, false)} className="rounded-xl border border-red-200 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50">Unlist</button>
@@ -87,7 +91,7 @@ export const RidersTab = ({ token }) => {
     <div>
       <StatusFilter value={status} onChange={setStatus} options={[["pending", "Pending"], ["approved", "Approved"], ["all", "All"]]} />
       <Notice error={notice.error || error} message={notice.message} />
-      {!data ? <p role="status" className="mt-4 text-sm text-slate-500">Loading delivery partners...</p> : data.riders.length === 0 ? (
+      {!data ? <LoadingSkeleton label="Loading delivery partners..." /> : data.riders.length === 0 ? (
         <EmptyState>No delivery partners here.</EmptyState>
       ) : (
         <ul className="mt-4 space-y-3">
@@ -103,6 +107,7 @@ export const RidersTab = ({ token }) => {
                 </p>
                 <p className="text-sm text-slate-600">{rider.address}, {rider.city} {rider.pincode}</p>
                 <ContactLine user={rider.user} />
+                <LicenseLink profile={rider} token={token} />
               </div>
               {rider.isApproved ? (
                 <button type="button" onClick={() => setApproval(rider, false)} className="rounded-xl border border-red-200 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50">Suspend</button>
@@ -125,8 +130,8 @@ export const UsersTab = ({ token, currentUserId }) => {
   const [query, setQuery] = useState("");
   const { data, error, refresh } = useAdminData(`/admin/users?role=${role}&search=${encodeURIComponent(query)}`, token);
   const [notice, run] = useAction(token, refresh);
-  const setActive = (user, isActive) => {
-    if (!isActive && !window.confirm(`Block ${user.fullName}? They will be signed out and cannot sign in.`)) return;
+  const setActive = async (user, isActive) => {
+    if (!isActive && !(await confirmDialog({ title: `Block ${user.fullName}?`, message: "They will be signed out and cannot sign in.", confirmLabel: "Block" }))) return;
     run(() => api.patch(`/admin/users/${user._id}/active`, { isActive }, { token }));
   };
 
@@ -141,7 +146,7 @@ export const UsersTab = ({ token, currentUserId }) => {
         </form>
       </div>
       <Notice error={notice.error || error} message={notice.message} />
-      {!data ? <p role="status" className="mt-4 text-sm text-slate-500">Loading users...</p> : data.users.length === 0 ? (
+      {!data ? <LoadingSkeleton label="Loading users..." /> : data.users.length === 0 ? (
         <EmptyState>No users found.</EmptyState>
       ) : (
         <ul className="mt-4 divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white">
@@ -183,7 +188,7 @@ export const OrdersTab = ({ token }) => {
         options={[["", "All"], ["requested", "New"], ["accepted,assigned,picked_up", "In progress"], ["delivered", "Delivered"], ["rejected,cancelled", "Rejected / cancelled"]]}
       />
       <Notice error={error} />
-      {!data ? <p role="status" className="mt-4 text-sm text-slate-500">Loading orders...</p> : data.orders.length === 0 ? (
+      {!data ? <LoadingSkeleton label="Loading orders..." /> : data.orders.length === 0 ? (
         <EmptyState>No orders here.</EmptyState>
       ) : (
         <div className="mt-4 overflow-x-auto rounded-2xl border border-slate-200 bg-white">

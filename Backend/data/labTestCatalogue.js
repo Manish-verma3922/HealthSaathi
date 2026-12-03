@@ -103,4 +103,37 @@ export const STARTER_TESTS = [
     isPackage: true,
     includes: ["cbc", "esr", "fasting-blood-sugar", "hba1c", "thyroid-profile", "lipid-profile", "lft", "kft", "vitamin-d", "vitamin-b12", "urine-routine"],
   },
+  {
+    slug: "fever-panel", name: "Fever Panel", aliases: ["Fever package", "Bukhar test"], category: "infection",
+    description: "CBC, dengue, malaria, typhoid and CRP: the usual tests when a fever lasts more than 2–3 days.",
+    sampleType: "blood", reportTimeHours: 24,
+    isPackage: true, includes: ["cbc", "dengue-ns1", "malaria-antigen", "widal", "crp"],
+  },
+  {
+    slug: "heart-care-package", name: "Heart Care Package", aliases: ["Cardiac package"], category: "heart",
+    description: "Cholesterol, sugar, HbA1c, kidney function and CRP to check heart-disease risk.",
+    sampleType: "blood", fastingRequired: true, fastingHours: 12,
+    preparation: "Fast for 10–12 hours before the sample. Water is allowed.", reportTimeHours: 24,
+    isPackage: true, includes: ["lipid-profile", "fasting-blood-sugar", "hba1c", "kft", "crp"],
+  },
+  {
+    slug: "senior-citizen-package", name: "Senior Citizen Health Package", aliases: ["Elderly checkup", "Senior checkup"], category: "blood",
+    description: "A yearly check for people above 60: blood count, sugar, thyroid, heart, liver, kidney, vitamins and urine.",
+    sampleType: "blood", fastingRequired: true, fastingHours: 10,
+    preparation: "Fast for 8–12 hours. Water and regular BP medicines are allowed.", reportTimeHours: 36,
+    isPackage: true, includes: ["cbc", "fasting-blood-sugar", "hba1c", "thyroid-profile", "lipid-profile", "lft", "kft", "vitamin-d", "vitamin-b12", "urine-routine"],
+  },
+  {
+    slug: "women-wellness-package", name: "Women Wellness Package", aliases: ["Women health checkup"], category: "hormone",
+    description: "Blood count, thyroid, sugar, vitamin D and B12, common causes of tiredness in women.",
+    sampleType: "blood", fastingRequired: true, fastingHours: 10,
+    preparation: "Fast for 8–12 hours before the sample. Water is allowed.", reportTimeHours: 24,
+    isPackage: true, includes: ["cbc", "thyroid-profile", "fasting-blood-sugar", "vitamin-d", "vitamin-b12"],
+  },
+  {
+    slug: "vitamin-package", name: "Vitamin Check Package", aliases: ["Vitamin test"], category: "vitamin",
+    description: "Vitamin D and B12, the two vitamins most often low in India.",
+    sampleType: "blood", reportTimeHours: 24,
+    isPackage: true, includes: ["vitamin-d", "vitamin-b12"],
+  },
 ];

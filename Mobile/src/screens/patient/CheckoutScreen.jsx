@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import CheckoutSavings from "@/components/checkout/CheckoutSavings";
 import { Alert, ScrollView, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { Banknote, Camera, CheckCircle2, CreditCard, FileUp, Hash, Home, LocateFixed, MapPin, TrainFront } from "lucide-react-native";
@@ -60,6 +61,9 @@ const CheckoutScreen = () => {
 
   const delivery = config?.delivery;
   const fee = !delivery?.fee ? 0 : delivery.freeAbove > 0 && subtotal >= delivery.freeAbove ? 0 : delivery.fee;
+  const [savings, setSavings] = useState({ couponCode: "", discount: 0, useWallet: false, walletUsed: 0 });
+  const onSavingsChange = useCallback((next) => setSavings(next), []);
+  const total = Math.max(0, Math.round((subtotal + fee - savings.discount - savings.walletUsed) * 100) / 100);
   const onlineEnabled = Boolean(config?.methods?.online);
   const members = family?.members ?? [];
 
@@ -113,6 +117,8 @@ const CheckoutScreen = () => {
             trainArrival: trainArrival.toISOString(),
           },
         paymentMethod,
+        ...(savings.couponCode && { couponCode: savings.couponCode }),
+        ...(savings.useWallet && { useWallet: true }),
         ...(memberId && { memberId }),
         ...(needsPrescription && prescription && { prescriptionId: prescription._id }),
       }, { token });
@@ -221,18 +227,22 @@ const CheckoutScreen = () => {
           />
         </Card>
 
-        <Card index={5}>
+        <CheckoutSavings index={5} token={token} subtotal={subtotal} payable={subtotal + fee} onChange={onSavingsChange} />
+
+        <Card index={6}>
           <SectionTitle>Bill</SectionTitle>
           {items.map((item) => <InfoRow key={item.id} label={`${item.name} × ${item.quantity}`} value={rupees(item.price * item.quantity)} />)}
           <InfoRow label="Delivery" value={fee ? rupees(fee) : "Free"} />
+          {savings.discount > 0 ? <InfoRow label={`Coupon ${savings.couponCode}`} value={`−${rupees(savings.discount)}`} /> : null}
+          {savings.walletUsed > 0 ? <InfoRow label="Wallet" value={`−${rupees(savings.walletUsed)}`} /> : null}
           <View style={styles.divider} />
-          <InfoRow label="Total" value={rupees(subtotal + fee)} strong />
+          <InfoRow label="Total" value={rupees(total)} strong />
         </Card>
         <Notice tone="error">{error}</Notice>
       </ScrollView>
       <View style={[styles.footer, shadows.lg]}>
         <Button
-          title={paymentMethod === "online" ? `Pay ${rupees(subtotal + fee)}` : `Place order · ${rupees(subtotal + fee)}`}
+          title={paymentMethod === "online" && total > 0 ? `Pay ${rupees(total)}` : `Place order · ${rupees(total)}`}
           gradient={gradients.teal}
           loading={submitting}
           disabled={!items.length}

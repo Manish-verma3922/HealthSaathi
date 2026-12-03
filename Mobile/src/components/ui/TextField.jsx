@@ -4,6 +4,7 @@ import Animated, { interpolateColor, useAnimatedStyle, useSharedValue, withTimin
 import { Eye, EyeOff } from "lucide-react-native";
 import { colors, fonts, palette, radius } from "@/theme";
 import AppText from "./AppText";
+import { translate, useLanguageVersion } from "@/i18n/translate";
 
 // A labelled input with the site's indigo focus ring, animated in.
 const TextField = forwardRef(({
@@ -19,6 +20,7 @@ const TextField = forwardRef(({
   onBlur,
   ...props
 }, ref) => {
+  useLanguageVersion();
   const [hidden, setHidden] = useState(secure);
   const focus = useSharedValue(0);
 
@@ -38,6 +40,7 @@ const TextField = forwardRef(({
           ref={ref}
           placeholderTextColor={palette.slate[400]}
           {...props}
+          placeholder={typeof props.placeholder === "string" ? translate(props.placeholder) : props.placeholder}
           multiline={multiline}
           secureTextEntry={secure && hidden}
           onFocus={(event) => {

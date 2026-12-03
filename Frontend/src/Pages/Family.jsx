@@ -9,6 +9,8 @@ import { useAuth } from "../context/useAuth";
 import { api } from "../api/client";
 import PageHeader, { HeaderButton } from "../components/PageHeader";
 import { Users as HeaderIcon } from "lucide-react";
+import { confirmDialog } from "../components/ui/dialog.js";
+import LoadingSkeleton from "../components/ui/LoadingSkeleton.jsx";
 
 const ageOf = (dateOfBirth) => {
   if (!dateOfBirth) return null;
@@ -106,7 +108,7 @@ const Family = () => {
   };
 
   const remove = async (member) => {
-    if (!window.confirm(`Remove ${member.fullName} from your family? Past appointments and orders stay in your history.`)) return;
+    if (!(await confirmDialog({ title: `Remove ${member.fullName}?`, message: "Past appointments and orders stay in your history.", confirmLabel: "Remove" }))) return;
     setError("");
     try {
       const result = await api.delete(`/family/${member._id}`, { token });
@@ -146,7 +148,7 @@ const Family = () => {
             )}
 
             {isLoading ? (
-              <p role="status" className="mt-10 text-center text-slate-500">Loading family…</p>
+              <LoadingSkeleton label="Loading family…" />
             ) : members.length === 0 && editing !== "new" ? (
               <section className="mt-8 rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
                 <UserRound size={36} className="mx-auto text-blue-700" />

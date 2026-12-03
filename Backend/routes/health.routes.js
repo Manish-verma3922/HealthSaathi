@@ -4,6 +4,7 @@ import {
   deleteRecord,
   downloadRecord,
   getHealthRecords,
+  getMyAccessLog,
   updateHealthProfile,
   uploadRecord,
 } from "../controllers/health.controller.js";
@@ -20,6 +21,7 @@ const uploadLimiter = rateLimit({
 const router = express.Router();
 router.use(requireAuth, requireRole("patient"));
 router.get("/", getHealthRecords);
+router.get("/access-log", getMyAccessLog);
 router.patch("/profile", updateHealthProfile);
 router.post("/records", uploadLimiter, uploadRecord);
 router.get("/records/:recordId/file", downloadRecord);

@@ -9,6 +9,7 @@ import { api } from "../api/client";
 import PageHeader, { HeaderButton } from "../components/PageHeader";
 import { Pill as HeaderIcon } from "lucide-react";
 import ProductImage from "../components/medical/ProductImage";
+import LoadingSkeleton from "../components/ui/LoadingSkeleton.jsx";
 
 const LOW_STOCK = 5;
 
@@ -17,7 +18,18 @@ const filters = [
   { id: "low", label: "Low stock", test: (item) => item.isActive && item.stockQuantity > 0 && item.stockQuantity <= LOW_STOCK },
   { id: "out", label: "Out of stock", test: (item) => item.isActive && item.stockQuantity === 0 },
   { id: "hidden", label: "Hidden", test: (item) => !item.isActive },
+  // Expired, or expiring within 30 days.
+  { id: "expiring", label: "Expiring", test: (item, now) => Boolean(item.expiryDate) && new Date(item.expiryDate).getTime() < now + 30 * 86_400_000 },
 ];
+
+const ExpiryBadge = ({ date, now }) => {
+  if (!date) return null;
+  const days = Math.ceil((new Date(date).getTime() - now) / 86_400_000);
+  const text = new Date(date).toLocaleDateString("en-IN", { month: "short", year: "numeric" });
+  if (days <= 0) return <span className="ml-2 rounded-full bg-red-100 px-2 py-0.5 text-xs font-bold text-red-800">Expired {text}</span>;
+  if (days <= 30) return <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-900">Expires in {days} days</span>;
+  return <span className="ml-2 text-xs text-slate-400">Exp {text}</span>;
+};
 
 const StoreDetails = ({ pharmacy, token, onSaved }) => {
   const [phone, setPhone] = useState(pharmacy.phone || "");
@@ -69,6 +81,7 @@ const StoreInventory = () => {
   const [actionError, setActionError] = useState("");
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("all");
+  const [now] = useState(() => Date.now());
   const [editing, setEditing] = useState(undefined); // undefined: closed, null: adding, object: editing
   const [busyId, setBusyId] = useState("");
 
@@ -127,8 +140,8 @@ const StoreInventory = () => {
     const text = search.trim().toLowerCase();
     const test = filters.find((item) => item.id === filter).test;
     return (medicines ?? []).filter((item) =>
-      test(item) && (!text || `${item.name} ${item.brand} ${item.category}`.toLowerCase().includes(text)));
-  }, [medicines, search, filter]);
+      test(item, now) && (!text || `${item.name} ${item.brand} ${item.category}`.toLowerCase().includes(text)));
+  }, [medicines, search, filter, now]);
 
   const lowCount = (medicines ?? []).filter(filters[1].test).length + (medicines ?? []).filter(filters[2].test).length;
 
@@ -141,7 +154,7 @@ const StoreInventory = () => {
         ) : loadError ? (
           <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-900">{loadError}</p>
         ) : !medicines ? (
-          <p role="status" className="mt-10 text-center text-slate-600">Loading inventory...</p>
+          <LoadingSkeleton label="Loading inventory..." />
         ) : (
           <>
             <PageHeader
@@ -194,7 +207,7 @@ const StoreInventory = () => {
                           {item.prescriptionRequired && <span className="ml-2 rounded-full bg-orange-100 px-2 py-0.5 text-[11px] font-bold text-orange-800">Rx</span>}
                           {!item.isActive && <span className="ml-2 rounded-full bg-slate-200 px-2 py-0.5 text-[11px] font-bold text-slate-700">Hidden</span>}
                         </p>
-                        <p className="text-sm text-slate-500">{[item.brand, item.packSize, item.category].filter(Boolean).join(" · ")}</p>
+                        <p className="text-sm text-slate-500">{[item.brand, item.packSize, item.category].filter(Boolean).join(" · ")}<ExpiryBadge date={item.expiryDate} now={now} /></p>
                       </div>
                       <div className="w-24 text-right">
                         <p className="font-bold text-slate-950">₹{item.price}</p>

@@ -1,4 +1,5 @@
 import HomeHero from "../components/home/HomeHero";
+import MyHealthToday from "../components/home/MyHealthToday";
 import FeatureMarquee from "../components/home/FeatureMarquee";
 import ServiceHighlights from "../components/home/ServiceHighlights";
 import CareNearYou from "../components/home/CareNearYou";
@@ -20,6 +21,7 @@ const Home = () => (
     <Navbar />
     <main className="overflow-x-hidden">
       <HomeHero />
+      <MyHealthToday />
       <FeatureMarquee />
       <ServiceHighlights />
       <CareNearYou />

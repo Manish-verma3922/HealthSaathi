@@ -38,7 +38,7 @@ const ChangePassword = () => {
         currentPassword: form.currentPassword,
         newPassword: form.newPassword,
       }, { token });
-      updateToken(result.token);
+      updateToken(result.token, result.refreshToken);
       setForm(emptyForm);
       setNotice("Password changed. Other devices have been signed out.");
     } catch (requestError) {

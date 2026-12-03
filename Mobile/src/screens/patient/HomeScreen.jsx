@@ -11,6 +11,7 @@ import SearchCard from "@/components/home/SearchCard";
 import SectionHeading from "@/components/home/SectionHeading";
 import ServiceGrid from "@/components/home/ServiceGrid";
 import SosBanner from "@/components/home/SosBanner";
+import MyHealthToday from "@/components/home/MyHealthToday";
 import { useAuth } from "@/context/useAuth";
 import { trustPoints } from "@/data/homeContent";
 import { fonts, gradients, palette, radius } from "@/theme";
@@ -69,6 +70,10 @@ const HomeScreen = () => {
           ))}
         </Animated.View>
       </HeroHeader>
+
+      <View style={styles.section}>
+        <MyHealthToday />
+      </View>
 
       <Animated.View entering={FadeInDown.delay(320).duration(650)} style={styles.section}>
         <HeroSlider />

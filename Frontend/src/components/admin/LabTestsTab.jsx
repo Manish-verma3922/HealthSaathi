@@ -5,6 +5,7 @@ import { api } from "../../api/client";
 import { EmptyState, Notice } from "./shared";
 import { useAdminData } from "./adminData";
 import { CATEGORY_LABELS, SAMPLE_LABELS, formatReportTime } from "../lab/labLabels";
+import LoadingSkeleton from "../ui/LoadingSkeleton.jsx";
 
 const blankTest = {
   name: "",
@@ -195,7 +196,7 @@ const LabTestsTab = ({ token }) => {
       </div>
       <Notice error={notice.error || error} message={notice.message} />
       {!data ? (
-        <p role="status" className="mt-4 text-sm text-slate-500">Loading tests...</p>
+        <LoadingSkeleton label="Loading tests..." />
       ) : tests.length === 0 ? (
         <EmptyState>No tests yet. Use “Import common tests” to add CBC, thyroid, sugar, full body checkup and more.</EmptyState>
       ) : (

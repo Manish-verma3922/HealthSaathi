@@ -1,3 +1,4 @@
+import { attachLicenseInfo, licenseApprovalError } from "./license.controller.js";
 import mongoose from "mongoose";
 import User from "../models/User.js";
 import DoctorProfile from "../models/DoctorProfile.js";
@@ -70,7 +71,7 @@ export const listDoctors = async (req, res, next) => {
       .sort({ isListed: 1, createdAt: -1 })
       .limit(200)
       .lean();
-    return res.json({ count: doctors.length, doctors });
+    return res.json({ count: doctors.length, doctors: await attachLicenseInfo(doctors) });
   } catch (error) {
     return next(error);
   }
@@ -80,6 +81,11 @@ export const setDoctorListing = async (req, res, next) => {
   try {
     if (invalidId(res, req.params.doctorId, "Doctor")) return undefined;
     if (typeof req.body?.isListed !== "boolean") return res.status(400).json({ message: "isListed must be true or false." });
+    if (req.body.isListed) {
+      const existing = await DoctorProfile.findById(req.params.doctorId).select("user isListed").lean();
+      const licenseError = existing && !existing.isListed ? await licenseApprovalError(existing.user) : "";
+      if (licenseError) return res.status(422).json({ message: licenseError });
+    }
     const doctor = await DoctorProfile.findByIdAndUpdate(
       req.params.doctorId,
       { $set: { isListed: req.body.isListed } },
@@ -114,7 +120,7 @@ export const listStores = async (req, res, next) => {
     const byOwner = new Map(pharmacies.map((pharmacy) => [String(pharmacy.owner), pharmacy]));
     return res.json({
       count: stores.length,
-      stores: stores.map((store) => ({ ...store, pharmacy: byOwner.get(String(store.user?._id)) ?? null })),
+      stores: await attachLicenseInfo(stores.map((store) => ({ ...store, pharmacy: byOwner.get(String(store.user?._id)) ?? null }))),
     });
   } catch (error) {
     return next(error);
@@ -133,6 +139,8 @@ export const approveStore = async (req, res, next) => {
     }
     const store = await MedicalStoreProfile.findById(req.params.storeId).populate("user", "fullName mobile");
     if (!store?.user) return res.status(404).json({ message: "Store was not found." });
+    const licenseError = store.isListed ? "" : await licenseApprovalError(store.user._id);
+    if (licenseError) return res.status(422).json({ message: licenseError });
 
     const address = typeof req.body.address === "string" && req.body.address.trim().length >= 8
       ? req.body.address.trim()
@@ -191,7 +199,7 @@ export const listRiders = async (req, res, next) => {
       .sort({ isApproved: 1, createdAt: -1 })
       .limit(200)
       .lean();
-    return res.json({ count: riders.length, riders });
+    return res.json({ count: riders.length, riders: await attachLicenseInfo(riders) });
   } catch (error) {
     return next(error);
   }
@@ -203,6 +211,11 @@ export const setRiderApproval = async (req, res, next) => {
     if (typeof req.body?.isApproved !== "boolean") return res.status(400).json({ message: "isApproved must be true or false." });
     const update = { isApproved: req.body.isApproved };
     if (!req.body.isApproved) update.isOnline = false;
+    if (req.body.isApproved) {
+      const existing = await DeliveryBoyProfile.findById(req.params.riderId).select("user isApproved").lean();
+      const licenseError = existing && !existing.isApproved ? await licenseApprovalError(existing.user) : "";
+      if (licenseError) return res.status(422).json({ message: licenseError });
+    }
     const rider = await DeliveryBoyProfile.findByIdAndUpdate(
       req.params.riderId,
       { $set: update },

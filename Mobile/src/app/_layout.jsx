@@ -15,10 +15,13 @@ import { PaymentProvider } from "@/payments/PaymentContext";
 import { colors, fontAssets } from "@/theme";
 import AppErrorScreen from "@/components/AppErrorScreen";
 import { watchGlobalErrors } from "@/utils/reportError";
+import { initLanguage } from "@/i18n/translate";
 
 // Keep the splash screen up until fonts and the saved session are ready.
 SplashScreen.preventAutoHideAsync().catch(() => {});
 watchGlobalErrors();
+// Restores the language the person picked (Account → Language); text is translated with Google Translate.
+initLanguage();
 
 // A crashing screen shows a friendly "try again" page instead of a blank one.
 export const ErrorBoundary = AppErrorScreen;

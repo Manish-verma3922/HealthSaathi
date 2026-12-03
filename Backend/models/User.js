@@ -33,6 +33,11 @@ const userSchema = new mongoose.Schema(
     // Set when the person proved they own the email with a one-time code at sign-up.
     emailVerifiedAt: Date,
     termsVersion: String,
+    // Refer & earn: this person's own code, and who referred them (set at sign-up).
+    referralCode: { type: String, unique: true, sparse: true, uppercase: true, trim: true },
+    referredBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },
+    // Set when the person deleted their account; the record stays only as an anonymous placeholder.
+    deletedAt: Date,
     passwordChangedAt: { type: Date, select: false },
     tokenVersion: { type: Number, default: 0, select: false },
     // Only a SHA-256 hash of the emailed reset token is stored.

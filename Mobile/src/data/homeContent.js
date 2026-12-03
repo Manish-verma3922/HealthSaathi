@@ -1,4 +1,4 @@
-import { Bot, CalendarCheck, FlaskConical, HeartHandshake, Pill, Siren, Stethoscope, Truck, Users, Video } from "lucide-react-native";
+import { Activity, AlarmClock, Bot, CalendarCheck, FlaskConical, HeartHandshake, Pill, ScrollText, Siren, Stethoscope, Syringe, Truck, Users, Video, Wallet } from "lucide-react-native";
 import { gradients } from "@/theme";
 
 // Same copy as the website's hero slider (Frontend/src/components/home/HomeHero.jsx).
@@ -58,6 +58,12 @@ export const serviceHighlights = [
   { title: "Lab tests at home", description: "Home sample collection, reports on phone.", icon: FlaskConical, href: "/patient/lab-tests", gradient: gradients.violet },
   { title: "Ambulance", description: "One-tap SOS to the nearest ambulance.", icon: Siren, href: "/patient/ambulance", gradient: gradients.rose },
   { title: "AI health assistant", description: "Describe symptoms in Hindi or English.", icon: Bot, href: "/patient/ai-assistant", gradient: gradients.emerald },
+  { title: "Home nursing & physio", description: "Nurse, injection, physio at your home.", icon: HeartHandshake, href: "/patient/home-care", gradient: gradients.rose },
+  { title: "Medicine reminders", description: "A notification for every dose.", icon: AlarmClock, href: "/patient/reminders", gradient: gradients.violet },
+  { title: "Send prescription", description: "Pharmacist makes your cart.", icon: ScrollText, href: "/patient/rx-requests", gradient: gradients.teal },
+  { title: "BP & sugar tracker", description: "Note readings, see the trend.", icon: Activity, href: "/patient/vitals", gradient: gradients.rose },
+  { title: "Child vaccinations", description: "Schedule with due-date alerts.", icon: Syringe, href: "/patient/vaccinations", gradient: gradients.emerald },
+  { title: "Wallet & refer", description: "Cashback, coupons, refer & earn.", icon: Wallet, href: "/patient/wallet", gradient: gradients.indigo },
 ];
 
 export const searchModes = [

@@ -5,6 +5,9 @@ import { api } from "../../api/client";
 import PinPicker from "../map/PinPicker";
 import { EmptyState, Notice, StatusFilter } from "./shared";
 import { formatDate, useAdminData } from "./adminData";
+import LicenseLink from "./LicenseLink";
+import { confirmDialog } from "../ui/dialog.js";
+import LoadingSkeleton from "../ui/LoadingSkeleton.jsx";
 
 const hasPin = (lab) => Number.isFinite(lab.latitude) && Number.isFinite(lab.longitude);
 
@@ -64,7 +67,7 @@ const LabsTab = ({ token }) => {
   const [notice, setNotice] = useState({ error: "", message: "" });
 
   const suspend = async (lab) => {
-    if (!window.confirm(`Suspend ${lab.labName}? Patients will no longer be able to book it.`)) return;
+    if (!(await confirmDialog({ title: `Suspend ${lab.labName}?`, message: "Patients will no longer be able to book it.", confirmLabel: "Suspend" }))) return;
     try {
       const result = await api.patch(`/admin/labs/${lab._id}/suspend`, undefined, { token });
       setNotice({ error: "", message: result.message });
@@ -79,7 +82,7 @@ const LabsTab = ({ token }) => {
       <StatusFilter value={status} onChange={setStatus} options={[["pending", "Pending"], ["approved", "Approved"], ["all", "All"]]} />
       <Notice error={notice.error || error} message={notice.message} />
       {!data ? (
-        <p role="status" className="mt-4 text-sm text-slate-500">Loading labs...</p>
+        <LoadingSkeleton label="Loading labs..." />
       ) : data.labs.length === 0 ? (
         <EmptyState>No labs here.</EmptyState>
       ) : (
@@ -109,6 +112,7 @@ const LabsTab = ({ token }) => {
                     <a href={`tel:${lab.user?.mobile}`} className="inline-flex items-center gap-1 text-blue-700"><Phone size={13} /> {lab.user?.mobile}</a>
                     <span>Registered {formatDate(lab.createdAt)}</span>
                   </p>
+                  <LicenseLink profile={lab} token={token} />
                   {hasPin(lab) && (
                     <p className="mt-1 flex items-center gap-1 text-xs text-slate-500">
                       <MapPin size={13} /> Pin {lab.latitude.toFixed(4)}, {lab.longitude.toFixed(4)}

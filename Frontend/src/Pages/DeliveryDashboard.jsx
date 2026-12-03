@@ -11,6 +11,7 @@ import { usePolling } from "../hooks/usePolling";
 import { api } from "../api/client";
 import PageHeader from "../components/PageHeader";
 import { Bike as HeaderIcon } from "lucide-react";
+import { confirmDialog } from "../components/ui/dialog.js";
 
 const LOCATION_SEND_INTERVAL_MS = 15_000;
 // A pinned (testing) location is re-sent so the rider does not look "away".
@@ -144,8 +145,8 @@ const ActiveDelivery = ({ order, token, onChange }) => {
           <button
             type="button"
             disabled={busy}
-            onClick={() => {
-              if (window.confirm("Decline this order? It will go to another delivery partner.")) run("decline");
+            onClick={async () => {
+              if (await confirmDialog({ title: "Decline this order?", message: "It will go to another delivery partner.", confirmLabel: "Decline" })) run("decline");
             }}
             className="rounded-xl border border-red-200 px-5 py-2.5 text-sm font-semibold text-red-700 hover:bg-red-50 disabled:opacity-60"
           >
@@ -278,7 +279,8 @@ const DeliveryDashboard = () => {
             {!isApproved && (
               <p role="status" className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
                 Your account is waiting for verification by Health Saathi. You can go online and take orders once your
-                driving license and vehicle details are approved.
+                driving license and vehicle details are approved. Upload your driving licence from your{" "}
+                <a href="/profile" className="font-semibold underline">Profile</a> page.
               </p>
             )}
 

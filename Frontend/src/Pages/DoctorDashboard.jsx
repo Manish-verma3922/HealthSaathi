@@ -1,3 +1,4 @@
+import { DoctorQueueCard } from "../components/clinic/ClinicQueue";
 import { useCallback, useState } from "react";
 import { Check, Clock3, MessageCircle, Phone, Video, X } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -13,6 +14,8 @@ import { usePolling } from "../hooks/usePolling";
 import { api } from "../api/client";
 import PageHeader, { HeaderButton } from "../components/PageHeader";
 import { Stethoscope as HeaderIcon } from "lucide-react";
+import { promptDialog } from "../components/ui/dialog.js";
+import LoadingSkeleton from "../components/ui/LoadingSkeleton.jsx";
 
 const formatWhen = (value) =>
   new Date(value).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
@@ -58,8 +61,8 @@ const AppointmentCard = ({ appointment, token, onChanged }) => {
     }
   };
 
-  const askReason = (action, prompt, fallback) => {
-    const reason = window.prompt(prompt, fallback);
+  const askReason = async (action, prompt, fallback) => {
+    const reason = await promptDialog({ message: prompt, defaultValue: fallback });
     if (reason !== null) act(action, { reason });
   };
 
@@ -175,9 +178,11 @@ const DoctorDashboard = () => {
             {status.data && !status.data.isListed && (
               <p role="status" className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
                 Your profile is waiting for verification by Health Saathi. Patients will see you and can book once it is approved.
-                You can set your consulting hours now.
+                You can set your consulting hours now. Upload your medical council registration certificate from your{" "}
+                <Link to="/profile" className="font-semibold underline">Profile</Link> page.
               </p>
             )}
+            <DoctorQueueCard token={token} />
             {status.data?.isListed && !status.data.availability?.weekly?.length && (
               <p role="status" className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
                 Patients cannot book you yet. Add your consulting hours to open online booking.
@@ -217,7 +222,7 @@ const DoctorDashboard = () => {
               {tab === "hours" ? (
                 <AvailabilityEditor token={token} />
               ) : !data ? (
-                <p role="status" className="text-sm text-slate-500">Loading appointments...</p>
+                <LoadingSkeleton label="Loading appointments..." />
               ) : shown.length === 0 ? (
                 <p className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-600">Nothing here right now.</p>
               ) : (

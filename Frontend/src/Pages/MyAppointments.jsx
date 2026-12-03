@@ -1,3 +1,4 @@
+import { PatientTokenBadge } from "../components/clinic/ClinicQueue";
 import { useCallback, useEffect, useState } from "react";
 import { ArrowRight, CalendarDays, Clock3, CreditCard, MessageCircle } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -13,6 +14,7 @@ import PageHeader, { HeaderButton } from "../components/PageHeader";
 import { CalendarHeart as HeaderIcon } from "lucide-react";
 import RescheduleDialog from "../components/appointments/RescheduleDialog";
 import { CalendarClock } from "lucide-react";
+import LoadingSkeleton from "../components/ui/LoadingSkeleton.jsx";
 
 const formatDateTime = (value) =>
   new Date(value).toLocaleString("en-IN", { dateStyle: "full", timeStyle: "short" });
@@ -149,7 +151,7 @@ const MyAppointments = () => {
             )}
 
             {isLoading ? (
-              <p role="status" className="mt-10 text-center text-slate-600">Loading your appointments...</p>
+              <LoadingSkeleton label="Loading your appointments..." />
             ) : appointments.length === 0 ? (
               <section className="mt-8 rounded-3xl border border-slate-200 bg-white px-6 py-14 text-center shadow-sm">
                 <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-blue-700">
@@ -196,6 +198,9 @@ const MyAppointments = () => {
                               {formatDateTime(appointment.scheduledAt)} ·{" "}
                               {appointment.consultationMode === "online" ? "Online" : "In person"}
                             </p>
+                            {appointment.status === "confirmed" && appointment.consultationMode !== "online" && (
+                              <PatientTokenBadge appointment={appointment} token={token} />
+                            )}
                             {payment && (
                               <p className={`mt-1 flex items-center gap-2 text-sm ${toneClasses[payment.tone]}`}>
                                 <CreditCard size={16} className="shrink-0" /> {payment.text}

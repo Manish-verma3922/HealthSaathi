@@ -2,8 +2,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Linking, Pressable, StyleSheet, View } from "react-native";
 import Animated, { FadeInDown, FadeInRight, useAnimatedStyle, withTiming } from "react-native-reanimated";
 import { LinearGradient } from "expo-linear-gradient";
-import { Link } from "expo-router";
-import { ArrowLeft, ArrowRight, BadgeCheck, Check, Lock, Mail, Phone, Send, UserRound, UserPlus } from "lucide-react-native";
+import { Link, useLocalSearchParams } from "expo-router";
+import { ArrowLeft, ArrowRight, BadgeCheck, Check, Gift, Lock, Mail, Phone, Send, UserRound, UserPlus } from "lucide-react-native";
 import { AppText, Button, DateField, Notice, OptionChips, OtpInput, PressableScale, TextField } from "@/components/ui";
 import { api } from "@/api/client";
 import { useAuth } from "@/context/useAuth";
@@ -25,6 +25,9 @@ const RegisterScreen = () => {
   const [profile, setProfile] = useState({});
   const [fieldErrors, setFieldErrors] = useState({});
   const [acceptedTerms, setAcceptedTerms] = useState(false);
+  // Refer & earn: a friend's code (healthsaathi://register?ref=ASHA4821 fills it in).
+  const params = useLocalSearchParams();
+  const [referralCode, setReferralCode] = useState(typeof params.ref === "string" ? params.ref.toUpperCase() : "");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
@@ -114,6 +117,7 @@ const RegisterScreen = () => {
         role,
         profile: payloadProfile,
         acceptedTerms: true,
+        ...(role === "patient" && referralCode.trim() && { referralCode: referralCode.trim() }),
         ...(emailProof && { verification: { email: emailProof } }),
       });
       // Signed in: the root layout moves the user into their role's section.
@@ -188,6 +192,9 @@ const RegisterScreen = () => {
             <TextField label="Mobile number" icon={Phone} value={basics.mobile} onChangeText={setBasic("mobile")} error={fieldErrors.mobile} keyboardType="phone-pad" autoComplete="tel" placeholder="9876543210" />
             <TextField label="Password" icon={Lock} secure value={basics.password} onChangeText={setBasic("password")} error={fieldErrors.password} hint="At least 8 characters." autoComplete="new-password" textContentType="newPassword" />
             <TextField label="Confirm password" icon={Lock} secure value={basics.confirmPassword} onChangeText={setBasic("confirmPassword")} error={fieldErrors.confirmPassword} autoComplete="new-password" textContentType="newPassword" />
+            {role === "patient" ? (
+              <TextField label="Referral code (optional)" icon={Gift} value={referralCode} onChangeText={(value) => setReferralCode(value.toUpperCase())} autoCapitalize="characters" autoCorrect={false} placeholder="From a friend, e.g. ASHA4821" />
+            ) : null}
           </>
         )}
 

@@ -13,3 +13,10 @@ coverage/
 *.log
 .DS_Store
 .idea/
+
+# Firebase service-account keys (upload with eas credentials; never commit)
+*firebase-adminsdk*.json
+*service-account*.json
+
+# Firebase config for the mobile app (contains API key)
+Mobile/google-services.json

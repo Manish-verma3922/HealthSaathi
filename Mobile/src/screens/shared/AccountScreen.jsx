@@ -3,6 +3,7 @@ import Animated, { FadeInDown } from "react-native-reanimated";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import {
+  Activity, AlarmClock, HeartHandshake, ScrollText, Syringe, Wallet,
   Bell, Bot, CalendarDays, ChevronRight, ClipboardList, FileText, Globe, HelpCircle, LogIn, LogOut, Mail, Package,
   Phone, Settings, ShieldCheck, Siren, UserPlus, Users,
 } from "lucide-react-native";
@@ -11,8 +12,9 @@ import { useAuth } from "@/context/useAuth";
 import { useApi } from "@/hooks/useApi";
 import { ROLE_HOME } from "@/navigation/roles";
 import { useRealtimeEvent } from "@/realtime/useRealtime";
-import { palette, radius, roleThemes } from "@/theme";
+import { gradients, palette, radius, roleThemes, shadows } from "@/theme";
 import { initials } from "@/utils/format";
+import { AccountTools, LanguageRow } from "@/components/account/AccountTools";
 
 // Website pages opened in-app for settings that are rarely changed on a phone.
 const PARTNER_SETTINGS = {
@@ -24,14 +26,47 @@ const PARTNER_SETTINGS = {
   admin: { path: "/admin", label: "Full admin panel" },
 };
 
-const patientMenu = [
-  { icon: Package, label: "My orders", href: "/patient/orders" },
-  { icon: CalendarDays, label: "My appointments", href: "/patient/appointments" },
-  { icon: ClipboardList, label: "Lab bookings & reports", href: "/patient/lab-bookings" },
-  { icon: Siren, label: "Ambulance trips", href: "/patient/ambulance/history" },
-  { icon: Users, label: "My family", href: "/patient/family" },
-  { icon: Bot, label: "AI health assistant", href: "/patient/ai-assistant" },
+// The patient's account, grouped like the website's account menu.
+const patientGroups = [
+  {
+    title: "Orders & bookings",
+    tint: "blue",
+    items: [
+      { icon: Package, label: "My orders", href: "/patient/orders" },
+      { icon: CalendarDays, label: "My appointments", href: "/patient/appointments" },
+      { icon: ScrollText, label: "Order with prescription", href: "/patient/rx-requests" },
+      { icon: ClipboardList, label: "Lab bookings & reports", href: "/patient/lab-bookings" },
+      { icon: HeartHandshake, label: "Home nursing & physio", href: "/patient/home-care" },
+      { icon: Siren, label: "Ambulance trips", href: "/patient/ambulance/history" },
+    ],
+  },
+  {
+    title: "My health",
+    tint: "emerald",
+    items: [
+      { icon: AlarmClock, label: "Medicine reminders", href: "/patient/reminders" },
+      { icon: Activity, label: "BP & sugar tracker", href: "/patient/vitals" },
+      { icon: Syringe, label: "Vaccinations", href: "/patient/vaccinations" },
+      { icon: Users, label: "My family", href: "/patient/family" },
+      { icon: Bot, label: "AI health assistant", href: "/patient/ai-assistant" },
+    ],
+  },
 ];
+
+// Four shortcuts under the profile header.
+const quickActions = [
+  { icon: Package, label: "Orders", href: "/patient/orders", gradient: gradients.teal },
+  { icon: CalendarDays, label: "Visits", href: "/patient/appointments", gradient: gradients.blue },
+  { icon: AlarmClock, label: "Reminders", href: "/patient/reminders", gradient: gradients.violet },
+  { icon: Wallet, label: "Wallet", href: "/patient/wallet", gradient: gradients.indigo },
+];
+
+const TINTS = {
+  indigo: { bg: palette.indigo[50], fg: palette.indigo[600] },
+  blue: { bg: palette.blue[50], fg: palette.blue[600] },
+  emerald: { bg: palette.emerald[50], fg: palette.emerald[600] },
+  slate: { bg: palette.slate[100], fg: palette.slate[600] },
+};
 
 // Profile tab for every role; guests get sign-in / sign-up instead.
 const AccountScreen = () => {
@@ -56,7 +91,8 @@ const AccountScreen = () => {
           <Button title="Sign in" icon={LogIn} onPress={() => router.push("/login")} />
           <Button title="Create an account" variant="secondary" icon={UserPlus} onPress={() => router.push("/register")} />
         </Sheet>
-        <MenuGroup items={[
+        <LanguageRow />
+        <MenuGroup title="Support" tint="slate" items={[
           { icon: HelpCircle, label: "Help centre", href: webHref("patient", "/help", "Help centre") },
           { icon: FileText, label: "Terms & privacy", href: webHref("patient", "/terms", "Terms of Service") },
         ]} />
@@ -75,9 +111,10 @@ const AccountScreen = () => {
       { text: "Sign out", style: "destructive", onPress: () => logout() },
     ]);
 
-  const menu = [
+  const isPatient = user.role === "patient";
+  const accountItems = [
     { icon: Bell, label: "Notifications", href: `/${section}/notifications`, badge: unread },
-    ...(user.role === "patient" ? patientMenu : []),
+    ...(isPatient ? [{ icon: Wallet, label: "Wallet & refer", href: "/patient/wallet" }] : []),
     ...(settings ? [{ icon: Settings, label: settings.label, href: webHref(section, settings.path, settings.label) }] : []),
   ];
 
@@ -107,8 +144,12 @@ const AccountScreen = () => {
         <InfoRow icon={Phone} label="Mobile" value={user.mobile} />
       </Sheet>
 
-      <MenuGroup items={menu} />
-      <MenuGroup items={[
+      {isPatient ? <QuickActions /> : null}
+      {isPatient ? patientGroups.map((group) => <MenuGroup key={group.title} {...group} />) : null}
+      <MenuGroup title={isPatient ? "Account" : "Work & account"} tint="indigo" items={accountItems} />
+      <LanguageRow />
+      <AccountTools />
+      <MenuGroup title="Support" tint="slate" items={[
         { icon: HelpCircle, label: "Help centre", href: webHref(section, "/help", "Help centre") },
         { icon: Globe, label: "Terms & privacy", href: webHref(section, "/terms", "Terms of Service") },
       ]} />
@@ -122,18 +163,38 @@ const AccountScreen = () => {
 
 const webHref = (section, path, title) => `/${section}/web?path=${encodeURIComponent(path)}&title=${encodeURIComponent(title)}`;
 
-const MenuGroup = ({ items }) => {
+const QuickActions = () => {
   const router = useRouter();
   return (
-    <Animated.View entering={FadeInDown.delay(150).duration(500)} style={styles.menu}>
-      {items.map(({ icon: Icon, label, href, badge }, index) => (
-        <PressableScale key={label} scaleTo={0.98} onPress={() => router.push(href)} style={[styles.menuRow, index > 0 && styles.menuBorder]} accessibilityLabel={label}>
-          <View style={styles.menuIcon}><Icon size={18} color={palette.indigo[600]} /></View>
-          <AppText variant="bodyStrong" style={styles.flex}>{label}</AppText>
-          {badge ? <View style={styles.badge}><AppText style={styles.badgeText}>{badge}</AppText></View> : null}
-          <ChevronRight size={18} color={palette.slate[300]} />
+    <Animated.View entering={FadeInDown.delay(100).duration(500)} style={[styles.quick, shadows.sm]}>
+      {quickActions.map(({ icon: Icon, label, href, gradient }) => (
+        <PressableScale key={label} onPress={() => router.push(href)} style={styles.quickItem} accessibilityLabel={label}>
+          <LinearGradient colors={gradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.quickIcon}>
+            <Icon size={20} color={palette.white} />
+          </LinearGradient>
+          <AppText variant="caption" color={palette.slate[700]}>{label}</AppText>
         </PressableScale>
       ))}
+    </Animated.View>
+  );
+};
+
+const MenuGroup = ({ title, tint = "indigo", items }) => {
+  const router = useRouter();
+  const colors = TINTS[tint] ?? TINTS.indigo;
+  return (
+    <Animated.View entering={FadeInDown.delay(150).duration(500)}>
+      {title ? <AppText variant="eyebrow" color={palette.slate[500]} style={styles.groupTitle}>{title}</AppText> : null}
+      <View style={[styles.menu, !title && styles.menuSpaced]}>
+        {items.map(({ icon: Icon, label, href, badge }, index) => (
+          <PressableScale key={label} scaleTo={0.98} onPress={() => router.push(href)} style={[styles.menuRow, index > 0 && styles.menuBorder]} accessibilityLabel={label}>
+            <View style={[styles.menuIcon, { backgroundColor: colors.bg }]}><Icon size={18} color={colors.fg} /></View>
+            <AppText variant="bodyStrong" style={styles.flex}>{label}</AppText>
+            {badge ? <View style={styles.badge}><AppText style={styles.badgeText}>{badge}</AppText></View> : null}
+            <ChevronRight size={18} color={palette.slate[300]} />
+          </PressableScale>
+        ))}
+      </View>
     </Animated.View>
   );
 };
@@ -158,7 +219,12 @@ const styles = StyleSheet.create({
   profileText: { flex: 1, gap: 6 },
   rolePill: { flexDirection: "row", alignItems: "center", alignSelf: "flex-start", gap: 5, paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.full, backgroundColor: "rgba(255,255,255,0.16)" },
   infoRow: { flexDirection: "row", alignItems: "center", gap: 12 },
-  menu: { marginHorizontal: 16, marginTop: 16, borderRadius: radius.xl, backgroundColor: palette.white, borderWidth: 1, borderColor: palette.slate[100], overflow: "hidden" },
+  quick: { flexDirection: "row", justifyContent: "space-between", marginHorizontal: 16, marginTop: 16, paddingVertical: 14, paddingHorizontal: 8, borderRadius: radius.xl, backgroundColor: palette.white, borderWidth: 1, borderColor: palette.slate[100] },
+  quickItem: { flex: 1, alignItems: "center", gap: 6 },
+  quickIcon: { width: 46, height: 46, borderRadius: radius.md, alignItems: "center", justifyContent: "center" },
+  groupTitle: { marginHorizontal: 20, marginTop: 22, marginBottom: 8 },
+  menuSpaced: { marginTop: 16 },
+  menu: { marginHorizontal: 16, borderRadius: radius.xl, backgroundColor: palette.white, borderWidth: 1, borderColor: palette.slate[100], overflow: "hidden" },
   menuRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingVertical: 14 },
   menuBorder: { borderTopWidth: 1, borderTopColor: palette.slate[100] },
   menuIcon: { width: 38, height: 38, borderRadius: radius.md, backgroundColor: palette.indigo[50], alignItems: "center", justifyContent: "center" },

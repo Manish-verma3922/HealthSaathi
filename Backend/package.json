@@ -14,6 +14,8 @@
     "seed": "node scripts/seed.js",
     "test": "node --test \"tests/*.test.js\"",
     "create-admin": "node scripts/createAdmin.js",
+    "backup": "node scripts/backup.js",
+    "restore": "node scripts/restore.js",
     "ai:build-data": "node ai-assistant/scripts/buildData.js",
     "ai:import-data": "node ai-assistant/scripts/importData.js",
     "ai:books": "node ai-assistant/scripts/readBooks.js",

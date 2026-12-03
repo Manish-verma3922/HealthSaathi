@@ -50,6 +50,29 @@ const tidyAssessment = (raw) => ({
   symptoms: clipList(raw.symptoms, 15).map((s) => clip(s, 60).toLowerCase()),
 });
 
+export const AI_DISCLAIMER = "Ye AI ki jaankari hai, doctor ki salah ya diagnosis nahi. Koi bhi dawa shuru karne se pehle doctor ya pharmacist se poochein. Emergency mein 108 / 112 par call karein.";
+
+// Whatever engine answered, prescription-only medicines never come with a self-start dose,
+// and a reply that names one always sends the patient to a doctor. Every reply carries the disclaimer.
+export const applyMedicineSafety = (assessment) => {
+  if (!assessment) return assessment;
+  const medicines = Array.isArray(assessment.medicines) ? assessment.medicines : [];
+  assessment.medicines = medicines.map((medicine) => (medicine.requiresPrescription
+    ? {
+      ...medicine,
+      dose: "Doctor tay karenge",
+      howToTake: "Sirf doctor ki parchi (prescription) par lein",
+      duration: "",
+      caution: [medicine.caution, "Ye dawa bina prescription ke na lein."].filter(Boolean).join(" "),
+    }
+    : medicine));
+  if (assessment.medicines.some((medicine) => medicine.requiresPrescription) && assessment.triage === "self_care") {
+    assessment.triage = "see_doctor_soon";
+  }
+  assessment.disclaimer = AI_DISCLAIMER;
+  return assessment;
+};
+
 const emergencyReply = (reasons, language) => {
   const steps = reasons.map((reason) => FIRST_AID[reason]).filter(Boolean);
   const reply = language === "en"
@@ -98,7 +121,11 @@ export const respondToPatient = async ({ session, text, profile }) => {
   const language = detectLanguage(allText);
 
   const safety = detectEmergency(text);
-  if (safety.emergency) return emergencyReply(safety.reasons, language);
+  if (safety.emergency) {
+    const reply = emergencyReply(safety.reasons, language);
+    reply.assessment.disclaimer = AI_DISCLAIMER;
+    return reply;
+  }
 
   const symptoms = extractSymptoms(allText);
   // Everything the assistant knows that may help: doctors' patterns, patient feedback,
@@ -178,5 +205,6 @@ export const respondToPatient = async ({ session, text, profile }) => {
   if (assessment.triage === "emergency") {
     assessment.warningSigns = [...assessment.warningSigns, ...EMERGENCY_NUMBERS.map((item) => `${item.label}: ${item.number}`)];
   }
+  applyMedicineSafety(assessment);
   return result;
 };

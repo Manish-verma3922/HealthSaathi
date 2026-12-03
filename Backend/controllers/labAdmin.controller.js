@@ -1,3 +1,4 @@
+import { attachLicenseInfo, licenseApprovalError } from "./license.controller.js";
 import mongoose from "mongoose";
 import User from "../models/User.js";
 import LabPartnerProfile from "../models/LabPartnerProfile.js";
@@ -30,7 +31,7 @@ export const listLabs = async (req, res, next) => {
       .sort({ isListed: 1, createdAt: -1 })
       .limit(200)
       .lean();
-    return res.json({ count: labs.length, labs });
+    return res.json({ count: labs.length, labs: await attachLicenseInfo(labs) });
   } catch (error) {
     return next(error);
   }
@@ -48,6 +49,8 @@ export const approveLab = async (req, res, next) => {
     }
     const lab = await findLab(req, res);
     if (!lab) return undefined;
+    const licenseError = lab.isListed ? "" : await licenseApprovalError(lab.user._id ?? lab.user);
+    if (licenseError) return res.status(422).json({ message: licenseError });
 
     if (typeof req.body.labAddress === "string" && req.body.labAddress.trim().length >= 8) {
       lab.labAddress = req.body.labAddress.trim().slice(0, 300);

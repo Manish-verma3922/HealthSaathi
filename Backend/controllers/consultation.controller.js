@@ -1,3 +1,4 @@
+import { logAccess } from "../utils/accessLog.js";
 import mongoose from "mongoose";
 import { randomUUID } from "node:crypto";
 import Appointment from "../models/Appointment.js";
@@ -279,6 +280,7 @@ export const downloadFile = async (req, res, next) => {
     if (!mongoose.isValidObjectId(req.params.messageId)) return res.status(400).json({ message: "File identifier is invalid." });
     const message = await ConsultationMessage.findOne({ _id: req.params.messageId, appointment: req.appointment._id, kind: "file" }).lean();
     if (!message?.file?.fileId) return res.status(404).json({ message: "File was not found." });
+    if (req.myRole === "doctor") logAccess(req, { subject: req.appointment.patient._id, action: "consultation_file.view", resourceId: message._id });
     res.set({
       "Content-Type": message.file.mimeType,
       "Content-Disposition": `inline; filename="${message.file.fileName.replace(/"/g, "")}"`,

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Menu,
   X,
@@ -21,6 +21,12 @@ import {
   Wallet,
   Siren,
   FlaskConical,
+  AlarmClock,
+  Activity,
+  Syringe,
+  ScrollText,
+  HeartHandshake,
+  LifeBuoy,
 } from "lucide-react";
 import { Link, NavLink } from "react-router-dom";
 import { useCart } from "../context/useCart.js";
@@ -28,6 +34,8 @@ import { useAuth } from "../context/useAuth.js";
 import { useLocation } from "../context/useLocation.js";
 import { avatarFor } from "../utils/profileImage.js";
 import NotificationBell from "./NotificationBell.jsx";
+import LanguageSwitcher from "./LanguageSwitcher.jsx";
+import ThemeToggle from "./ThemeToggle.jsx";
 
 const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -39,6 +47,25 @@ const Navbar = () => {
     setIsMenuOpen(false);
     showLocationPicker();
   };
+
+  const profileRef = useRef(null);
+
+  // Close the account menu on an outside click or Escape.
+  useEffect(() => {
+    if (!isProfileOpen) return undefined;
+    const onPointer = (event) => {
+      if (profileRef.current && !profileRef.current.contains(event.target)) setIsProfileOpen(false);
+    };
+    const onKey = (event) => {
+      if (event.key === "Escape") setIsProfileOpen(false);
+    };
+    document.addEventListener("mousedown", onPointer);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onPointer);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [isProfileOpen]);
 
   const role = user?.role?.toLowerCase() || "guest";
 
@@ -78,47 +105,68 @@ const Navbar = () => {
   // PROFILE MENU
   // =====================================================
 
+  // Grouped account menu, like a professional site's account dropdown.
+  // Links already in the top bar (Ambulance, AI Assistant) are not repeated here.
   const profileMenus = {
     patient: [
-      { name: "My Profile", icon: User, href: "/profile" },
-      { name: "My Appointments", icon: CalendarDays, href: "/my-appointments" },
-      { name: "My Orders", icon: ShoppingBag, href: "/my-orders" },
-      { name: "Health Records", icon: ClipboardList, href: "/health-records" },
-      { name: "My Family", icon: Users, href: "/family" },
-      { name: "Lab Bookings", icon: FlaskConical, href: "/lab-bookings" },
-      { name: "Ambulance", icon: Siren, href: "/ambulance" },
-      { name: "AI Assistant", icon: Bot, href: "/ai-assistant" },
+      {
+        title: "Orders & bookings",
+        items: [
+          { name: "Appointments", icon: CalendarDays, href: "/my-appointments" },
+          { name: "Medicine orders", icon: ShoppingBag, href: "/my-orders" },
+          { name: "Prescription orders", icon: ScrollText, href: "/rx-requests" },
+          { name: "Lab bookings", icon: FlaskConical, href: "/lab-bookings" },
+          { name: "Home care", icon: HeartHandshake, href: "/home-care" },
+        ],
+      },
+      {
+        title: "My health",
+        items: [
+          { name: "Health records", icon: ClipboardList, href: "/health-records" },
+          { name: "Medicine reminders", icon: AlarmClock, href: "/reminders" },
+          { name: "BP & sugar tracker", icon: Activity, href: "/vitals" },
+          { name: "Vaccinations", icon: Syringe, href: "/vaccinations" },
+          { name: "My family", icon: Users, href: "/family" },
+        ],
+      },
+      {
+        title: "Account",
+        items: [
+          { name: "My profile", icon: User, href: "/profile" },
+          { name: "Wallet & refer", icon: Wallet, href: "/wallet" },
+        ],
+      },
     ],
-    doctor: [
-      { name: "Doctor Dashboard", icon: CalendarDays, href: "/doctor" },
+    doctor: [{ title: "Work", items: [
+      { name: "Doctor dashboard", icon: CalendarDays, href: "/doctor" },
       { name: "Earnings", icon: Wallet, href: "/earnings" },
-      { name: "My Profile", icon: User, href: "/profile" },
-    ],
-    medical_store: [
-      { name: "Store Orders", icon: Store, href: "/store/orders" },
+      { name: "My profile", icon: User, href: "/profile" },
+    ] }],
+    medical_store: [{ title: "Work", items: [
+      { name: "Store orders", icon: Store, href: "/store/orders" },
       { name: "Inventory", icon: Pill, href: "/store/inventory" },
       { name: "Earnings", icon: Wallet, href: "/earnings" },
-      { name: "My Profile", icon: User, href: "/profile" },
-    ],
-    delivery_boy: [
-      { name: "Delivery Dashboard", icon: Bike, href: "/delivery" },
+      { name: "My profile", icon: User, href: "/profile" },
+    ] }],
+    delivery_boy: [{ title: "Work", items: [
+      { name: "Delivery dashboard", icon: Bike, href: "/delivery" },
       { name: "Earnings", icon: Wallet, href: "/earnings" },
-      { name: "My Profile", icon: User, href: "/profile" },
-    ],
-    ambulance_provider: [
-      { name: "Ambulance Dashboard", icon: Siren, href: "/ambulance-partner" },
+      { name: "My profile", icon: User, href: "/profile" },
+    ] }],
+    ambulance_provider: [{ title: "Work", items: [
+      { name: "Ambulance dashboard", icon: Siren, href: "/ambulance-partner" },
       { name: "Earnings", icon: Wallet, href: "/earnings" },
-      { name: "My Profile", icon: User, href: "/profile" },
-    ],
-    lab_partner: [
-      { name: "Lab Dashboard", icon: FlaskConical, href: "/lab/dashboard" },
+      { name: "My profile", icon: User, href: "/profile" },
+    ] }],
+    lab_partner: [{ title: "Work", items: [
+      { name: "Lab dashboard", icon: FlaskConical, href: "/lab/dashboard" },
       { name: "Earnings", icon: Wallet, href: "/earnings" },
-      { name: "My Profile", icon: User, href: "/profile" },
-    ],
-    admin: [
-      { name: "Admin Panel", icon: ShieldCheck, href: "/admin" },
-      { name: "My Profile", icon: User, href: "/profile" },
-    ],
+      { name: "My profile", icon: User, href: "/profile" },
+    ] }],
+    admin: [{ title: "Admin", items: [
+      { name: "Admin panel", icon: ShieldCheck, href: "/admin" },
+      { name: "My profile", icon: User, href: "/profile" },
+    ] }],
   };
   // Patients and visitors shop for care; doctors, stores, riders and admins see their work areas.
   const isShopper = role === "guest" || role === "patient";
@@ -161,7 +209,8 @@ const Navbar = () => {
     ? shopperLinks
     : [{ to: "/", label: "Home", end: true }, ...(partnerLinks[role] ?? []), { to: "/profile", label: "Profile", icon: User }];
 
-  const getProfileMenu = () => profileMenus[role] ?? [{ name: "My Profile", icon: User, href: "/profile" }];
+  const profileGroups = profileMenus[role] ?? [{ title: "Account", items: [{ name: "My profile", icon: User, href: "/profile" }] }];
+  const isWideMenu = profileGroups.length > 1;
 
   const displayName = user?.fullName || "User";
   const avatarUrl = avatarFor(user);
@@ -300,6 +349,10 @@ const Navbar = () => {
           </NavLink>
 )}
 
+          <LanguageSwitcher />
+
+          <ThemeToggle />
+
           <NotificationBell />
 
           {/* =================================================
@@ -307,8 +360,12 @@ const Navbar = () => {
           ================================================= */}
 
           {user ? (
-            <div className="relative">
+            <div className="relative" ref={profileRef}>
               <button
+                type="button"
+                aria-haspopup="menu"
+                aria-expanded={isProfileOpen}
+                aria-label="Account menu"
                 onClick={() => setIsProfileOpen(!isProfileOpen)}
                 className="flex items-center gap-3 rounded-xl px-2 py-1.5 transition-all duration-200 hover:bg-slate-50"
               >
@@ -337,59 +394,77 @@ const Navbar = () => {
               {/* PROFILE DROPDOWN */}
 
               {isProfileOpen && (
-                <div className="absolute right-0 top-14 w-64 origin-top-right overflow-hidden rounded-2xl border border-slate-200 bg-white/95 shadow-2xl backdrop-blur-xl animate-fade-up [animation-duration:0.3s]">
+                <div
+                  role="menu"
+                  className={`absolute right-0 top-[3.6rem] z-50 flex max-h-[calc(100vh-6rem)] origin-top-right flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-slate-900/15 ring-1 ring-black/5 animate-fade-up [animation-duration:0.25s] ${isWideMenu ? "w-[34rem]" : "w-72"}`}
+                >
                   {/* Header */}
-
-                  <div className="border-b border-slate-100 bg-slate-50 px-4 py-4">
-                    <div className="flex items-center gap-3">
-                      <img
-                        src={avatarUrl}
-                        alt={displayName}
-                        className="h-11 w-11 rounded-full object-cover"
-                      />
-
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-semibold text-slate-900">
-                          {displayName}
-                        </p>
-
-                        <p className="text-xs text-slate-500">
-                          {getRoleName()}
-                        </p>
-                      </div>
+                  <div className="flex items-center gap-3 border-b border-slate-100 bg-gradient-to-r from-indigo-50 via-white to-cyan-50 px-5 py-4">
+                    <img src={avatarUrl} alt="" className="h-12 w-12 rounded-full object-cover ring-2 ring-white shadow" />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-bold text-slate-900">{displayName}</p>
+                      {user.email && <p className="truncate text-xs text-slate-500">{user.email}</p>}
+                      <span className="mt-1 inline-block rounded-full bg-indigo-100 px-2 py-0.5 text-[11px] font-semibold text-indigo-700">{getRoleName()}</span>
                     </div>
+                    <Link
+                      to="/profile"
+                      onClick={() => setIsProfileOpen(false)}
+                      className="shrink-0 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-indigo-300 hover:text-indigo-700"
+                    >
+                      View profile
+                    </Link>
                   </div>
 
-                  {/* Menu */}
+                  {/* Groups */}
+                  <div className={`grid flex-1 gap-x-2 overflow-y-auto p-3 ${isWideMenu ? "grid-cols-2" : "grid-cols-1"}`}>
+                    {profileGroups.map((group, index) => (
+                      <div key={group.title} className={isWideMenu && index === profileGroups.length - 1 && profileGroups.length % 2 ? "col-span-2 mt-1 border-t border-slate-100 pt-2" : ""}>
+                        <p className="px-3 pb-1 pt-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">{group.title}</p>
+                        <div className={isWideMenu && index === profileGroups.length - 1 && profileGroups.length % 2 ? "grid grid-cols-2 gap-x-2" : ""}>
+                          {group.items.map((item) => {
+                            const Icon = item.icon;
+                            return (
+                              <NavLink
+                                key={item.href}
+                                to={item.href}
+                                role="menuitem"
+                                onClick={() => setIsProfileOpen(false)}
+                                className={({ isActive }) =>
+                                  `group flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition ${
+                                    isActive ? "bg-indigo-50 text-indigo-700" : "text-slate-700 hover:bg-slate-50 hover:text-indigo-700"
+                                  }`
+                                }
+                              >
+                                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-500 transition group-hover:bg-indigo-100 group-hover:text-indigo-600">
+                                  <Icon size={16} />
+                                </span>
+                                {item.name}
+                              </NavLink>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
 
-                  <div className="p-2">
-                    {getProfileMenu().map((item) => {
-                      const Icon = item.icon;
-
-                      return (
-                        <Link
-                          key={item.name}
-                          to={item.href}
-                          onClick={() => setIsProfileOpen(false)}
-                          className="mb-1 flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600 transition-all duration-200 hover:bg-indigo-50 hover:text-indigo-700"
-                        >
-                          <Icon size={17} />
-                          {item.name}
-                        </Link>
-                      );
-                    })}
-
-                    {/* Logout */}
-
+                  {/* Footer */}
+                  <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50/80 px-4 py-2.5">
+                    <Link
+                      to="/help"
+                      onClick={() => setIsProfileOpen(false)}
+                      className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm font-medium text-slate-600 transition hover:text-indigo-700"
+                    >
+                      <LifeBuoy size={16} /> Help & support
+                    </Link>
                     <button
+                      type="button"
                       onClick={() => {
                         setIsProfileOpen(false);
                         logout();
                       }}
-                      className="mt-2 flex w-full items-center gap-3 rounded-xl border-t border-slate-100 px-3 py-3 text-sm font-medium text-red-500 transition-all duration-200 hover:bg-red-50"
+                      className="flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-semibold text-red-600 transition hover:bg-red-50"
                     >
-                      <LogOut size={17} />
-                      Logout
+                      <LogOut size={16} /> Log out
                     </button>
                   </div>
                 </div>
@@ -448,6 +523,7 @@ const Navbar = () => {
           </button>
 )}
 
+          <ThemeToggle />
           <NotificationBell />
 
           {/* Menu */}
@@ -478,6 +554,7 @@ const Navbar = () => {
 
       {isMenuOpen && (
         <div className="border-t border-slate-100 bg-white/95 px-4 pb-5 pt-4 shadow-lg backdrop-blur-xl animate-fade-up [animation-duration:0.35s] xl:hidden">
+          <LanguageSwitcher className="mb-3 w-full" />
           {/* Mobile Location Card */}
 
 {isShopper && (
@@ -548,22 +625,32 @@ const Navbar = () => {
 
               {/* Profile Menu */}
 
-              <div className="flex flex-col gap-1">
-                {getProfileMenu().map((item) => {
-                  const Icon = item.icon;
-
-                  return (
-                    <Link
-                      key={item.name}
-                      to={item.href}
-                      onClick={() => setIsMenuOpen(false)}
-                      className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-slate-600 transition-all duration-200 hover:bg-indigo-50 hover:text-indigo-700"
-                    >
-                      <Icon size={17} />
-                      {item.name}
-                    </Link>
-                  );
-                })}
+              <div className="flex flex-col gap-3">
+                {profileGroups.map((group) => (
+                  <div key={group.title}>
+                    <p className="px-4 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">{group.title}</p>
+                    <div className="grid grid-cols-2 gap-1">
+                      {group.items.map((item) => {
+                        const Icon = item.icon;
+                        return (
+                          <NavLink
+                            key={item.href}
+                            to={item.href}
+                            onClick={() => setIsMenuOpen(false)}
+                            className={({ isActive }) =>
+                              `flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
+                                isActive ? "bg-indigo-50 text-indigo-700" : "text-slate-600 hover:bg-indigo-50 hover:text-indigo-700"
+                              }`
+                            }
+                          >
+                            <Icon size={16} className="shrink-0" />
+                            <span className="truncate">{item.name}</span>
+                          </NavLink>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
               </div>
 
               {/* Logout */}

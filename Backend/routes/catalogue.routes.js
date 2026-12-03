@@ -5,6 +5,8 @@ import {
   getMedicines,
   getMedicine,
   getMedicineAvailability,
+  getMedicineAlternatives,
+  getCartAlternatives,
   getCategories,
   getPharmacies,
   getPilotStations,
@@ -21,6 +23,8 @@ router.get("/medicines/categories", getCategories);
 router.get("/medicines", getMedicines);
 router.get("/medicines/:medicineId", getMedicine);
 router.get("/medicines/:medicineId/availability", getMedicineAvailability);
+router.get("/medicines/:medicineId/alternatives", getMedicineAlternatives);
+router.post("/medicines/alternatives", getCartAlternatives);
 router.get("/pharmacies", getPharmacies);
 router.get("/pilot-stations", getPilotStations);
 router.get("/service-areas", listServiceAreas);

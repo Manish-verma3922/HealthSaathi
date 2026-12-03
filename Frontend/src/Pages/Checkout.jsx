@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   CheckCircle2,
   CreditCard,
@@ -26,6 +26,7 @@ import { useCart } from "../context/useCart";
 import { useLocation } from "../context/useLocation";
 import { api } from "../api/client";
 import { payForOrder } from "../utils/razorpayCheckout";
+import CheckoutSavings from "../components/checkout/CheckoutSavings";
 
 // Pharmacy preparation + travel to the station, plus a safety buffer, in minutes.
 const STATION_BUFFER_MINUTES = 15;
@@ -114,7 +115,8 @@ const Checkout = () => {
     api.get("/prescriptions", { token, signal: controller.signal })
       .then(({ prescriptions }) => {
         const found = prescriptions.find((item) => item._id === prescriptionParam);
-        if (found) setPrescriptionFile(found);
+        if (found?.usable === false) setPrescriptionError("This prescription has expired or was already used for the most orders allowed. Upload a recent one.");
+        else if (found) setPrescriptionFile(found);
       })
       .catch(() => {});
     return () => controller.abort();
@@ -127,7 +129,10 @@ const Checkout = () => {
 
   const requiresPrescription = cart.some((item) => item.prescriptionRequired);
   const deliveryFee = config.delivery.freeAbove > 0 && subtotal >= config.delivery.freeAbove ? 0 : config.delivery.fee;
-  const total = subtotal + deliveryFee;
+  const [savings, setSavings] = useState({ couponCode: "", discount: 0, useWallet: false, walletUsed: 0 });
+  const onSavingsChange = useCallback((next) => setSavings(next), []);
+  const payable = subtotal + deliveryFee;
+  const total = Math.max(0, Math.round((payable - savings.discount - savings.walletUsed) * 100) / 100);
   const amountForFreeDelivery = config.delivery.freeAbove > 0 && deliveryFee > 0 ? config.delivery.freeAbove - subtotal : 0;
 
   const stationMinutes = stationPrepMinutes(pharmacy?.stationDistance);
@@ -214,6 +219,8 @@ const Checkout = () => {
             trainArrival: new Date(trainArrival).toISOString(),
           },
         paymentMethod,
+        ...(savings.couponCode && { couponCode: savings.couponCode }),
+        ...(savings.useWallet && { useWallet: true }),
         ...(orderForId && { memberId: orderForId }),
         ...(requiresPrescription && { prescriptionId: prescriptionFile._id }),
       }, { token });
@@ -342,6 +349,7 @@ const Checkout = () => {
             <Step number="2" title="Prescription" icon={FileText}>
               <p className="text-sm leading-6 text-slate-600">
                 An item in your cart needs a prescription. Upload a clear photo or PDF (JPG, PNG or PDF, up to 5 MB). The pharmacist checks it before accepting your order; only you and that pharmacy can see it.
+                A prescription can be used for up to 6 months and a few orders, after which you need a new one.
               </p>
               <label className="mt-4 block text-sm font-semibold text-slate-800">
                 Select prescription file
@@ -359,6 +367,11 @@ const Checkout = () => {
                     {prescriptionFile.source === "doctor"
                       ? `✓ Doctor’s prescription attached: ${prescriptionFile.fileName}`
                       : `✓ Uploaded: ${prescriptionFile.fileName}`}
+                    {prescriptionFile.validUntil && (
+                      <span className="block text-xs font-normal text-emerald-700">
+                        Valid until {new Date(prescriptionFile.validUntil).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
+                      </span>
+                    )}
                   </span>
                   <button
                     type="button"
@@ -434,8 +447,11 @@ const Checkout = () => {
               {amountForFreeDelivery > 0 && (
                 <p className="rounded-lg bg-emerald-50 px-3 py-2 text-xs text-emerald-800">Add ₹{amountForFreeDelivery} more for free delivery.</p>
               )}
+              {savings.discount > 0 && <div className="flex justify-between text-emerald-700"><dt>Coupon {savings.couponCode}</dt><dd>−₹{savings.discount}</dd></div>}
+              {savings.walletUsed > 0 && <div className="flex justify-between text-indigo-700"><dt>Wallet</dt><dd>−₹{savings.walletUsed}</dd></div>}
               <div className="flex justify-between border-t border-dashed border-slate-200 pt-3 text-base font-extrabold text-slate-950"><dt>Total</dt><dd>₹{total}</dd></div>
             </dl>
+            {isPatient && <CheckoutSavings token={token} subtotal={subtotal} payable={payable} onChange={onSavingsChange} />}
             <div className="border-t border-slate-100 p-5">
               {error && <p role="alert" className="mb-3 rounded-xl bg-red-50 p-3 text-sm text-red-800">{error}</p>}
               <button

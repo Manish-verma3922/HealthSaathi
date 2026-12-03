@@ -1,4 +1,5 @@
 import { useAdminData } from "./adminData";
+import LoadingSkeleton from "../ui/LoadingSkeleton.jsx";
 
 const Stat = ({ label, value, tone = "slate", onClick }) => (
   <button
@@ -15,7 +16,7 @@ const Stat = ({ label, value, tone = "slate", onClick }) => (
 const OverviewTab = ({ token, openTab }) => {
   const { data, error } = useAdminData("/admin/overview", token);
   if (error) return <p role="alert" className="text-sm text-red-700">{error}</p>;
-  if (!data) return <p role="status" className="text-sm text-slate-500">Loading overview...</p>;
+  if (!data) return <LoadingSkeleton label="Loading overview..." variant="cards" rows={8} />;
   const activeOrders = ["requested", "accepted", "assigned", "picked_up"].reduce((total, status) => total + (data.orders[status] ?? 0), 0);
 
   return (

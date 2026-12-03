@@ -8,6 +8,7 @@ import {
   resumeAppointmentPayment,
   verifyAppointmentPayment,
   rescheduleMyAppointment,
+  getMyQueueToken,
 } from "../controllers/appointment.controller.js";
 import { requireAuth, requireRole } from "../middleware/auth.js";
 
@@ -21,5 +22,6 @@ router.patch("/:appointmentId/reschedule", rescheduleMyAppointment);
 router.post("/:appointmentId/payment", resumeAppointmentPayment);
 router.post("/:appointmentId/payment/verify", verifyAppointmentPayment);
 router.get("/:appointmentId/prescription/pharmacies", getPrescriptionPharmacies);
+router.get("/:appointmentId/queue", getMyQueueToken);
 
 export default router;

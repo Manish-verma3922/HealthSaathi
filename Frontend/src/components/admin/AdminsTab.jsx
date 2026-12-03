@@ -3,6 +3,8 @@ import { Copy, KeyRound, ShieldCheck, UserPlus } from "lucide-react";
 import { api } from "../../api/client";
 import { EmptyState, Notice } from "./shared";
 import { formatDate, useAdminData } from "./adminData";
+import { confirmDialog } from "../ui/dialog.js";
+import LoadingSkeleton from "../ui/LoadingSkeleton.jsx";
 
 const inputClass = "mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100";
 const emptyForm = { fullName: "", email: "", mobile: "", password: "" };
@@ -69,8 +71,8 @@ const AdminsTab = ({ token }) => {
   };
   const setActive = (admin, isActive) =>
     run(() => api.patch(`/admin/admins/${admin._id}/active`, { isActive, ownerCode }, { token }));
-  const resetCode = (admin) => {
-    if (window.confirm(`Issue a new access code for ${admin.fullName}? Their old code will stop working.`)) {
+  const resetCode = async (admin) => {
+    if (await confirmDialog({ title: "Issue a new access code?", message: `${admin.fullName}'s old code will stop working.`, confirmLabel: "Issue new code" })) {
       run(() => api.post(`/admin/admins/${admin._id}/reset-code`, { ownerCode }, { token }));
     }
   };
@@ -112,7 +114,7 @@ const AdminsTab = ({ token }) => {
 
       <section>
         <h2 className="text-lg font-bold text-slate-950">All admins</h2>
-        {!data ? <p role="status" className="mt-4 text-sm text-slate-500">Loading admins...</p> : data.admins.length === 0 ? (
+        {!data ? <LoadingSkeleton label="Loading admins..." /> : data.admins.length === 0 ? (
           <EmptyState>No admins yet.</EmptyState>
         ) : (
           <ul className="mt-4 space-y-3">

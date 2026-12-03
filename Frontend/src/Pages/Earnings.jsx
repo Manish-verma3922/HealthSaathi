@@ -8,6 +8,7 @@ import { usePolling } from "../hooks/usePolling";
 import { api } from "../api/client";
 import PageHeader from "../components/PageHeader";
 import { Wallet as HeaderIcon } from "lucide-react";
+import LoadingSkeleton from "../components/ui/LoadingSkeleton.jsx";
 
 const PARTNER_ROLES = ["doctor", "medical_store", "delivery_boy", "lab_partner", "ambulance_provider"];
 const formatDate = (value) => new Date(value).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
@@ -173,7 +174,7 @@ const Earnings = () => {
             />
             {error && <p role="alert" className="mt-6 rounded-xl bg-red-50 p-3 text-sm text-red-800">{error}</p>}
             <div className="mt-6">
-              {data?.period === period ? <EarningsStatement data={data} role={user.role} /> : !error && <p role="status" className="text-sm text-slate-500">Loading earnings…</p>}
+              {data?.period === period ? <EarningsStatement data={data} role={user.role} /> : !error && <LoadingSkeleton label="Loading earnings…" />}
             </div>
           </>
         )}

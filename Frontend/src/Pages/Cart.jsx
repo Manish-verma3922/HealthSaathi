@@ -6,6 +6,8 @@ import PageHeader, { HeaderButton } from "../components/PageHeader";
 import { ShoppingBag as HeaderIcon } from "lucide-react";
 import ProductImage from "../components/medical/ProductImage";
 import { useDeliveryCharges } from "../components/medical/useDeliveryCharges";
+import { CartSwap } from "../components/medical/CartSwaps";
+import { useCartSwaps } from "../components/medical/useCartSwaps";
 
 const Cart = () => {
   const {
@@ -15,8 +17,10 @@ const Cart = () => {
     setQuantity,
     removeItem,
     clearCart,
+    replaceItems,
     storageError,
   } = useCart();
+  const swaps = useCartSwaps(items);
   const charges = useDeliveryCharges();
   const deliveryFee = charges.feeFor(subtotal);
   const amountForFreeDelivery = deliveryFee && charges.freeAbove > 0 ? charges.freeAbove - subtotal : 0;
@@ -160,6 +164,7 @@ const Cart = () => {
                         </button>
                       </div>
                     </div>
+                    <CartSwap item={item} swap={swaps[item.id]} items={items} replaceItems={replaceItems} />
                   </article>
                 ))}
 

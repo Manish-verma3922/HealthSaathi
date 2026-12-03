@@ -5,11 +5,14 @@ import MedicalStoreProfile from "../models/MedicalStoreProfile.js";
 import DeliveryBoyProfile from "../models/DeliveryBoyProfile.js";
 import LabPartnerProfile from "../models/LabPartnerProfile.js";
 import AmbulanceProviderProfile from "../models/AmbulanceProviderProfile.js";
-import { LEGAL_VERSION, createAccessToken, validateCredentials } from "../utils/auth.js";
+import { LEGAL_VERSION, validateCredentials } from "../utils/auth.js";
 import { validateProfileImage } from "../utils/image.js";
 import { createHash, randomBytes } from "node:crypto";
 import { clientUrl, renderEmail, sendEmail } from "../utils/email.js";
 import { isEmailVerificationRequired, isValidVerificationProof, normaliseEmail } from "../utils/otp.js";
+import { SessionError, issueSession, revokeAllSessions, revokeSession, rotateSession } from "../utils/sessions.js";
+import { deleteAccountData, deletionBlockers } from "../utils/accountDeletion.js";
+import { ensureReferralCode, findReferrer } from "../utils/wallet.js";
 
 const RESET_WINDOW_MS = 30 * 60 * 1000;
 const hashToken = (token) => createHash("sha256").update(token).digest("hex");
@@ -64,6 +67,13 @@ export const register = async (req, res, next) => {
   }
   if (errors.length) return res.status(400).json({ message: "Please check the registration details.", errors });
 
+  // Refer & earn: a friend's code typed at sign-up (patients only; an unknown code is an error).
+  let referrer = null;
+  if (typeof body.referralCode === "string" && body.referralCode.trim()) {
+    referrer = body.role === "patient" ? await findReferrer(body.referralCode).catch(() => null) : null;
+    if (!referrer) return res.status(400).json({ message: "This referral code is not valid.", errors: ["This referral code is not valid."] });
+  }
+
   let user;
   try {
     user = await User.create({
@@ -76,6 +86,7 @@ export const register = async (req, res, next) => {
       termsAcceptedAt: new Date(),
       emailVerifiedAt: emailVerified ? new Date() : undefined,
       termsVersion: LEGAL_VERSION,
+      referredBy: referrer?._id ?? null,
     });
 
     const profileFields = pickFields(body.profile || {}, [
@@ -88,8 +99,9 @@ export const register = async (req, res, next) => {
     }
     await profileModels[body.role].create({ ...profileFields, user: user._id });
 
-    const token = createAccessToken(user);
-    return res.status(201).json({ message: "Registration successful.", token, user });
+    if (user.role === "patient") await ensureReferralCode(user).catch(() => {});
+    const session = await issueSession(user, req);
+    return res.status(201).json({ message: "Registration successful.", ...session, user });
   } catch (error) {
     if (user) {
       await Promise.all([
@@ -124,7 +136,7 @@ export const login = async (req, res, next) => {
 
     return res.json({
       message: "Login successful.",
-      token: createAccessToken(user),
+      ...(await issueSession(user, req)),
       user: user.toJSON(),
     });
   } catch (error) {
@@ -200,8 +212,9 @@ export const changePassword = async (req, res, next) => {
     }
     user.password = newPassword;
     await user.save();
-    // Older tokens are now rejected, so hand back a fresh one for this device.
-    return res.json({ message: "Password changed.", token: createAccessToken(user) });
+    // Every other device is signed out; this one gets a fresh session.
+    await revokeAllSessions(user._id);
+    return res.json({ message: "Password changed.", ...(await issueSession(user, req)) });
   } catch (error) {
     return next(error);
   }
@@ -260,11 +273,97 @@ export const resetPassword = async (req, res, next) => {
     user.passwordResetTokenHash = undefined;
     user.passwordResetExpiresAt = undefined;
     await user.save();
+    await revokeAllSessions(user._id);
     return res.json({ message: "Password updated. You can now sign in with your new password." });
   } catch (error) {
     return next(error);
   }
 };
 
-export const logout = (_req, res) =>
-  res.json({ message: "Logout successful. Remove the bearer token from the client." });
+// Swaps a refresh token for a new access token (and a new refresh token).
+export const refresh = async (req, res, next) => {
+  try {
+    const { token, refreshToken, user } = await rotateSession(req.body?.refreshToken, req);
+    return res.json({ token, refreshToken, user });
+  } catch (error) {
+    if (error instanceof SessionError) return res.status(error.status).json({ message: error.message });
+    return next(error);
+  }
+};
+
+// Ends this device's session. Works without an access token, so an expired one can still sign out.
+export const logout = async (req, res, next) => {
+  try {
+    await revokeSession(req.body?.refreshToken);
+    return res.json({ message: "Logout successful." });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+// Signs the account out on every phone and browser.
+export const logoutEverywhere = async (req, res, next) => {
+  try {
+    const user = await User.findById(req.user._id).select("+tokenVersion");
+    user.tokenVersion = (user.tokenVersion ?? 0) + 1;
+    await user.save();
+    await revokeAllSessions(user._id);
+    return res.json({ message: "Signed out on all devices." });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+// A separate session for the website opened inside the mobile app, so the two never
+// fight over the same refresh token.
+export const createLinkedSession = async (req, res, next) => {
+  try {
+    const user = await User.findById(req.user._id).select("+tokenVersion");
+    return res.status(201).json({ ...(await issueSession(user, req)), user });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+// What would stop the account being deleted right now (shown before the person confirms).
+export const getDeletionCheck = async (req, res, next) => {
+  try {
+    const blockers = await deletionBlockers(req.user);
+    return res.json({ canDelete: blockers.length === 0, blockers });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+// Permanently deletes the signed-in account. Body: { password, confirm: "DELETE" }.
+export const deleteMe = async (req, res, next) => {
+  try {
+    const { password, confirm } = req.body || {};
+    if (confirm !== "DELETE") {
+      return res.status(400).json({ message: 'Type DELETE to confirm that you want to delete your account.' });
+    }
+    const user = await User.findById(req.user._id).select("+password");
+    if (typeof password !== "string" || !(await user.comparePassword(password))) {
+      return res.status(401).json({ message: "Your password is incorrect." });
+    }
+    const blockers = await deletionBlockers(user);
+    if (blockers.length) {
+      return res.status(409).json({ message: blockers[0], blockers });
+    }
+    const email = user.email;
+    const name = user.fullName;
+    await deleteAccountData(user._id);
+    const { html, text } = renderEmail({
+      heading: "Your account was deleted",
+      paragraphs: [
+        `Hi ${name}, your Health Saathi account and personal data have been deleted as you asked.`,
+        "Invoices and consultation notes that the law requires us to keep are stored without your name.",
+      ],
+      footer: "If you did not do this, contact support immediately.",
+    });
+    sendEmail({ to: email, subject: "Your Health Saathi account was deleted", html, text });
+    return res.json({ message: "Your account has been deleted." });
+  } catch (error) {
+    return next(error);
+  }
+};

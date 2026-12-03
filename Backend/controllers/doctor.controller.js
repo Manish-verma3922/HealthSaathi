@@ -1,4 +1,6 @@
 import mongoose from "mongoose";
+import { currentToken, queueFor, setCurrentToken } from "../utils/clinicQueue.js";
+import { istParts } from "../utils/istTime.js";
 import Appointment from "../models/Appointment.js";
 import DoctorProfile from "../models/DoctorProfile.js";
 import { normaliseAvailability } from "../utils/slots.js";
@@ -188,6 +190,34 @@ export const completeAppointment = async (req, res, next) => {
       message: prescription ? "Consultation completed and prescription sent to the patient." : "Consultation marked as completed.",
       appointment,
     });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+// ---------- Clinic token queue (today's in-person visits) ----------
+
+export const getMyQueue = async (req, res, next) => {
+  try {
+    const tokens = await queueFor(req.doctor._id);
+    return res.json({ date: istParts().date, current: currentToken(req.doctor), tokens });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+// PATCH /api/doctor/queue { action: "next" | "previous" | "set", token }
+export const moveMyQueue = async (req, res, next) => {
+  try {
+    const { action, token } = req.body || {};
+    const now = currentToken(req.doctor);
+    let target;
+    if (action === "next") target = now + 1;
+    else if (action === "previous") target = now - 1;
+    else if (action === "set" && Number.isInteger(token) && token >= 0) target = token;
+    else return res.status(400).json({ message: "Choose next, previous, or a token number." });
+    const result = await setCurrentToken(req.doctor, target);
+    return res.json({ message: result.current ? `Now serving token ${result.current}.` : "Queue reset.", ...result });
   } catch (error) {
     return next(error);
   }

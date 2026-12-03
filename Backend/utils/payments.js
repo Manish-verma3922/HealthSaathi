@@ -1,4 +1,7 @@
 import Order from "../models/Order.js";
+import Prescription from "../models/Prescription.js";
+import { releaseCoupon } from "./coupons.js";
+import { refundWalletForOrder } from "./wallet.js";
 import { refundPayment } from "./razorpay.js";
 import { adjustStock } from "./stock.js";
 import { inBackground, notifyNewOrder } from "./notify.js";
@@ -59,10 +62,22 @@ export const refundIfPaid = async (record) => {
   return record;
 };
 
+// A cancelled, rejected or unpaid order gives back its coupon use and wallet money.
+export const releaseOrderExtras = async (order) => {
+  if (order?.couponCode) await releaseCoupon(order._id);
+  await refundWalletForOrder(order);
+};
+
+// A cancelled order gives its prescription's use back.
+export const releasePrescriptionUse = async (prescriptionId) => {
+  if (!prescriptionId) return;
+  await Prescription.updateOne({ _id: prescriptionId, ordersPlaced: { $gt: 0 } }, { $inc: { ordersPlaced: -1 } });
+};
+
 // Cancels online orders whose payment window has passed and returns their stock.
 export const expireUnpaidOrders = async () => {
   const expired = await Order.find({ status: "payment_pending", "payment.expiresAt": { $lt: new Date() } })
-    .select("_id items")
+    .select("_id items prescription couponCode walletUsed customer")
     .limit(200)
     .lean();
   for (const order of expired) {
@@ -70,7 +85,11 @@ export const expireUnpaidOrders = async () => {
       { _id: order._id, status: "payment_pending" },
       { $set: { status: "cancelled", rejectionReason: "Payment was not completed in time." } },
     );
-    if (modifiedCount) await adjustStock(order.items, 1);
+    if (modifiedCount) {
+      await adjustStock(order.items, 1);
+      await releasePrescriptionUse(order.prescription);
+      await releaseOrderExtras(order);
+    }
   }
   return expired.length;
 };

@@ -1,6 +1,9 @@
 node_modules/
 .env
 coverage/
+# Database backups (npm run backup) contain health data: never commit them.
+backups/
+*.hsbk
 npm-debug.log*
 
 # Raw datasets for the AI assistant (large; see ai-assistant/README.md). The cleaned, compressed copies in data/compact are kept.

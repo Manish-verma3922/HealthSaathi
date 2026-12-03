@@ -10,6 +10,7 @@ import { useLocation } from "../context/useLocation";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { payForLabBooking } from "../utils/razorpayCheckout";
 import { api } from "../api/client";
+import LoadingSkeleton from "../components/ui/LoadingSkeleton.jsx";
 
 const inputClass = "mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm";
 const IST_OFFSET_MS = 330 * 60_000;
@@ -159,7 +160,7 @@ const LabBook = () => {
                 ))}
               </div>
               {slots === null ? (
-                <p className="mt-3 text-sm text-slate-500">Loading slots…</p>
+                <LoadingSkeleton label="Loading slots…" variant="chips" rows={6} />
               ) : slots.filter((slot) => slot.isAvailable).length === 0 ? (
                 <p className="mt-3 rounded-xl bg-slate-100 p-3 text-sm text-slate-600">No free slots on this day. Try another date.</p>
               ) : (

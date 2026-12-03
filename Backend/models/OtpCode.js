@@ -1,9 +1,10 @@
 import mongoose from "mongoose";
 
-// A one-time code emailed to prove the person owns the address.
+// A one-time code emailed to prove the person owns the address ("email"),
+// or the second step of an admin sign-in ("admin_login", target = the admin's user id).
 const schema = new mongoose.Schema(
   {
-    channel: { type: String, enum: ["email"], default: "email" },
+    channel: { type: String, enum: ["email", "admin_login"], default: "email" },
     target: { type: String, required: true, trim: true },
     // Only a keyed hash of the code is stored.
     codeHash: { type: String, required: true },

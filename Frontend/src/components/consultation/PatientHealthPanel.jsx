@@ -1,8 +1,10 @@
+import { FLAG_STYLE, VITAL_TABS, readingText } from "../health/vitalsText";
 import { useEffect, useState } from "react";
 import { AlertTriangle, FileText, X } from "lucide-react";
 import { api } from "../../api/client";
 import { openProtectedFile } from "../../utils/openProtectedFile";
 import { formatPersonLine, RECORD_LABELS } from "../health/healthText";
+import LoadingSkeleton from "../ui/LoadingSkeleton.jsx";
 
 const Chips = ({ items, tone = "slate" }) => (
   <div className="mt-1 flex flex-wrap gap-1.5">
@@ -41,7 +43,7 @@ const PatientHealthPanel = ({ appointmentId, token, onClose }) => {
       </div>
       <div className="flex-1 overflow-y-auto p-4 text-sm">
         {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-red-800">{error}</p>}
-        {!data && !error && <p role="status" className="text-slate-500">Loading…</p>}
+        {!data && !error && <LoadingSkeleton label="Loading…" />}
         {person && (
           <>
             <p className="text-base font-bold text-slate-950">{person.fullName}</p>
@@ -104,6 +106,27 @@ const PatientHealthPanel = ({ appointmentId, token, onClose }) => {
                       </button>
                     </li>
                   ))}
+                </ul>
+              </div>
+            )}
+            {data.vitals?.length > 0 && (
+              <div className="mt-5">
+                <p className="font-semibold text-slate-800">Home readings (last 90 days)</p>
+                <ul className="mt-2 space-y-1.5 text-sm">
+                  {VITAL_TABS.filter((tab) => data.vitals.some((reading) => reading.type === tab.type)).map((tab) => {
+                    const readings = data.vitals.filter((reading) => reading.type === tab.type);
+                    const latest = readings[0];
+                    return (
+                      <li key={tab.type} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 px-3 py-2">
+                        <span className="text-slate-700">{tab.label}</span>
+                        <span className="font-semibold text-slate-900">
+                          {readingText(latest)} {tab.unit}
+                          <span className={`ml-2 rounded-full px-2 py-0.5 text-xs ${FLAG_STYLE[latest.flag]?.className}`}>{FLAG_STYLE[latest.flag]?.label}</span>
+                        </span>
+                        <span className="w-full text-xs text-slate-500">{readings.length} readings · earlier: {readings.slice(1, 5).map(readingText).join(", ") || "—"}</span>
+                      </li>
+                    );
+                  })}
                 </ul>
               </div>
             )}

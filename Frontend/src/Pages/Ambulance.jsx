@@ -9,6 +9,7 @@ import { AMBULANCE_TYPES, STATUS_LABELS, isLiveStatus, rupees } from "../compone
 import { useAuth } from "../context/useAuth";
 import { useLocation } from "../context/useLocation";
 import { api } from "../api/client";
+import { confirmDialog } from "../components/ui/dialog.js";
 
 const BOOKABLE_TYPES = ["bls", "als", "neonatal", "patient_transport"];
 const inputClass = "mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-red-400 focus:ring-2 focus:ring-red-100";
@@ -19,7 +20,7 @@ const SosButton = ({ token, onBooked }) => {
   const [state, setState] = useState({ busy: false, error: "" });
 
   const send = async () => {
-    if (!window.confirm("Send the nearest ambulance to where you are now?")) return;
+    if (!(await confirmDialog({ title: "Send an ambulance?", message: "The nearest ambulance will be sent to where you are now.", confirmLabel: "Yes, send ambulance", tone: "danger" }))) return;
     setState({ busy: true, error: "" });
     try {
       const here = await detectLocation();

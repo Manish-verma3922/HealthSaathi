@@ -1,0 +1,55 @@
+# Daily encrypted database backup, kept as a workflow artifact for 30 days.
+# MongoDB Atlas's free tier has no backups of its own, so this is the safety net.
+# Needs two repository secrets (Settings → Secrets and variables → Actions):
+#   MONGODB_URI        the production connection string
+#   BACKUP_PASSPHRASE  a long random passphrase; keep a copy offline, a backup cannot be opened without it
+# Restore: download the artifact, then  BACKUP_PASSPHRASE=... MONGODB_URI=... npm run restore -- <file>
+name: Database backup
+
+on:
+  schedule:
+    - cron: "30 21 * * *" # 03:00 IST every day
+  workflow_dispatch:
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Backend
+    steps:
+      - name: Check secrets
+        id: secrets
+        env:
+          MONGODB_URI: ${{ secrets.MONGODB_URI }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          if [ -z "$MONGODB_URI" ] || [ -z "$BACKUP_PASSPHRASE" ]; then
+            echo "MONGODB_URI or BACKUP_PASSPHRASE secret is missing; skipping backup."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.secrets.outputs.ready == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.secrets.outputs.ready == 'true'
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: Backend/package-lock.json
+      - run: npm ci --omit=dev
+        if: steps.secrets.outputs.ready == 'true'
+      - name: Back up
+        if: steps.secrets.outputs.ready == 'true'
+        env:
+          MONGODB_URI: ${{ secrets.MONGODB_URI }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: npm run backup -- backups/healthsathi.hsbk
+      - uses: actions/upload-artifact@v4
+        if: steps.secrets.outputs.ready == 'true'
+        with:
+          name: healthsathi-backup-${{ github.run_id }}
+          path: Backend/backups/healthsathi.hsbk
+          retention-days: 30
+          if-no-files-found: error

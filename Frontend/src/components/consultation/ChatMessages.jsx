@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Check, CheckCheck, FileText, Phone, PhoneMissed, Video } from "lucide-react";
-import { API_BASE_URL } from "../../api/client";
+import { authFetch } from "../../api/client";
 import { openProtectedFile } from "../../utils/openProtectedFile";
 
 const imageCache = new Map();
@@ -12,7 +12,7 @@ const ProtectedImage = ({ path, token, alt, onOpen }) => {
   useEffect(() => {
     if (imageCache.has(path)) return undefined;
     let cancelled = false;
-    fetch(`${API_BASE_URL}${path}`, { headers: { Authorization: `Bearer ${token}` } })
+    authFetch(path, token)
       .then((response) => (response.ok ? response.blob() : Promise.reject(new Error("failed"))))
       .then((blob) => {
         const url = URL.createObjectURL(blob);

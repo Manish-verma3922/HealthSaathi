@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { tokenForAppointment } from "../utils/clinicQueue.js";
 import Appointment, { OPEN_APPOINTMENT_STATUSES as OPEN_STATUSES } from "../models/Appointment.js";
 import DoctorProfile from "../models/DoctorProfile.js";
 import {
@@ -404,6 +405,21 @@ export const rescheduleMyAppointment = async (req, res, next) => {
     inBackground(notifyAppointmentRescheduled(appointment, req.user.fullName, previousTime));
     const updated = await Appointment.findById(appointment._id).populate("doctor", DOCTOR_FIELDS).lean();
     return res.json({ message: "Appointment moved. The doctor will confirm the new time.", appointment: updated });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+// GET /api/appointments/:appointmentId/queue → the clinic token for an in-person visit.
+export const getMyQueueToken = async (req, res, next) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.appointmentId)) return res.status(400).json({ message: "Appointment identifier is invalid." });
+    const appointment = await Appointment.findOne({ _id: req.params.appointmentId, patient: req.user._id }).select("doctor scheduledAt status consultationMode").lean();
+    if (!appointment) return res.status(404).json({ message: "Appointment was not found." });
+    if (appointment.consultationMode === "online" || !["confirmed", "completed"].includes(appointment.status)) {
+      return res.json({ queue: null });
+    }
+    return res.json({ queue: await tokenForAppointment(appointment) });
   } catch (error) {
     return next(error);
   }

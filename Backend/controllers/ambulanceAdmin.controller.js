@@ -1,3 +1,4 @@
+import { attachLicenseInfo, licenseApprovalError } from "./license.controller.js";
 import mongoose from "mongoose";
 import AmbulanceBooking, { ACTIVE_STATUSES } from "../models/AmbulanceBooking.js";
 import AmbulanceProviderProfile from "../models/AmbulanceProviderProfile.js";
@@ -29,10 +30,10 @@ export const listAmbulanceProviders = async (req, res, next) => {
     const byProvider = new Map(counts.map((row) => [String(row._id), row]));
     return res.json({
       count: providers.length,
-      providers: providers.map((provider) => ({
+      providers: await attachLicenseInfo(providers.map((provider) => ({
         ...provider,
         vehicles: { total: byProvider.get(String(provider.user?._id))?.total ?? 0, approved: byProvider.get(String(provider.user?._id))?.approved ?? 0 },
-      })),
+      }))),
     });
   } catch (error) {
     return next(error);
@@ -45,6 +46,8 @@ export const setAmbulanceProviderApproval = async (req, res, next) => {
     if (typeof req.body?.isApproved !== "boolean") return res.status(400).json({ message: "isApproved must be true or false." });
     const provider = await AmbulanceProviderProfile.findById(req.params.providerId);
     if (!provider) return res.status(404).json({ message: "Provider was not found." });
+    const licenseError = req.body.isApproved && !provider.isApproved ? await licenseApprovalError(provider.user) : "";
+    if (licenseError) return res.status(422).json({ message: licenseError });
     provider.isApproved = req.body.isApproved;
     if (req.body.isApproved) provider.approvedAt = provider.approvedAt ?? new Date();
     await provider.save();
