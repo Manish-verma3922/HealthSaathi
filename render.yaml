@@ -5,9 +5,10 @@
 services:
   - type: web
     name: healthsaathi-api
-    runtime: docker
+    runtime: node
     rootDir: Backend
-    dockerfilePath: ./Dockerfile
+    buildCommand: npm ci --omit=dev
+    startCommand: node server.js
     plan: free
     region: singapore
     healthCheckPath: /api/health
@@ -15,6 +16,8 @@ services:
     envVars:
       - key: NODE_ENV
         value: production
+      - key: NODE_VERSION
+        value: "22"
       - key: PORT
         value: 5000
       - key: TRUST_PROXY
