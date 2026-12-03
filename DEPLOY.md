@@ -9,7 +9,7 @@ Do these in order. Each step says where to click or what to run.
 4. Copy the connection string; it becomes `MONGODB_URI`.
 
 ## 2. API (Render, using `render.yaml`)
-1. Render → New → Blueprint → choose this repository. It creates `healthsaathi-api` and `healthsaathi-website`.
+1. Render → New → Blueprint → choose this repository. It creates `healthsaathi-api`.
 2. Fill the secret values Render asks for:
    - `MONGODB_URI` – from step 1
    - `CLIENT_ORIGIN` – the website address, e.g. `https://healthsaathi.in`
@@ -24,8 +24,7 @@ Do these in order. Each step says where to click or what to run.
 Other hosts work too: `Backend/Dockerfile` runs anywhere Docker runs.
 
 ## 3. Website
-- Render creates it from `render.yaml`. Set `VITE_API_BASE_URL=https://api.healthsaathi.in/api`.
-- On Vercel instead: import the `Frontend` folder; `vercel.json` already handles page links and security headers.
+- Vercel: import the repo with Root Directory `Frontend`; set `VITE_API_BASE_URL=https://<your-api>/api`. `vercel.json` handles page links and security headers.
 
 ## 4. Mobile app
 1. In `Mobile/eas.json`, replace `REPLACE-WITH-YOUR-API-DOMAIN` and `REPLACE-WITH-YOUR-WEBSITE-DOMAIN`.
