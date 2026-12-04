@@ -1,0 +1,5 @@
+disease,medicine,dose,how_to_take,duration,prescription,caution
+Viral fever,Paracetamol 500 mg,1 tablet har 6 ghante par agar bukhar 100°F se upar ho,Khane ke baad,3 din (bukhar rahe to doctor ko dikhayein),no,"24 ghante mein 4 tablet se zyada nahi. Dengue ka shak ho to ibuprofen, aspirin, diclofenac na lein."
+Viral fever,ORS (WHO formula),Din bhar thoda thoda (2-3 litre paani/ORS/nariyal paani),1 packet 1 litre saaf paani mein ghol kar,Theek hone tak,no,
+Influenza (flu),Paracetamol 500 mg,1 tablet har 6 ghante par agar bukhar 100°F se upar ho,Khane ke baad,3 din (bukhar rahe to doctor ko dikhayein),no,24 ghante mein 4 tablet se zyada nahi.
+Influenza (flu),Antiviral (jaise Oseltamivir),Doctor will decide,,,yes,Sirf doctor ki salah par - zyada khatre wale mareezon mein jaldi shuru karna faydemand hota hai.

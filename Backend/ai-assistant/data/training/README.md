@@ -110,3 +110,12 @@ Ye ek chhota machine-learning model hai (Naive Bayes + TF-IDF). Ye symptoms se b
 sawaalon ka sabse milta-julta jawab dhoondhta hai. Ye ChatGPT ki tarah naye vaakya nahi banata. Jawab aapke data aur
 built-in templates se aate hain. Jitna zyada aur saaf data doge, utna behtar chalega. Medical salah ki zimmedari aapki
 files par hai, isliye inhe kisi doctor se check karwa lena.
+
+## Bahar se liye gaye datasets
+
+- `diseases/dataset_symptom2disease.csv`: Symptom2Disease (Hugging Face `gretelai/symptom_to_diagnosis`, Apache-2.0). Isme 1065 patient sentences hain, jinke symptoms dataset wale naamon mein badle gaye hain.
+- `qa/dataset_medquad.csv`: MedQuAD (Ben Abacha & Demner-Fushman, 2019, github.com/abachaa/MedQuAD, CC BY 4.0). Isme MedlinePlus, NIDDK, NHLBI, CDC, NIH SeniorHealth, NINDS aur Cancer.gov ke sawaal-jawab hain. Jawab chhote kiye gaye hain aur Hinglish sawaal bhi jode gaye hain.
+- `synonyms/dataset_english.csv`: aam English shabd, jaise "burning urination" ko "burning micturition" samjhna.
+- `qa/dataset_cdc.csv`: CDC (USA) ke bimari wale pages, unki official content syndication API (tools.cdc.gov) se liye gaye. US government ka content public domain hota hai, isliye ise commercial app mein bhi use kar sakte hain.
+- `qa/who_factsheets_noncommercial.csv`: WHO fact sheets (who.int/news-room/fact-sheets), © World Health Organization, licence CC BY-NC-SA 3.0 IGO. **Ise sirf non-commercial use ke liye le sakte hain.** Agar app se kamai hoti hai (paid consultation, wallet, coupons), toh ye file hata kar `npm run ai:train` chala do. Baaki files par iska koi asar nahi padega.
+- `diseases/dataset_ddxplus.csv`: DDXPlus (Mila, figshare.com/articles/dataset/DDXPlus_Dataset/20043374, CC-BY). Isme 48 bimariyan hain, har bimari ke 60 tak synthetic mareez. Symptom codes ko aasaan naamon mein badla gaya hai, aur specialist aur triage dataset ki severity se rakhe gaye hain.
