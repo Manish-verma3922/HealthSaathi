@@ -1,0 +1,5 @@
+disease,medicine,dose,how_to_take,duration,prescription,caution
+Food poisoning,ORS (WHO formula),Har dast ya ulti ke baad 1 glass (bachche aadha glass),1 packet 1 litre saaf paani mein ghol kar; 24 ghante mein khatam karein,Dast band hone tak,no,
+Food poisoning,Ulti ki dawa (jaise Ondansetron),Doctor will decide,,,yes,Bachchon ko bina doctor ke ulti ya dast rokne ki dawa na dein.
+Gastroenteritis,ORS (WHO formula),Har dast ke baad 1 glass (bachche aadha glass),1 packet 1 litre saaf paani mein ghol kar; 24 ghante mein khatam karein,Dast band hone tak,no,
+Gastroenteritis,Zinc (bachchon ke liye),Doctor will decide,,,yes,"Bachchon mein dast ke saath 10-14 din zinc diya jaata hai, dose doctor umar ke hisaab se batayenge."

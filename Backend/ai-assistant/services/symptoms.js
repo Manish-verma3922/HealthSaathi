@@ -2,7 +2,8 @@ import { CONDITIONS } from "./knowledgeBase.js";
 
 export const normaliseText = (text) => String(text || "")
   .toLowerCase()
-  .replace(/[^\p{L}\p{N}\s/.]/gu, " ")
+  // \p{M} keeps Devanagari vowel signs, so "बुखार" stays one word instead of "ब ख र".
+  .replace(/[^\p{L}\p{M}\p{N}\s/.]/gu, " ")
   .replace(/\s+/g, " ")
   .trim();
 

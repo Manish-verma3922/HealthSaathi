@@ -1,0 +1,20 @@
+disease,symptoms,precautions,specialist,triage
+Food poisoning,"ulti, dast","Har dast ya ulti ke baad ORS piyein, thoda thoda baar baar | Halka khana lein: khichdi, dahi-chawal, kela, nariyal paani | Dast rokne ki dawa khud se na lein, khaas kar bachchon ko | Bahar ka khula, baasi ya kachcha khana na khayein, aur khane se pehle haath dhoyein | Mal mein khoon, tez bukhar, 6 ghante se peshab na aana, bahut kamzori ya bachche/bujurg mein 1 din se zyada dast ho to turant doctor ko dikhayein",General Physician,self_care
+Food poisoning,"ulti, dast, pet dard",,,
+Food poisoning,"khana khane ke baad ulti, pet mein marod",,,
+Food poisoning,"ji machlana, ulti, dast",,,
+Food poisoning,"pet dard, dast, kamzori",,,
+Food poisoning,"ulti, pet mein marod, halka bukhar",,,
+Food poisoning,"baahar khane ke baad ulti aur dast",,,
+Food poisoning,"vomiting, diarrhoea",,,
+Food poisoning,"vomiting, diarrhoea, stomach cramps",,,
+Food poisoning,"nausea, vomiting, abdominal pain",,,
+Food poisoning,"diarrhoea, abdominal pain, mild fever",,,
+Gastroenteritis,"dast, ulti, pet dard, halka bukhar","Paani ki kami se bachne ke liye ORS, nimbu-namak-cheeni ka ghol aur nariyal paani piyein | Halka aur jaldi pachne wala khana lein, doodh aur teekha-tala kuch din kam karein | Bachchon ko ORS ke saath zinc doctor ki salah se dein | Haath sabun se dhoyein aur saaf paani piyein | Munh sookhna, aankhen dhansna, peshab bahut kam, mal mein khoon ya 2 din se zyada dast ho to doctor ko dikhayein",General Physician,self_care
+Gastroenteritis,"patle dast, ulti",,,
+Gastroenteritis,"baar baar dast, kamzori, pyaas",,,
+Gastroenteritis,"dast, pet mein marod, bhookh kam",,,
+Gastroenteritis,"ulti, dast, badan dard, bukhar",,,
+Gastroenteritis,"watery diarrhoea, vomiting",,,
+Gastroenteritis,"diarrhoea, vomiting, mild fever, stomach cramps",,,
+Gastroenteritis,"diarrhoea, dehydration, weakness",,,
