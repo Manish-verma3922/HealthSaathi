@@ -171,13 +171,15 @@ const Navbar = () => {
   // Patients and visitors shop for care; doctors, stores, riders and admins see their work areas.
   const isShopper = role === "guest" || role === "patient";
   const shopperLinks = [
-    { to: "/", label: "Home", end: true },
+    { to: "/", label: "Home", end: true, wideOnly: true },
     { to: "/doctors", label: "Doctors" },
     { to: "/medicines", label: "Medicines" },
     { to: "/lab-tests", label: "Lab Tests" },
+    { to: "/home-care", label: "Home Care", icon: HeartHandshake },
     { to: "/ambulance", label: "Ambulance", icon: Siren },
     { to: "/ai-assistant", label: "AI Assistant", icon: Bot },
-    { to: "/about", label: "About", icon: Info },
+    // Kept out of the desktop bar for space; it is in the mobile menu and the footer.
+    { to: "/about", label: "About", icon: Info, menuOnly: true },
   ];
   const partnerLinks = {
     doctor: [
@@ -226,7 +228,7 @@ const Navbar = () => {
 
   // Pill links: a soft tinted background on hover, a gradient pill when active.
   const navLinkClass =
-    "relative inline-flex items-center gap-2 whitespace-nowrap rounded-full px-3 py-2 text-sm 2xl:px-3.5 font-semibold text-slate-600 transition-all duration-300 hover:bg-indigo-50 hover:text-indigo-700";
+    "relative inline-flex items-center gap-2 whitespace-nowrap rounded-full px-2.5 py-2 text-[13px] 2xl:px-3 2xl:text-sm font-semibold text-slate-600 transition-all duration-300 hover:bg-indigo-50 hover:text-indigo-700";
 
   // =====================================================
   // MOBILE NAV LINK CLASS
@@ -247,12 +249,12 @@ const Navbar = () => {
           MAIN NAVBAR
       ================================================= */}
 
-      <div className="mx-auto flex h-20 max-w-screen-2xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-16 max-w-screen-2xl items-center justify-between gap-2 px-3 sm:h-20 sm:gap-3 sm:px-6 lg:px-8">
         {/* =================================================
             LOGO
         ================================================= */}
 
-        <Link to="/" className="group flex shrink-0 items-center gap-2.5">
+        <Link to="/" className="group flex min-w-0 shrink-0 items-center gap-2 sm:gap-2.5">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 via-blue-600 to-cyan-500 text-white shadow-lg shadow-indigo-600/30 transition duration-500 group-hover:rotate-[10deg] group-hover:scale-105">
             <HeartPulse size={23} strokeWidth={2.5} />
           </div>
@@ -262,7 +264,7 @@ const Navbar = () => {
               Health<span className="text-gradient">Saathi</span>
             </h1>
 
-            <p className="mt-1 text-[9px] font-medium uppercase tracking-[0.18em] text-slate-400">
+            <p className="mt-1 hidden text-[9px] font-medium uppercase tracking-[0.18em] text-slate-400 min-[400px]:block">
               Your Health Partner
             </p>
           </div>
@@ -277,7 +279,7 @@ const Navbar = () => {
           onClick={openLocationPicker}
           disabled={isDetectingLocation}
           title={location?.address || "Choose location"}
-          className="hidden max-w-57.5 shrink-0 items-center gap-2 rounded-xl px-2 py-2 text-left transition-all duration-200 hover:bg-slate-50 xl:flex 2xl:px-3"
+          className="hidden max-w-48 shrink-0 items-center gap-2 rounded-xl px-2 py-2 text-left transition-all duration-200 hover:bg-slate-50 xl:flex"
         >
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-50 to-cyan-50 text-indigo-600">
             <MapPin size={18} />
@@ -308,16 +310,15 @@ const Navbar = () => {
         ================================================= */}
 
         <div className="hidden min-w-0 items-center gap-0.5 xl:flex 2xl:gap-1">
-          {mainLinks.map(({ to, label, end, icon: Icon }) => (
+          {mainLinks.filter((link) => !link.menuOnly).map(({ to, label, end, wideOnly }) => (
             <NavLink
               key={to}
               to={to}
               end={end}
               className={({ isActive }) =>
-                `${navLinkClass} ${isActive ? "bg-gradient-to-r from-indigo-600 to-blue-600 text-white! shadow-md shadow-indigo-600/25" : ""}`
+                `${navLinkClass} ${wideOnly ? "hidden! 2xl:inline-flex!" : ""} ${isActive ? "bg-gradient-to-r from-indigo-600 to-blue-600 text-white! shadow-md shadow-indigo-600/25" : ""}`
               }
             >
-              {Icon && <Icon size={16} />}
               {label}
             </NavLink>
           ))}
@@ -327,7 +328,7 @@ const Navbar = () => {
             RIGHT SIDE
         ================================================= */}
 
-        <div className="hidden shrink-0 items-center gap-3 xl:flex 2xl:gap-4">
+        <div className="hidden shrink-0 items-center gap-2 xl:flex 2xl:gap-3">
 {isShopper && (
           <NavLink
             to="/cart"
@@ -375,7 +376,7 @@ const Navbar = () => {
                   className="h-10 w-10 rounded-full border-2 border-slate-200 object-cover"
                 />
 
-                <div className="hidden text-left 2xl:block">
+                <div className="sr-only">
                   <p className="max-w-32 truncate text-sm font-semibold text-slate-800">
                     {displayName}
                   </p>
@@ -488,7 +489,7 @@ const Navbar = () => {
             MOBILE BUTTONS
         ================================================= */}
 
-        <div className="flex items-center gap-2 xl:hidden">
+        <div className="flex items-center gap-0.5 sm:gap-2 xl:hidden">
 {isShopper && (
           <NavLink
             to="/cart"
@@ -516,7 +517,7 @@ const Navbar = () => {
           <button
             onClick={openLocationPicker}
             disabled={isDetectingLocation}
-            className="flex h-10 w-10 items-center justify-center rounded-xl text-blue-600 transition-all duration-200 hover:bg-blue-50"
+            className="hidden h-10 w-10 items-center justify-center rounded-xl text-blue-600 transition-all duration-200 hover:bg-blue-50 sm:flex"
             aria-label="Choose location"
           >
             <Navigation size={20} />

@@ -6,8 +6,51 @@ import {
   Phone,
 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useAuth } from "../../context/useAuth";
 
-const SiteFooter = () => (
+const linkClass = "inline-block transition duration-300 hover:translate-x-1 hover:text-cyan-300";
+
+const exploreLinks = [
+  ["/doctors", "Find a doctor"],
+  ["/medicines", "Browse medicines"],
+  ["/lab-tests", "Lab tests"],
+  ["/home-care", "Nursing & home care"],
+  ["/ambulance", "Ambulance"],
+  ["/ai-assistant", "Health assistant"],
+  ["/about", "About Health Saathi"],
+];
+
+const guestLinks = [
+  ["/login", "Sign in"],
+  ["/register", "Create account"],
+  ["/partners", "Become a partner"],
+  ["/help", "Help centre"],
+];
+
+const patientLinks = [
+  ["/my-orders", "My orders"],
+  ["/my-appointments", "My appointments"],
+  ["/reminders", "Medicine reminders"],
+  ["/health-records", "Health records"],
+  ["/wallet", "Wallet & refer"],
+];
+
+const partnerLinks = [
+  ["/profile", "My profile"],
+  ["/notifications", "Notifications"],
+  ["/help", "Help centre"],
+];
+
+const LinkList = ({ links }) => (
+  <ul className="mt-4 space-y-3 text-sm">
+    {links.map(([to, label]) => <li key={to}><Link className={linkClass} to={to}>{label}</Link></li>)}
+  </ul>
+);
+
+const SiteFooter = () => {
+  const { token, user } = useAuth();
+  const accountLinks = !token ? guestLinks : user?.role === "patient" ? patientLinks : partnerLinks;
+  return (
   <footer className="relative isolate overflow-hidden bg-slate-950 text-slate-300">
     <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-cyan-400/60 to-transparent" aria-hidden="true" />
     <div className="absolute inset-0 -z-10 bg-grid-dark opacity-60" aria-hidden="true" />
@@ -27,8 +70,8 @@ const SiteFooter = () => (
           </span>
         </Link>
         <p className="mt-5 max-w-sm text-sm leading-6 text-slate-400">
-          Doctor consultations, medicine delivery, lab tests at home and
-          verified ambulances, all in one place.
+          Doctor consultations, medicine delivery, lab tests, nursing at home,
+          verified ambulances and everyday health tools, all in one place.
         </p>
         <p className="mt-4 inline-flex items-start gap-2 text-xs leading-5 text-cyan-100">
           <MapPin size={15} className="mt-0.5 shrink-0" />
@@ -38,25 +81,18 @@ const SiteFooter = () => (
 
       <div>
         <h2 className="font-bold text-white">Explore</h2>
-        <ul className="mt-4 space-y-3 text-sm">
-          <li><Link className="inline-block transition duration-300 hover:translate-x-1 hover:text-cyan-300" to="/doctors">Find a doctor</Link></li>
-          <li><Link className="inline-block transition duration-300 hover:translate-x-1 hover:text-cyan-300" to="/medicines">Browse medicines</Link></li>
-          <li><Link className="inline-block transition duration-300 hover:translate-x-1 hover:text-cyan-300" to="/lab-tests">Lab tests</Link></li>
-          <li><Link className="inline-block transition duration-300 hover:translate-x-1 hover:text-cyan-300" to="/ambulance">Ambulance</Link></li>
-          <li><Link className="inline-block transition duration-300 hover:translate-x-1 hover:text-cyan-300" to="/ai-assistant">Health assistant</Link></li>
-          <li><Link className="inline-block transition duration-300 hover:translate-x-1 hover:text-cyan-300" to="/about">About Health Saathi</Link></li>
-        </ul>
+        <LinkList links={exploreLinks} />
       </div>
 
       <div>
         <h2 className="font-bold text-white">Your account</h2>
-        <ul className="mt-4 space-y-3 text-sm">
-          <li><Link className="inline-block transition duration-300 hover:translate-x-1 hover:text-cyan-300" to="/login">Sign in</Link></li>
-          <li><Link className="inline-block transition duration-300 hover:translate-x-1 hover:text-cyan-300" to="/register">Create account</Link></li>
-          <li><Link className="inline-block transition duration-300 hover:translate-x-1 hover:text-cyan-300" to="/about">How it works</Link></li>
-          <li><Link className="inline-block transition duration-300 hover:translate-x-1 hover:text-cyan-300" to="/privacy">Privacy Policy</Link></li>
-          <li><Link className="inline-block transition duration-300 hover:translate-x-1 hover:text-cyan-300" to="/terms">Terms of Service</Link></li>
-        </ul>
+        <LinkList links={accountLinks} />
+        <p className="mt-6 flex flex-wrap gap-x-4 gap-y-2 text-xs text-slate-400">
+          <Link className="hover:text-cyan-300" to="/privacy">Privacy</Link>
+          <Link className="hover:text-cyan-300" to="/terms">Terms</Link>
+          <Link className="hover:text-cyan-300" to="/refund-policy">Refunds</Link>
+          <Link className="hover:text-cyan-300" to="/shipping-policy">Shipping</Link>
+        </p>
       </div>
 
       <div>
@@ -91,6 +127,7 @@ const SiteFooter = () => (
       </div>
     </div>
   </footer>
-);
+  );
+};
 
 export default SiteFooter;

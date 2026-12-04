@@ -29,7 +29,7 @@ const PageNavigation = () => {
         </Link>
 
         <div className="flex items-center gap-2">
-          <LanguageSwitcher className="hidden sm:inline-flex" />
+          <div className="hidden sm:block"><LanguageSwitcher /></div>
           <Link
             to="/"
             className="inline-flex min-h-10 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-blue-800 transition hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-blue-500"

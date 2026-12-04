@@ -1,7 +1,14 @@
 import { Link } from "react-router-dom";
 import {
+  Activity,
+  AlarmClock,
   ArrowRight,
   BadgeCheck,
+  ClipboardList,
+  Languages,
+  Syringe,
+  Users,
+  Wallet,
   Bike,
   Bot,
   FlaskConical,
@@ -80,9 +87,23 @@ const services = [
   [Stethoscope, "Doctors"],
   [Pill, "Medicines"],
   [FlaskConical, "Lab tests"],
+  [HeartHandshake, "Home care"],
   [Siren, "Ambulance"],
+  [AlarmClock, "Reminders"],
   [Bot, "AI assistant"],
-  [Bike, "Home delivery"],
+  [Wallet, "Wallet"],
+];
+
+// Everyday tools that keep care going between visits.
+const dailyCare = [
+  { icon: HeartHandshake, title: "Nursing & physiotherapy at home", text: "Nurse visits, injections, wound dressing, physiotherapy, elder care and newborn care at your address.", to: "/home-care" },
+  { icon: AlarmClock, title: "Medicine reminders", text: "A notification for every dose, and a nudge to reorder before the strip runs out.", to: "/reminders" },
+  { icon: Activity, title: "BP & sugar tracker", text: "Note readings at home and see the trend. Your doctor sees it during the consultation.", to: "/vitals" },
+  { icon: Syringe, title: "Child vaccinations", text: "The full schedule for each child, with reminders before every due date.", to: "/vaccinations" },
+  { icon: ClipboardList, title: "Health records", text: "Prescriptions, reports, allergies and blood group kept safe in one place.", to: "/health-records" },
+  { icon: Users, title: "Family profiles", text: "Book doctors, tests and medicines for parents and children from one account.", to: "/family" },
+  { icon: Bot, title: "AI health assistant", text: "Describe symptoms in Hindi or English and learn what to do next.", to: "/ai-assistant" },
+  { icon: Wallet, title: "Wallet, offers & referrals", text: "Pay from your wallet, apply offer coupons and earn credit for referring friends.", to: "/wallet" },
 ];
 
 const values = [
@@ -95,8 +116,8 @@ const values = [
 const steps = [
   ["Create your account", "Sign up as a patient or as a partner: doctor, pharmacy, lab, ambulance or delivery partner."],
   ["Tell us where you are", "We show doctors, stores, labs and ambulances that serve your area."],
-  ["Book what you need", "Consult a doctor, order medicines, book a test or call an ambulance in a few taps."],
-  ["Track every step", "Follow orders, sample collection and ambulances live, and keep reports in one place."],
+  ["Book what you need", "Consult a doctor, order medicines, book a test, a nurse visit or an ambulance in a few taps."],
+  ["Stay on track", "Follow orders and ambulances live, get dose reminders and keep every report in one place."],
 ];
 
 const Photo = ({ src, alt, className = "", eager = false }) => (
@@ -126,8 +147,8 @@ const About = () => (
               </span>
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-8 text-slate-300">
-              Health Saathi brings doctors, medicines, lab tests, ambulances and home delivery together in one
-              simple platform, so getting care for yourself or your family feels a little less hard.
+              Health Saathi brings doctors, medicines, lab tests, nursing at home, ambulances and everyday health tools
+              together in one simple platform, so getting care for yourself or your family feels a little less hard.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link to="/register" className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-6 py-3 font-semibold text-white transition hover:bg-blue-500">
@@ -137,7 +158,7 @@ const About = () => (
                 Become a partner
               </Link>
             </div>
-            <ul className="mt-12 grid max-w-xl grid-cols-3 gap-3 sm:grid-cols-6" aria-label="Services">
+            <ul className="mt-12 grid max-w-xl grid-cols-4 gap-2.5 sm:gap-3" aria-label="Services">
               {services.map(([Icon, label]) => (
                 <li key={label} className="flex flex-col items-center gap-2 rounded-2xl border border-white/10 bg-white/5 px-2 py-3 text-center text-xs font-semibold text-slate-200 backdrop-blur">
                   <Icon size={20} className="text-cyan-300" />
@@ -190,8 +211,9 @@ const About = () => (
                 <span className="font-semibold text-slate-900">what if all of these could work together in one place?</span>
               </p>
               <p>
-                Today patients book doctors, order medicines, schedule home sample collection and call verified
-                ambulances, and their records, reports and prescriptions stay together for the next time they need care.
+                Today patients book doctors, order medicines, schedule home sample collection, get a nurse or
+                physiotherapist at home and call verified ambulances. Reminders, BP and sugar readings, vaccine dates,
+                reports and prescriptions stay together for the next time they need care.
               </p>
             </div>
           </Reveal>
@@ -249,6 +271,42 @@ const About = () => (
               </Reveal>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* EVERYDAY CARE */}
+      <section className="bg-slate-50 py-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+            <Reveal className="max-w-2xl">
+              <p className="text-sm font-bold uppercase tracking-[0.25em] text-blue-600">Care between visits</p>
+              <h2 className="mt-4 text-4xl font-bold text-slate-900 sm:text-5xl">Health is a daily thing.</h2>
+              <p className="mt-5 text-lg leading-8 text-slate-600">
+                Most care happens at home, not in the clinic. These tools come with every patient account.
+              </p>
+            </Reveal>
+            <Reveal delay={100}>
+              <p className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700">
+                <Languages size={16} className="text-blue-600" /> Use the website in Hindi and other Indian languages
+              </p>
+            </Reveal>
+          </div>
+          <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {dailyCare.map(({ icon: Icon, title, text, to }, index) => (
+              <Reveal as="li" key={title} delay={(index % 4) * 80}>
+                <Link to={to} className="group flex h-full flex-col rounded-3xl border border-slate-200 bg-white p-6 transition duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-xl">
+                  <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 to-cyan-400 text-white shadow-lg shadow-blue-500/20 transition group-hover:scale-110">
+                    <Icon size={22} />
+                  </span>
+                  <h3 className="mt-5 text-lg font-bold text-slate-900">{title}</h3>
+                  <p className="mt-2 flex-1 text-sm leading-6 text-slate-600">{text}</p>
+                  <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-blue-700">
+                    Open <ArrowRight size={15} className="transition group-hover:translate-x-1" />
+                  </span>
+                </Link>
+              </Reveal>
+            ))}
+          </ul>
         </div>
       </section>
 

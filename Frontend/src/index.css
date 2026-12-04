@@ -72,6 +72,8 @@ body {
 body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  /* Long emails, URLs and IDs wrap instead of spilling out on phones. */
+  overflow-wrap: break-word;
 }
 
 /* Brand gradient text, e.g. highlighted words in headings. */

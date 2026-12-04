@@ -16,7 +16,7 @@ import {
   Stethoscope,
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
-import { AmbulanceVisual, ConsultVisual, DeliveryVisual, FamilyVisual, LabVisual } from "./heroVisuals";
+import { AmbulanceVisual, AssistantVisual, ConsultVisual, DailyHealthVisual, DeliveryVisual, FamilyVisual, HomeCareVisual, LabVisual, WalletVisual } from "./heroVisuals";
 
 // Each slide shows for this long before the next one.
 const SLIDE_MS = 5000;
@@ -36,7 +36,7 @@ const slides = [
     eyebrow: "Medicine delivery",
     title: "Medicines delivered",
     highlight: "to your door, fast.",
-    description: "Order from licensed pharmacies near you, track your rider live — or collect at your railway station while travelling.",
+    description: "Order from licensed pharmacies near you or just upload your prescription. Track your rider live, or collect at your railway station while travelling.",
     cta: { label: "Order medicines", href: "/medicines" },
     glow: "from-emerald-600/45 via-teal-600/30 to-cyan-500/30",
     accent: "bg-emerald-500",
@@ -63,6 +63,36 @@ const slides = [
     Visual: AmbulanceVisual,
   },
   {
+    eyebrow: "Nursing & home care",
+    title: "A nurse at home,",
+    highlight: "when you need one.",
+    description: "Book nurse visits, injections, wound dressing, physiotherapy, elder care or mother & newborn care at your address, for one visit or many.",
+    cta: { label: "Book home care", href: "/home-care" },
+    glow: "from-rose-600/45 via-pink-600/30 to-amber-500/25",
+    accent: "bg-rose-500",
+    Visual: HomeCareVisual,
+  },
+  {
+    eyebrow: "AI health assistant",
+    title: "Not feeling well?",
+    highlight: "Ask in Hindi or English.",
+    description: "Describe your symptoms and the assistant tells you what to do next: care at home, which doctor to see, or when to go to hospital.",
+    cta: { label: "Ask the assistant", href: "/ai-assistant" },
+    glow: "from-cyan-600/45 via-blue-600/30 to-indigo-600/35",
+    accent: "bg-cyan-500",
+    Visual: AssistantVisual,
+  },
+  {
+    eyebrow: "Reminders, vitals & vaccines",
+    title: "Never miss a dose,",
+    highlight: "or a vaccine date.",
+    description: "Get a notification for every medicine dose, track BP and sugar over months, and follow your child's full vaccination schedule.",
+    cta: { label: "Set up reminders", href: "/reminders" },
+    glow: "from-indigo-600/45 via-violet-600/30 to-pink-600/30",
+    accent: "bg-violet-500",
+    Visual: DailyHealthVisual,
+  },
+  {
     eyebrow: "Family health records",
     title: "Care for your family,",
     highlight: "all from one account.",
@@ -71,6 +101,16 @@ const slides = [
     glow: "from-pink-600/40 via-fuchsia-600/30 to-indigo-600/35",
     accent: "bg-pink-500",
     Visual: FamilyVisual,
+  },
+  {
+    eyebrow: "Wallet, offers & refer",
+    title: "Save on every order,",
+    highlight: "and share the savings.",
+    description: "Apply offer coupons at checkout, pay from your wallet, and earn credit when friends you refer place their first order.",
+    cta: { label: "Open my wallet", href: "/wallet" },
+    glow: "from-amber-500/40 via-orange-600/30 to-indigo-600/35",
+    accent: "bg-amber-500",
+    Visual: WalletVisual,
   },
 ];
 
@@ -187,7 +227,7 @@ const HomeHero = () => {
       {/* Slider controls */}
       <div className="absolute inset-x-0 bottom-24 lg:bottom-28">
         <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-1 gap-2">
+          <div className="flex flex-1 gap-1.5 sm:gap-2">
             {slides.map((item, index) => (
               <button
                 key={item.eyebrow}
@@ -195,7 +235,7 @@ const HomeHero = () => {
                 aria-label={`Show slide ${index + 1}: ${item.eyebrow}`}
                 aria-current={active === index}
                 onClick={() => setActive(index)}
-                className="group relative h-1.5 max-w-28 flex-1 overflow-hidden rounded-full bg-white/20"
+                className="group relative h-1.5 max-w-20 flex-1 overflow-hidden rounded-full bg-white/20"
               >
                 <span
                   key={`${index}-${active}`}
@@ -205,7 +245,7 @@ const HomeHero = () => {
               </button>
             ))}
           </div>
-          <span className="hidden text-xs font-semibold text-white/60 sm:inline">0{active + 1} / 0{slides.length}</span>
+          <span className="hidden text-xs font-semibold text-white/60 sm:inline">{String(active + 1).padStart(2, "0")} / {String(slides.length).padStart(2, "0")}</span>
           <button
             type="button"
             aria-label={userPaused ? "Play hero slides" : "Pause hero slides"}

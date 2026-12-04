@@ -1,5 +1,14 @@
 import {
+  Activity,
+  AlarmClock,
   BellRing,
+  HeartHandshake,
+  Languages,
+  Mic,
+  ScrollText,
+  Syringe,
+  TicketPercent,
+  Wallet,
   Bot,
   ClipboardList,
   CreditCard,
@@ -17,14 +26,23 @@ import {
 const features = [
   { label: "Video consultations", icon: Video },
   { label: "Lab tests at home", icon: FlaskConical },
+  { label: "Nurse & physio at home", icon: HeartHandshake },
   { label: "One-tap ambulance SOS", icon: Siren },
-  { label: "Family live-tracking link", icon: Share2 },
+  { label: "Upload prescription, get medicines", icon: ScrollText },
+  { label: "Medicine dose reminders", icon: AlarmClock },
+  { label: "BP & sugar tracker", icon: Activity },
+  { label: "Child vaccine schedule", icon: Syringe },
   { label: "AI health assistant", icon: Bot },
+  { label: "Hindi & regional languages", icon: Languages },
+  { label: "Voice search", icon: Mic },
+  { label: "Family live-tracking link", icon: Share2 },
   { label: "Digital prescriptions", icon: FileText },
   { label: "Live order tracking", icon: MapPinned },
   { label: "Railway station handover", icon: TrainFront },
   { label: "Family health records", icon: ClipboardList },
   { label: "Book for parents & kids", icon: Users },
+  { label: "Wallet & refer a friend", icon: Wallet },
+  { label: "Offer coupons", icon: TicketPercent },
   { label: "Secure Razorpay payments", icon: CreditCard },
   { label: "Automatic refunds", icon: RotateCcw },
   { label: "Appointment reminders", icon: BellRing },
@@ -34,7 +52,7 @@ const features = [
 const FeatureMarquee = () => (
   <section aria-label="Features" className="overflow-hidden bg-white pb-6 pt-14">
     <div className="marquee-mask">
-      <ul className="flex w-max animate-marquee gap-4 hover:[animation-play-state:paused]">
+      <ul className="flex w-max animate-marquee gap-4 [animation-duration:70s] hover:[animation-play-state:paused]">
         {[...features, ...features].map(({ label, icon: Icon }, index) => (
           <li
             key={`${label}-${index}`}

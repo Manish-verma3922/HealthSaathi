@@ -8,6 +8,7 @@ import FeaturedDoctors from "../components/home/FeaturedDoctors";
 import HowItWorks from "../components/home/HowItWorks";
 import MedicineCategories from "../components/home/MedicineCategories";
 import NearbyPharmacies from "../components/home/NearbyPharmacies";
+import OffersSection from "../components/home/OffersSection";
 import StationHandoverBanner from "../components/home/StationHandoverBanner";
 import PatientStories from "../components/home/PatientStories";
 import Faq from "../components/home/Faq";
@@ -30,6 +31,7 @@ const Home = () => (
       <HowItWorks />
       <Reveal><MedicineCategories /></Reveal>
       <Reveal><NearbyPharmacies /></Reveal>
+      <OffersSection />
       <Reveal><StationHandoverBanner /></Reveal>
       <PatientStories />
       <Faq />

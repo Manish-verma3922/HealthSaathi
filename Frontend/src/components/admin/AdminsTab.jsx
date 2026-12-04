@@ -120,7 +120,7 @@ const AdminsTab = ({ token }) => {
           <ul className="mt-4 space-y-3">
             {data.admins.map((admin) => (
               <li key={admin._id} className="flex flex-wrap items-start justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                <div>
+                <div className="min-w-0">
                   <p className="flex items-center gap-2 font-bold text-slate-950">
                     {admin.fullName}
                     {admin.isOwner && <span className="inline-flex items-center gap-1 rounded-full bg-slate-900 px-2 py-0.5 text-xs font-semibold text-white"><ShieldCheck size={12} /> Owner</span>}

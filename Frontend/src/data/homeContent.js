@@ -33,7 +33,8 @@ export const medicineCategories = [
   { name: "Digestive Care", icon: Pill, color: "violet" },
 ];
 
-export const serviceHighlights = [
+// The main services, shown as large cards on the home page.
+export const coreServices = [
   {
     title: "Online consultation",
     description: "Video, voice or chat with a doctor — instantly or at a time that suits you.",
@@ -76,12 +77,16 @@ export const serviceHighlights = [
   },
   {
     title: "Nursing & physiotherapy at home",
-    description: "Nurse visits, injections, dressing, physiotherapy and elder care at your home.",
+    description: "Nurse visits, injections, wound dressing, physiotherapy, elder care and newborn care at your home.",
     icon: HeartHandshake,
     href: "/home-care",
     label: "Book care",
     color: "rose",
   },
+];
+
+// Everyday health tools, shown as compact tiles under the main services.
+export const healthTools = [
   {
     title: "Medicine reminders",
     description: "Get a notification for every dose, and a reminder to reorder before you run out.",
@@ -148,7 +153,7 @@ export const serviceHighlights = [
   },
   {
     title: "Wallet, coupons & refer",
-    description: "Cashback on orders, offer coupons at checkout, and credit for every friend you refer.",
+    description: "Pay from your wallet, apply offer coupons at checkout, and earn credit when a friend you refer orders.",
     icon: Wallet,
     href: "/wallet",
     label: "Open wallet",
@@ -217,5 +222,21 @@ export const faqs = [
   {
     question: "How does railway station handover work?",
     answer: "At checkout, choose a pilot station, your train number, coach and arrival time. A delivery partner hands the parcel over at the station when your train arrives.",
+  },
+  {
+    question: "What can I book under nursing and home care?",
+    answer: "Nurse visits, injections, wound dressing, catheter care, physiotherapy, elder care attendants and mother & newborn care. Pick the service, the number of visits (1 to 30), a time at least 2 hours ahead and the address on the map. You see the full price before you confirm.",
+  },
+  {
+    question: "How do medicine reminders work?",
+    answer: "Add a medicine with its dose times and the days to take it. Health Saathi sends a notification at every dose time, lets you mark it taken or skipped, and reminds you to reorder before your stock runs out.",
+  },
+  {
+    question: "How do the wallet, coupons and referrals work?",
+    answer: "Refunds and referral rewards go into your Health Saathi wallet, and you can use the balance to pay for medicine orders. Current offer coupons are shown on the home page and can be applied at checkout. Share your referral code: when your friend's first order is delivered, both of you get wallet credit.",
+  },
+  {
+    question: "Can the AI health assistant replace a doctor?",
+    answer: "No. The assistant asks about your symptoms in Hindi or English and suggests what to do next, such as home care, which specialist to see or when to go to hospital. It does not diagnose or prescribe. For any serious symptom, consult a doctor or call 108 / 112.",
   },
 ];

@@ -164,7 +164,7 @@ export const UsersTab = ({ token, currentUserId }) => {
                 <button
                   type="button"
                   onClick={() => setActive(user, !user.isActive)}
-                  className={`rounded-xl px-3 py-1.5 text-sm font-semibold ${user.isActive ? "border border-red-200 text-red-700 hover:bg-red-50" : "bg-green-600 text-white hover:bg-green-700"}`}
+                  className={`shrink-0 rounded-xl px-3 py-1.5 text-sm font-semibold ${user.isActive ? "border border-red-200 text-red-700 hover:bg-red-50" : "bg-green-600 text-white hover:bg-green-700"}`}
                 >
                   {user.isActive ? "Block" : "Unblock"}
                 </button>

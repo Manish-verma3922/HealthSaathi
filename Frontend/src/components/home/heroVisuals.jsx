@@ -1,7 +1,17 @@
 import {
+  Activity,
+  AlarmClock,
   BadgeCheck,
   Bike,
+  Bot,
+  CalendarCheck,
   CheckCircle2,
+  Gift,
+  HeartHandshake,
+  Languages,
+  TicketPercent,
+  Syringe,
+  Wallet,
   FileText,
   FlaskConical,
   HeartPulse,
@@ -185,5 +195,129 @@ export const AmbulanceVisual = () => (
     <FloatingChip icon={Share2} className="-right-2 bottom-2 animate-float [animation-delay:1.5s]" tone="cyan">
       <span>Family tracks live<span className="block text-[10px] font-normal text-slate-300">Share a link</span></span>
     </FloatingChip>
+  </div>
+);
+
+// Slide: nursing and physiotherapy booked for a visit at home.
+export const HomeCareVisual = () => (
+  <div className="relative mx-auto h-[25rem] w-full max-w-md sm:h-[27rem]">
+    <Glass className="absolute inset-x-6 top-8 p-5 animate-float-slow">
+      <p className="text-xs font-semibold uppercase tracking-wider text-rose-200">Care at home</p>
+      <ul className="mt-4 space-y-2.5">
+        {[
+          ["Nurse visit", "Vitals, medicines, guidance", "from-rose-400 to-pink-500"],
+          ["Physiotherapy", "Back, joints, stroke recovery", "from-amber-300 to-orange-500"],
+          ["Elder care attendant", "Bathing, feeding, walking", "from-violet-400 to-indigo-500"],
+          ["Mother & newborn care", "Baby bath, feeding support", "from-emerald-300 to-teal-500"],
+        ].map(([name, hint, color]) => (
+          <li key={name} className="flex items-center gap-3 rounded-2xl bg-white/10 p-2.5">
+            <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ${color} text-white`}><HeartHandshake size={17} /></span>
+            <span className="min-w-0">
+              <span className="block text-sm font-bold text-white">{name}</span>
+              <span className="block truncate text-xs text-slate-300">{hint}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </Glass>
+    <FloatingChip icon={CalendarCheck} className="-right-1 top-0 animate-float" tone="emerald">
+      <span>Visit confirmed<span className="block text-[10px] font-normal text-slate-300">Tomorrow · 10:00 AM</span></span>
+    </FloatingChip>
+    <FloatingChip icon={Home} className="-left-1 bottom-2 animate-float [animation-delay:1.4s]" tone="pink">
+      <span>1 to 30 visits<span className="block text-[10px] font-normal text-slate-300">Price shown before booking</span></span>
+    </FloatingChip>
+  </div>
+);
+
+// Slide: the AI health assistant answering in Hindi.
+export const AssistantVisual = () => (
+  <div className="relative mx-auto h-[25rem] w-full max-w-md sm:h-[27rem]">
+    <Glass className="absolute inset-x-6 top-6 p-5 animate-float-slow">
+      <div className="flex items-center gap-3 border-b border-white/10 pb-3">
+        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 text-white"><Bot size={20} /></span>
+        <span>
+          <span className="block text-sm font-bold text-white">Health assistant</span>
+          <span className="flex items-center gap-1.5 text-[11px] text-emerald-200"><span className="h-1.5 w-1.5 rounded-full bg-emerald-400" /> Online</span>
+        </span>
+      </div>
+      <div className="mt-4 space-y-3 text-sm">
+        <p className="ml-auto max-w-[80%] rounded-2xl rounded-br-md bg-blue-500 px-3.5 py-2.5 text-white">Mujhe 2 din se bukhar aur sar dard hai.</p>
+        <p className="max-w-[88%] rounded-2xl rounded-bl-md bg-white/90 px-3.5 py-2.5 text-slate-800">
+          Paani khoob piyein aur aaram karein. Agar bukhar 3 din se zyada rahe ya saans lene mein dikkat ho, to doctor ko dikhayein.
+        </p>
+        <span className="inline-flex items-center gap-2 rounded-xl bg-white/15 px-3 py-2 text-xs font-semibold text-white">
+          <Stethoscope size={14} /> Consult a General Physician
+        </span>
+      </div>
+    </Glass>
+    <FloatingChip icon={Languages} className="-right-1 top-0 animate-float" tone="cyan">Hindi & English</FloatingChip>
+    <FloatingChip icon={ShieldPlus} className="-left-1 bottom-2 animate-float [animation-delay:1.4s]" tone="amber">
+      <span>Guidance, not a diagnosis<span className="block text-[10px] font-normal text-slate-300">Tells you when to see a doctor</span></span>
+    </FloatingChip>
+  </div>
+);
+
+// Slide: daily health tools - dose reminders, BP trend and the next vaccine.
+export const DailyHealthVisual = () => (
+  <div className="relative mx-auto h-[25rem] w-full max-w-md sm:h-[27rem]">
+    <Glass className="absolute inset-x-6 top-6 space-y-3 p-5 animate-float-slow">
+      <div className="flex items-center gap-3 rounded-2xl bg-white/10 p-3">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-400/25 text-indigo-100"><AlarmClock size={19} /></span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm font-bold text-white">8:00 AM · Metformin 500</span>
+          <span className="block text-xs text-slate-300">Morning dose</span>
+        </span>
+        <span className="rounded-full bg-emerald-400/20 px-2.5 py-1 text-[11px] font-bold text-emerald-200">Taken</span>
+      </div>
+      <div className="rounded-2xl bg-white/10 p-3">
+        <div className="flex items-center justify-between">
+          <span className="flex items-center gap-2 text-sm font-bold text-white"><Activity size={16} className="text-pink-300" /> Blood pressure</span>
+          <span className="text-sm font-extrabold text-white">126/82</span>
+        </div>
+        <div className="mt-3 flex h-14 items-end gap-1.5" aria-hidden="true">
+          {[70, 82, 64, 76, 58, 66, 54, 60].map((height, index) => (
+            <span key={index} className="flex-1 rounded-t-md bg-gradient-to-t from-pink-500/70 to-rose-300" style={{ height: `${height}%` }} />
+          ))}
+        </div>
+      </div>
+      <div className="flex items-center gap-3 rounded-2xl bg-white/10 p-3">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-400/20 text-emerald-200"><Syringe size={19} /></span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm font-bold text-white">Aarav · MMR 2nd dose</span>
+          <span className="block text-xs text-slate-300">Due in 5 days</span>
+        </span>
+      </div>
+    </Glass>
+    <FloatingChip icon={Pill} className="-left-1 bottom-0 animate-float [animation-delay:1.2s]" tone="amber">
+      <span>Reorder reminder<span className="block text-[10px] font-normal text-slate-300">Before you run out</span></span>
+    </FloatingChip>
+  </div>
+);
+
+// Slide: wallet balance, an offer coupon and refer-a-friend.
+export const WalletVisual = () => (
+  <div className="relative mx-auto h-[25rem] w-full max-w-md sm:h-[27rem]">
+    <Glass className="absolute inset-x-6 top-6 p-5 animate-float-slow">
+      <div className="rounded-2xl bg-gradient-to-br from-indigo-500 via-blue-600 to-cyan-500 p-5 text-white shadow-xl">
+        <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-blue-100"><Wallet size={14} /> Health Saathi wallet</p>
+        <p className="mt-2 text-3xl font-extrabold">₹150</p>
+        <p className="mt-1 text-xs text-blue-100">Use it to pay for medicine orders</p>
+      </div>
+      <div className="mt-4 flex items-center gap-3 rounded-2xl border border-dashed border-amber-300/60 bg-amber-300/10 p-3">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-300/25 text-amber-200"><TicketPercent size={19} /></span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm font-bold text-white">Offer coupon</span>
+          <span className="block text-xs text-slate-300">Applied at checkout</span>
+        </span>
+        <span className="rounded-full bg-emerald-400/20 px-2.5 py-1 text-[11px] font-bold text-emerald-200">Saved ₹45</span>
+      </div>
+      <div className="mt-3 flex items-center gap-3 rounded-2xl bg-white/10 p-3">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-pink-400/20 text-pink-200"><Gift size={19} /></span>
+        <span className="min-w-0 text-sm">
+          <span className="block font-bold text-white">Refer a friend</span>
+          <span className="block text-xs text-slate-300">Both of you get wallet credit</span>
+        </span>
+      </div>
+    </Glass>
   </div>
 );

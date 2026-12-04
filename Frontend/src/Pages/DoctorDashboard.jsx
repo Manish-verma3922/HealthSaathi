@@ -221,7 +221,7 @@ const DoctorDashboard = () => {
             <div className="mt-6">
               {tab === "hours" ? (
                 <AvailabilityEditor token={token} />
-              ) : !data ? (
+              ) : !data && error ? null : !data ? (
                 <LoadingSkeleton label="Loading appointments..." />
               ) : shown.length === 0 ? (
                 <p className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-600">Nothing here right now.</p>
