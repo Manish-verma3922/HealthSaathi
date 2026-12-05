@@ -109,8 +109,8 @@ resetting the password revokes every older token.
 
 ## Sign-up email verification (OTP)
 
-Every new account must prove its email address with a 6-digit code (set
-`SIGNUP_VERIFICATION=` to empty to turn this off). Mobile numbers are not
+Every new account, whatever its role, must prove its email address with a
+6-digit code before it is created (only `SIGNUP_VERIFICATION=off` turns this off). Mobile numbers are not
 verified.
 
 1. `POST /auth/otp/send` with `{ email }`. Codes expire after 10 minutes;

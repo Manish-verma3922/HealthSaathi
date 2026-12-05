@@ -58,7 +58,7 @@ before(async () => {
   process.env.ADMIN_LOGIN_RATE_LIMIT ||= "1000";
   process.env.API_RATE_LIMIT ||= "100000";
   // Most tests sign people up directly; the OTP flow has its own test below.
-  process.env.SIGNUP_VERIFICATION = "";
+  process.env.SIGNUP_VERIFICATION = "off";
   await mongoose.connect(baseUri, { dbName: `healthsathi_test_${Date.now()}` });
   const { default: app } = await import("../app.js");
   server = await new Promise((resolve) => {
@@ -498,7 +498,58 @@ test("sign-up needs the email verified with a one-time code", { skip }, async ()
     assert.ok((await User.findOne({ email: "verified@example.com" }).lean()).emailVerifiedAt);
   } finally {
     globalThis.fetch = realFetch;
-    process.env.SIGNUP_VERIFICATION = "";
+    process.env.SIGNUP_VERIFICATION = "off";
+    delete process.env.RESEND_API_KEY;
+    delete process.env.RESEND_API_URL;
+  }
+});
+
+test("every role verifies its email by code before sign-up and gets a welcome email", { skip }, async () => {
+  const outbox = [];
+  const realFetch = globalThis.fetch;
+  Object.assign(process.env, { SIGNUP_VERIFICATION: "", RESEND_API_KEY: "re_test", RESEND_API_URL: "https://resend.test" });
+  globalThis.fetch = async (url, options) => {
+    if (String(url).startsWith("https://resend.test")) {
+      const email = JSON.parse(options.body);
+      outbox.push({ to: email.to[0], subject: email.subject, text: email.text });
+      return new Response(JSON.stringify({ id: "email" }), { status: 200 });
+    }
+    return realFetch(url, options);
+  };
+  const place = { city: "Gorakhpur", state: "UP", pincode: "273001" };
+  const profiles = {
+    patient: { address: "1 Road", ...place },
+    doctor: { registrationNumber: "REG-ROLE-1", specialization: "General", qualification: "MBBS", experience: 3, consultationFee: 300 },
+    medical_store: { storeName: "Role Store", drugLicenseNumber: "DL-ROLE-1", storeAddress: "2 Road", ...place },
+    delivery_boy: { address: "3 Road", drivingLicenseNumber: "DRV-ROLE-1", vehicleType: "bike", vehicleNumber: "UP53AB1234", ...place },
+    lab_partner: { labName: "Role Lab", labLicenseNumber: "LAB-ROLE-1", pathologistName: "Dr Path", labAddress: "4 Road", ...place },
+    ambulance_provider: { providerName: "Role Ambulance", providerType: "individual", registrationNumber: "AMB-ROLE-1", address: "5 Road", ...place },
+  };
+  try {
+    assert.equal((await request("GET", "/auth/otp/config")).body.emailRequired, true, "an empty setting keeps verification on");
+    let mobile = 9876511100;
+    for (const [role, profile] of Object.entries(profiles)) {
+      const account = {
+        fullName: `Role ${role}`, email: `role-${role}@example.com`, mobile: String(mobile++), password: "role-password",
+        role, acceptedTerms: true, profile,
+      };
+      const blocked = await request("POST", "/auth/register", account);
+      assert.equal(blocked.status, 400, `${role} cannot sign up without the email code`);
+
+      assert.equal((await request("POST", "/auth/otp/send", { email: account.email })).status, 200);
+      const code = /\b(\d{6})\b/.exec(outbox.at(-1).subject)[1];
+      const proof = (await request("POST", "/auth/otp/verify", { email: account.email, code })).body.verificationToken;
+      const created = await request("POST", "/auth/register", { ...account, verification: { email: proof } });
+      assert.equal(created.status, 201, `${role}: ${JSON.stringify(created.body)}`);
+
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      const welcome = outbox.find((email) => email.to === account.email && email.subject === "Welcome to Health Saathi");
+      assert.ok(welcome, `${role} gets a welcome email`);
+      if (role !== "patient") assert.match(welcome.text, /approve/);
+    }
+  } finally {
+    globalThis.fetch = realFetch;
+    process.env.SIGNUP_VERIFICATION = "off";
     delete process.env.RESEND_API_KEY;
     delete process.env.RESEND_API_URL;
   }

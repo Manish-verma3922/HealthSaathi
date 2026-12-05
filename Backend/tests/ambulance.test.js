@@ -54,7 +54,7 @@ before(async () => {
     NODE_ENV: "test",
     AUTH_RATE_LIMIT: "1000",
     API_RATE_LIMIT: "100000",
-    SIGNUP_VERIFICATION: "",
+    SIGNUP_VERIFICATION: "off",
     // No network in tests: routing falls back to straight lines at once.
     OSRM_URL: "http://127.0.0.1:9",
     OVERPASS_URL: "http://overpass.test/api",

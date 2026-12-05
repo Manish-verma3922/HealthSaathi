@@ -56,7 +56,7 @@ before(async () => {
     NODE_ENV: "test",
     AUTH_RATE_LIMIT: "1000",
     API_RATE_LIMIT: "100000",
-    SIGNUP_VERIFICATION: "",
+    SIGNUP_VERIFICATION: "off",
   });
   await mongoose.connect(baseUri, { dbName: `healthsathi_labs_${Date.now()}` });
   // Unique indexes must exist before the duplicate-licence checks run.

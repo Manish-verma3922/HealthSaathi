@@ -61,13 +61,16 @@ const OtpVerifier = ({ email, isVerified, onVerified }) => {
   }
 
   return (
-    <div className="mt-2">
+    <div className="mt-2 rounded-xl border border-blue-200 bg-blue-50 p-3">
+      <p className="mb-2 text-xs font-medium text-blue-900">
+        Email verification is required. We will send a 6-digit OTP to this email before your account is created.
+      </p>
       {!codeIsForCurrentEmail ? (
         <button
           type="button"
           onClick={send}
           disabled={busy || !email.trim()}
-          className="text-sm font-semibold text-blue-700 hover:text-blue-900 disabled:text-slate-400"
+          className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
         >
           {busy ? "Sending..." : "Send OTP to verify email"}
         </button>

@@ -51,4 +51,4 @@ services:
       - key: VAPID_SUBJECT
         sync: false
       - key: SIGNUP_VERIFICATION
-        sync: false
+        value: email

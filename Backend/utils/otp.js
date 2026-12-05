@@ -10,9 +10,10 @@ const PROOF_TTL = "30m";
 // Codes are sent by email only; mobile numbers are not verified.
 const CHANNEL = "email";
 
-// Sign-up needs a verified email unless SIGNUP_VERIFICATION is set to "" (off).
+// Every role must verify its email at sign-up. Only SIGNUP_VERIFICATION=off turns it off;
+// an empty or missing value keeps it on, so a blank hosting setting cannot skip the check.
 export const isEmailVerificationRequired = () =>
-  (process.env.SIGNUP_VERIFICATION ?? "email").split(",").map((value) => value.trim()).includes("email");
+  (process.env.SIGNUP_VERIFICATION || "email").trim().toLowerCase() !== "off";
 
 export const normaliseEmail = (value) => (typeof value === "string" ? value.trim().toLowerCase() : "");
 

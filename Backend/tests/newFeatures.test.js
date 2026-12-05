@@ -74,7 +74,7 @@ before(async () => {
   process.env.AUTH_RATE_LIMIT = "1000";
   process.env.ADMIN_LOGIN_RATE_LIMIT = "1000";
   process.env.API_RATE_LIMIT = "100000";
-  process.env.SIGNUP_VERIFICATION = "";
+  process.env.SIGNUP_VERIFICATION = "off";
   process.env.FREE_DELIVERY_ABOVE = "0";
   process.env.DELIVERY_FEE = "30";
   await mongoose.connect(baseUri, { dbName: `healthsathi_newfeatures_${Date.now()}` });

@@ -62,7 +62,7 @@ const sendWelcomeEmail = async (user) => {
     paragraphs: partner
       ? [
           "Your account has been created.",
-          "Please upload your licence/registration documents from your dashboard. Our team will check them and approve your account; we will email you when it is approved.",
+          "Our team will check your licence/registration details and approve your account; we will email you when it is approved. If you have not uploaded your licence yet, please upload it from your dashboard.",
         ]
       : [
           "Your account has been created. You can now order medicines, book doctor consultations, lab tests and more.",

@@ -121,6 +121,9 @@ ${text}
     return true;
   } catch (error) {
     console.error(`Email to ${to} failed (${via}):`, error.message);
+    if (via === "resend" && /onboarding@resend\.dev/.test(process.env.EMAIL_FROM || "onboarding@resend.dev")) {
+      console.error("Resend's test sender only emails your own Resend account. Set BREVO_API_KEY or SMTP_USER/SMTP_PASS (Gmail) to email patients and partners.");
+    }
     return false;
   }
 };
