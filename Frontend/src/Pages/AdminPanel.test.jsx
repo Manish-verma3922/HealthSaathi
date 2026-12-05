@@ -188,6 +188,29 @@ describe("admin panel", () => {
     );
   });
 
+  it("reloads the users list when a role filter or search is chosen", async () => {
+    signIn("admin");
+    api.get.mockImplementation((path) => {
+      if (path === "/auth/me") return Promise.resolve({ user: { _id: "admin-1", role: "admin", fullName: "Admin" } });
+      if (path.startsWith("/admin/users")) {
+        const lab = path.includes("role=lab_partner");
+        return Promise.resolve({ count: 1, users: [{ _id: lab ? "u2" : "u1", fullName: lab ? "Lab Person" : "Patient Person", role: lab ? "lab_partner" : "patient", isActive: true }] });
+      }
+      return new Promise(() => {});
+    });
+    renderPanel();
+
+    fireEvent.click(await screen.findByRole("tab", { name: "Users" }));
+    expect(await screen.findByText("Patient Person")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Lab" }));
+    expect(await screen.findByText("Lab Person")).toBeInTheDocument();
+    expect(screen.queryByText("Patient Person")).not.toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText("Search users"), { target: { value: "ankit" } });
+    fireEvent.click(screen.getByRole("button", { name: "Search" }));
+    await vi.waitFor(() => expect(api.get).toHaveBeenCalledWith("/admin/users?role=lab_partner&search=ankit", expect.anything()));
+  });
+
   it("hides the Admins tab from admins who are not the owner", async () => {
     signIn("admin");
     api.get.mockImplementation((path) => (path === "/auth/me"
