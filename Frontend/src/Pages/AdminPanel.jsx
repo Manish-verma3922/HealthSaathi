@@ -106,7 +106,7 @@ const usePendingCounts = (token) => {
 
 const Sidebar = ({ groups, tab, setTab, counts }) => (
   <nav aria-label="Admin sections" className="hidden w-60 shrink-0 lg:block">
-    <div role="tablist" aria-orientation="vertical" className="sticky top-24 space-y-5 rounded-3xl border border-slate-200 bg-white p-3 shadow-sm">
+    <div role="tablist" aria-orientation="vertical" className="sticky top-28 max-h-[calc(100vh-8rem)] space-y-5 overflow-y-auto rounded-3xl border border-slate-200 bg-white p-3 shadow-sm">
       {groups.map((group) => (
         <div key={group.title}>
           <p className="px-3 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">{group.title}</p>
