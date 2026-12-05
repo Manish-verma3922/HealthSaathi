@@ -1,7 +1,10 @@
 import { useState } from "react";
 import Navbar from "../components/Navbar";
 import { Link } from "react-router-dom";
-import { ShieldCheck } from "lucide-react";
+import {
+  Ambulance, BadgePercent, Bike, Bot, Bug, ClipboardList, FileSearch, FlaskConical, HeartHandshake, LayoutDashboard,
+  Map, MessageSquare, MessageSquareWarning, Microscope, Pill, ShieldCheck, Star, Stethoscope, UserCog, Users, Wallet,
+} from "lucide-react";
 import OverviewTab from "../components/admin/OverviewTab";
 import StoresTab from "../components/admin/StoresTab";
 import LabsTab from "../components/admin/LabsTab";
@@ -19,33 +22,59 @@ import HomeCareTab from "../components/admin/HomeCareTab";
 import AccessLogsTab from "../components/admin/AccessLogsTab";
 import AiLearningTab from "../ai-assistant/admin/AiLearningTab";
 import { DoctorsTab, OrdersTab, RidersTab, UsersTab } from "../components/admin/PeopleTabs";
+import { useAdminData } from "../components/admin/adminData";
 import { useAuth } from "../context/useAuth";
-import PageHeader from "../components/PageHeader";
-import { ShieldCheck as HeaderIcon } from "lucide-react";
 
-const tabs = [
-  ["overview", "Overview"],
-  ["stores", "Medical stores"],
-  ["doctors", "Doctors"],
-  ["labs", "Diagnostic labs"],
-  ["lab-tests", "Lab tests"],
-  ["ambulance", "Ambulance"],
-  ["riders", "Delivery partners"],
-  ["areas", "Service areas"],
-  ["orders", "Orders"],
-  ["complaints", "Complaints"],
-  ["coupons", "Coupons"],
-  ["home-care", "Home care"],
-  ["earnings", "Earnings"],
-  ["reviews", "Reviews"],
-  ["messages", "Messages"],
-  ["ai", "AI assistant"],
-  ["errors", "Errors"],
-  ["access-logs", "Data access log"],
-  ["users", "Users"],
+// Sections are grouped by what the admin is doing, so the menu reads like a sidebar
+// instead of one long row of 20 buttons.
+const groups = [
+  { title: "Dashboard", items: [["overview", "Overview", LayoutDashboard, "Pending approvals, orders and people at a glance."]] },
+  {
+    title: "Partner approvals",
+    items: [
+      ["stores", "Medical stores", Pill, "Verify medical stores and their licences."],
+      ["doctors", "Doctors", Stethoscope, "Verify doctors and their registration."],
+      ["labs", "Diagnostic labs", Microscope, "Verify diagnostic labs."],
+      ["ambulance", "Ambulance", Ambulance, "Ambulance providers, vehicles, live trips and safety alerts."],
+      ["riders", "Delivery partners", Bike, "Verify delivery partners."],
+    ],
+  },
+  {
+    title: "Operations",
+    items: [
+      ["orders", "Orders", ClipboardList, "Every medicine order and its status."],
+      ["home-care", "Home care", HeartHandshake, "Home care requests."],
+      ["lab-tests", "Lab tests", FlaskConical, "The lab test and package catalogue."],
+      ["areas", "Service areas", Map, "Where Health Saathi delivers."],
+      ["complaints", "Complaints", MessageSquareWarning, "Patient complaints to resolve."],
+    ],
+  },
+  {
+    title: "Business",
+    items: [
+      ["earnings", "Earnings", Wallet, "Commission and partner payouts."],
+      ["coupons", "Coupons", BadgePercent, "Discount coupons."],
+      ["reviews", "Reviews", Star, "Moderate ratings and reviews."],
+    ],
+  },
+  {
+    title: "Support",
+    items: [
+      ["messages", "Messages", MessageSquare, "Contact form messages."],
+      ["ai", "AI assistant", Bot, "What the health assistant learns."],
+    ],
+  },
+  {
+    title: "System",
+    items: [
+      ["users", "Users", Users, "All accounts."],
+      ["access-logs", "Data access log", FileSearch, "Who opened whose data."],
+      ["errors", "Errors", Bug, "Errors reported by the app."],
+    ],
+  },
 ];
 // Only the owner admin can create and manage other admins.
-const ownerTabs = [["admins", "Admins"]];
+const ownerItem = ["admins", "Admins", UserCog, "Create and manage admins."];
 
 const AdminsOnly = () => (
   <section className="mx-auto mt-10 max-w-xl rounded-3xl border border-slate-200 bg-white px-6 py-14 text-center shadow-sm">
@@ -62,58 +91,139 @@ const AdminsOnly = () => (
   </section>
 );
 
+// Pending counts shown as small badges next to the approval sections.
+const usePendingCounts = (token) => {
+  const { data } = useAdminData("/admin/overview", token);
+  const pending = data?.pending ?? {};
+  return {
+    stores: pending.stores,
+    doctors: pending.doctors,
+    labs: pending.labs,
+    riders: pending.riders,
+    ambulance: (pending.ambulances ?? 0) + (pending.ambulanceProviders ?? 0),
+  };
+};
+
+const Sidebar = ({ groups, tab, setTab, counts }) => (
+  <nav aria-label="Admin sections" className="hidden w-60 shrink-0 lg:block">
+    <div role="tablist" aria-orientation="vertical" className="sticky top-24 space-y-5 rounded-3xl border border-slate-200 bg-white p-3 shadow-sm">
+      {groups.map((group) => (
+        <div key={group.title}>
+          <p className="px-3 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">{group.title}</p>
+          <div className="space-y-0.5">
+            {group.items.map(([id, label, Icon]) => {
+              const active = tab === id;
+              const count = counts[id];
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setTab(id)}
+                  className={`flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-sm font-semibold transition ${
+                    active ? "bg-violet-600 text-white shadow-sm" : "text-slate-700 hover:bg-slate-100"
+                  }`}
+                >
+                  <Icon size={17} className={active ? "text-white" : "text-slate-400"} aria-hidden="true" />
+                  <span className="flex-1">{label}</span>
+                  {count > 0 && (
+                    <span aria-hidden="true" className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${active ? "bg-white/20 text-white" : "bg-amber-100 text-amber-800"}`}>
+                      {count}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+    </div>
+  </nav>
+);
+
+// Phones and tablets: one grouped dropdown instead of the sidebar.
+const MobileSelect = ({ groups, tab, setTab, counts }) => (
+  <label className="block lg:hidden">
+    <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Section</span>
+    <select
+      value={tab}
+      onChange={(event) => setTab(event.target.value)}
+      className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-900 shadow-sm"
+    >
+      {groups.map((group) => (
+        <optgroup key={group.title} label={group.title}>
+          {group.items.map(([id, label]) => (
+            <option key={id} value={id}>
+              {label}
+              {counts[id] > 0 ? ` (${counts[id]} pending)` : ""}
+            </option>
+          ))}
+        </optgroup>
+      ))}
+    </select>
+  </label>
+);
+
+const AdminWorkspace = ({ token, user }) => {
+  const [tab, setTab] = useState("overview");
+  const counts = usePendingCounts(token);
+  const menu = user.isOwner
+    ? groups.map((group) => (group.title === "System" ? { ...group, items: [...group.items, ownerItem] } : group))
+    : groups;
+  const current = menu.flatMap((group) => group.items).find(([id]) => id === tab) ?? menu[0].items[0];
+  const [, title, Icon, description] = current;
+
+  return (
+    <div className="flex gap-6">
+      <Sidebar groups={menu} tab={tab} setTab={setTab} counts={counts} />
+      <div className="min-w-0 flex-1">
+        <MobileSelect groups={menu} tab={tab} setTab={setTab} counts={counts} />
+        <header className="mt-4 flex items-center gap-3 border-b border-slate-200 pb-4 lg:mt-0">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-600 to-indigo-600 text-white shadow-sm">
+            <Icon size={22} aria-hidden="true" />
+          </span>
+          <div className="min-w-0">
+            <h1 className="text-xl font-extrabold tracking-tight text-slate-950 sm:text-2xl">{title}</h1>
+            <p className="text-sm text-slate-500">{description}</p>
+          </div>
+        </header>
+        <div role="tabpanel" className="mt-6">
+          {tab === "overview" && <OverviewTab token={token} openTab={setTab} />}
+          {tab === "stores" && <StoresTab token={token} />}
+          {tab === "doctors" && <DoctorsTab token={token} />}
+          {tab === "labs" && <LabsTab token={token} />}
+          {tab === "lab-tests" && <LabTestsTab token={token} />}
+          {tab === "ambulance" && <AmbulanceTab token={token} />}
+          {tab === "riders" && <RidersTab token={token} />}
+          {tab === "areas" && <AreasTab token={token} />}
+          {tab === "orders" && <OrdersTab token={token} />}
+          {tab === "complaints" && <ComplaintsTab token={token} />}
+          {tab === "coupons" && <CouponsTab token={token} />}
+          {tab === "home-care" && <HomeCareTab token={token} />}
+          {tab === "earnings" && <EarningsTab token={token} />}
+          {tab === "reviews" && <ReviewsTab token={token} />}
+          {tab === "messages" && <MessagesTab token={token} />}
+          {tab === "ai" && <AiLearningTab token={token} />}
+          {tab === "errors" && <ErrorsTab token={token} />}
+          {tab === "access-logs" && <AccessLogsTab token={token} />}
+          {tab === "users" && <UsersTab token={token} currentUserId={user._id} />}
+          {tab === "admins" && user.isOwner && <AdminsTab token={token} />}
+        </div>
+      </div>
+    </div>
+  );
+};
+
 const AdminPanel = () => {
   const { token, user } = useAuth();
-  const [tab, setTab] = useState("overview");
   const isAdmin = Boolean(token && user?.role === "admin");
 
   return (
     <div className="min-h-screen bg-slate-50">
       <Navbar />
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
-        {!isAdmin ? (
-          <AdminsOnly />
-        ) : (
-          <>
-            <PageHeader icon={HeaderIcon} tone="violet" eyebrow="Health Saathi" title="Admin panel" subtitle="Verify partners, manage service areas, moderate reviews and settle payouts." />
-            <div role="tablist" className="mt-6 flex gap-2 overflow-x-auto pb-2">
-              {[...tabs, ...(user.isOwner ? ownerTabs : [])].map(([id, label]) => (
-                <button
-                  key={id}
-                  type="button"
-                  role="tab"
-                  aria-selected={tab === id}
-                  onClick={() => setTab(id)}
-                  className={`shrink-0 rounded-xl px-4 py-2 text-sm font-semibold ${tab === id ? "bg-blue-700 text-white" : "bg-white text-slate-700 ring-1 ring-slate-200"}`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-            <div className="mt-6">
-              {tab === "overview" && <OverviewTab token={token} openTab={setTab} />}
-              {tab === "stores" && <StoresTab token={token} />}
-              {tab === "doctors" && <DoctorsTab token={token} />}
-              {tab === "labs" && <LabsTab token={token} />}
-              {tab === "lab-tests" && <LabTestsTab token={token} />}
-              {tab === "ambulance" && <AmbulanceTab token={token} />}
-              {tab === "riders" && <RidersTab token={token} />}
-              {tab === "areas" && <AreasTab token={token} />}
-              {tab === "orders" && <OrdersTab token={token} />}
-              {tab === "complaints" && <ComplaintsTab token={token} />}
-              {tab === "coupons" && <CouponsTab token={token} />}
-              {tab === "home-care" && <HomeCareTab token={token} />}
-              {tab === "earnings" && <EarningsTab token={token} />}
-              {tab === "reviews" && <ReviewsTab token={token} />}
-              {tab === "messages" && <MessagesTab token={token} />}
-              {tab === "ai" && <AiLearningTab token={token} />}
-              {tab === "errors" && <ErrorsTab token={token} />}
-              {tab === "access-logs" && <AccessLogsTab token={token} />}
-              {tab === "users" && <UsersTab token={token} currentUserId={user._id} />}
-              {tab === "admins" && user.isOwner && <AdminsTab token={token} />}
-            </div>
-          </>
-        )}
+      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        {!isAdmin ? <AdminsOnly /> : <AdminWorkspace token={token} user={user} />}
       </main>
     </div>
   );
