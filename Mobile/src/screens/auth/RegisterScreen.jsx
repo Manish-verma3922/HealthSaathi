@@ -1,19 +1,22 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Linking, Pressable, StyleSheet, View } from "react-native";
+import { Alert, Linking, Pressable, StyleSheet, View } from "react-native";
 import Animated, { FadeInDown, FadeInRight, useAnimatedStyle, withTiming } from "react-native-reanimated";
 import { LinearGradient } from "expo-linear-gradient";
 import { Link, useLocalSearchParams } from "expo-router";
-import { ArrowLeft, ArrowRight, BadgeCheck, Check, Gift, Lock, Mail, Phone, Send, UserRound, UserPlus } from "lucide-react-native";
+import { ArrowLeft, ArrowRight, BadgeCheck, Check, FileCheck2, FileUp, Gift, Lock, Mail, Phone, Send, UserRound, UserPlus } from "lucide-react-native";
 import { AppText, Button, DateField, Notice, OptionChips, OtpInput, PressableScale, TextField } from "@/components/ui";
 import { api } from "@/api/client";
 import { useAuth } from "@/context/useAuth";
 import { colors, fonts, gradients, palette, radius, shadows } from "@/theme";
 import { WEBSITE_URL } from "@/config";
+import { pickDocument } from "@/utils/files";
 import AuthLayout from "./AuthLayout";
 import { NUMBER_FIELDS, REGISTER_ROLES, ROLE_FIELDS } from "./registerFields";
 
 const STEPS = ["Role", "Account", "Details", "Confirm"];
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const PARTNER_ROLES = ["doctor", "medical_store", "delivery_boy", "lab_partner", "ambulance_provider"];
 
 const emptyBasics = { fullName: "", email: "", mobile: "", password: "", confirmPassword: "" };
 
@@ -25,6 +28,9 @@ const RegisterScreen = () => {
   const [profile, setProfile] = useState({});
   const [fieldErrors, setFieldErrors] = useState({});
   const [acceptedTerms, setAcceptedTerms] = useState(false);
+  // Partners pick their licence here; it is uploaded right after the account is created.
+  const [licenseFile, setLicenseFile] = useState(null);
+  const isPartner = PARTNER_ROLES.includes(role);
   // Refer & earn: a friend's code (healthsaathi://register?ref=ASHA4821 fills it in).
   const params = useLocalSearchParams();
   const [referralCode, setReferralCode] = useState(typeof params.ref === "string" ? params.ref.toUpperCase() : "");
@@ -101,6 +107,10 @@ const RegisterScreen = () => {
       setError("Please accept the Terms of Service and Privacy Policy to continue.");
       return;
     }
+    if (isPartner && !licenseFile) {
+      setError("Please choose your licence document so our team can approve you.");
+      return;
+    }
     setError("");
     setSubmitting(true);
     const fields = ROLE_FIELDS[role].fields.map((field) => field.name);
@@ -109,7 +119,7 @@ const RegisterScreen = () => {
       if (payloadProfile[name] !== undefined) payloadProfile[name] = Number(payloadProfile[name]);
     }
     try {
-      await register({
+      const { token } = await register({
         fullName: basics.fullName.trim(),
         email: basics.email.trim(),
         mobile: basics.mobile.trim(),
@@ -120,6 +130,12 @@ const RegisterScreen = () => {
         ...(role === "patient" && referralCode.trim() && { referralCode: referralCode.trim() }),
         ...(emailProof && { verification: { email: emailProof } }),
       });
+      if (isPartner && licenseFile) {
+        // The account exists now; if this fails they can upload it again from the Account tab.
+        await api.post("/auth/me/license", licenseFile, { token })
+          .catch(() => api.post("/auth/me/license", licenseFile, { token }))
+          .catch(() => Alert.alert("Licence not uploaded", "Your account is ready, but the licence could not be sent. Please upload it again from the Account tab."));
+      }
       // Signed in: the root layout moves the user into their role's section.
     } catch (err) {
       setError(err.message);
@@ -151,7 +167,10 @@ const RegisterScreen = () => {
           <RoleStep
             value={role}
             onSelect={(value) => {
-              if (value !== role) setProfile({});
+              if (value !== role) {
+                setProfile({});
+                setLicenseFile(null);
+              }
               setRole(value);
               setStep(1);
             }}
@@ -216,6 +235,24 @@ const RegisterScreen = () => {
         {step === 3 && roleInfo && (
           <>
             <Summary role={roleInfo} basics={basics} />
+            {isPartner ? (
+              <Button
+                title={licenseFile ? `Licence: ${licenseFile.fileName}` : "Choose licence document (PDF / photo)"}
+                variant="secondary"
+                icon={licenseFile ? FileCheck2 : FileUp}
+                onPress={async () => {
+                  try {
+                    const file = await pickDocument();
+                    if (file) {
+                      setLicenseFile(file);
+                      setError("");
+                    }
+                  } catch (err) {
+                    setError(err.message);
+                  }
+                }}
+              />
+            ) : null}
             <Pressable
               onPress={() => setAcceptedTerms((v) => !v)}
               accessibilityRole="checkbox"

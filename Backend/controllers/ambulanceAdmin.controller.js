@@ -9,7 +9,8 @@ import { inBackground, notify, notifyAccountVerified } from "../utils/notify.js"
 import { announceChange } from "../utils/ambulance.js";
 import { DOCUMENT_BUCKET } from "./ambulanceProvider.controller.js";
 
-const USER_FIELDS = "fullName email mobile isActive isVerified createdAt";
+// profileImage lets the admin match the partner's photo with their licence before approving.
+const USER_FIELDS = "fullName email mobile profileImage isActive isVerified createdAt";
 
 const validId = (res, id, label) => {
   if (mongoose.isValidObjectId(id)) return true;

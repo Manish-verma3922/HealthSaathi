@@ -15,7 +15,10 @@ import { getCoordinates } from "../utils/geo.js";
 import { clearServiceAreaCache, findServiceArea } from "../utils/serviceArea.js";
 import { inBackground, notifyAccountVerified } from "../utils/notify.js";
 
-const USER_FIELDS = "fullName email mobile isActive isVerified createdAt";
+// profileImage lets the admin match the partner's photo with their licence before approving.
+const USER_FIELDS = "fullName email mobile profileImage isActive isVerified createdAt";
+// The all-users list stays light: no photos.
+const LIST_USER_FIELDS = "fullName email mobile isActive isVerified createdAt";
 const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 const invalidId = (res, id, label) => {
@@ -332,7 +335,7 @@ export const listUsers = async (req, res, next) => {
       const pattern = new RegExp(escapeRegex(search), "i");
       filter.$or = [{ fullName: pattern }, { email: pattern }, { mobile: pattern }];
     }
-    const users = await User.find(filter).select(`${USER_FIELDS} role`).sort({ createdAt: -1 }).limit(200).lean();
+    const users = await User.find(filter).select(`${LIST_USER_FIELDS} role`).sort({ createdAt: -1 }).limit(200).lean();
     return res.json({ count: users.length, users });
   } catch (error) {
     return next(error);
@@ -350,7 +353,7 @@ export const setUserActive = async (req, res, next) => {
       { _id: req.params.userId, role: { $ne: "admin" } },
       { $set: { isActive: req.body.isActive } },
       { returnDocument: "after" },
-    ).select(`${USER_FIELDS} role`);
+    ).select(`${LIST_USER_FIELDS} role`);
     if (!user) return res.status(404).json({ message: "User was not found, or is an admin." });
     return res.json({ message: req.body.isActive ? "Account unblocked." : "Account blocked.", user });
   } catch (error) {

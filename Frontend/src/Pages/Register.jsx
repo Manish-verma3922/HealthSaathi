@@ -5,6 +5,9 @@ import { useAuth } from "../context/useAuth";
 import { toProfileImage } from "../utils/profileImage";
 import OtpVerifier from "../components/account/OtpVerifier";
 import { api } from "../api/client";
+import { readFileForUpload } from "../utils/readFileForUpload";
+
+const PARTNER_ROLES = ["doctor", "medical_store", "delivery_boy", "lab_partner", "ambulance_provider"];
 
 const Register = () => {
   const navigate = useNavigate();
@@ -67,6 +70,8 @@ const Register = () => {
   });
 
   const [profileImage, setProfileImage] = useState("");
+  // Partners' licence file; uploaded right after the account is created so the admin can check it.
+  const [licenseFile, setLicenseFile] = useState(null);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   // Proof from /auth/otp/verify for the current email; cleared when the email changes.
   const [emailProof, setEmailProof] = useState("");
@@ -172,6 +177,24 @@ const Register = () => {
       return;
     }
 
+    const isPartner = PARTNER_ROLES.includes(role);
+    if (isPartner && !licenseFile) {
+      setFormError("Please choose your licence document (PDF, JPG or PNG) so our team can approve you.");
+      setFormNotice("");
+      return;
+    }
+    // Read the file first so a bad file is reported before the account is created.
+    let licensePayload = null;
+    if (isPartner) {
+      try {
+        licensePayload = await readFileForUpload(licenseFile);
+      } catch (error) {
+        setFormError(error.message);
+        setFormNotice("");
+        return;
+      }
+    }
+
     const commonFields = ["fullName", "email", "mobile", "password"];
     const roleFields = {
       patient: ["dateOfBirth", "gender", "address", "city", "state", "pincode"],
@@ -236,7 +259,7 @@ const Register = () => {
     setFormNotice("");
     setIsSubmitting(true);
     try {
-      await register({
+      const { token } = await register({
         ...Object.fromEntries(commonFields.map((field) => [field, formData[field]])),
         role,
         profile,
@@ -245,6 +268,16 @@ const Register = () => {
         ...(role === "patient" && referralCode.trim() && { referralCode: referralCode.trim() }),
         ...(emailProof && { verification: { email: emailProof } }),
       });
+      if (licensePayload) {
+        // The account exists now; if the upload fails the profile page lets them try again.
+        const uploaded = await api.post("/auth/me/license", licensePayload, { token })
+          .catch(() => api.post("/auth/me/license", licensePayload, { token }))
+          .then(() => true, () => false);
+        if (!uploaded) {
+          navigate("/profile");
+          return;
+        }
+      }
       navigate("/");
     } catch (error) {
       setFormError(error.message);
@@ -257,6 +290,7 @@ const Register = () => {
     setRole("");
     setEmailProof("");
     setProfileImage("");
+    setLicenseFile(null);
     setFormData({
       fullName: "",
       email: "",
@@ -657,6 +691,8 @@ const Register = () => {
 
                 <DocumentUpload
                   label="Medical Registration Certificate"
+                  file={licenseFile}
+                  onChange={setLicenseFile}
                 />
               </div>
             )}
@@ -720,6 +756,8 @@ const Register = () => {
 
                 <DocumentUpload
                   label="Drug License Document"
+                  file={licenseFile}
+                  onChange={setLicenseFile}
                 />
               </div>
             )}
@@ -803,6 +841,8 @@ const Register = () => {
 
                 <DocumentUpload
                   label="Lab Registration Certificate"
+                  file={licenseFile}
+                  onChange={setLicenseFile}
                 />
               </div>
             )}
@@ -875,6 +915,12 @@ const Register = () => {
                     handleChange={handleChange}
                   />
                 </div>
+
+                <DocumentUpload
+                  label="Ambulance / Agency Registration Certificate"
+                  file={licenseFile}
+                  onChange={setLicenseFile}
+                />
               </div>
             )}
 
@@ -983,6 +1029,8 @@ const Register = () => {
 
                 <DocumentUpload
                   label="Driving License"
+                  file={licenseFile}
+                  onChange={setLicenseFile}
                 />
               </div>
             )}
@@ -1168,18 +1216,21 @@ const LocationFields = ({ formData, handleChange }) => {
    DOCUMENT UPLOAD
 ========================================================= */
 
-const DocumentUpload = ({ label }) => {
+const DocumentUpload = ({ label, file, onChange }) => {
   return (
     <div className="mt-6">
-      <label className="mb-2 block text-sm font-medium text-slate-700">
-        {label}
+      <label htmlFor="licenseDocument" className="mb-2 block text-sm font-medium text-slate-700">
+        {label} <span className="font-normal text-slate-500">(PDF, JPG or PNG, up to 5 MB)</span>
       </label>
 
       <input
+        id="licenseDocument"
         type="file"
-        accept=".pdf,.jpg,.jpeg,.png"
+        accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
+        onChange={(event) => onChange(event.target.files?.[0] ?? null)}
         className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm"
       />
+      {file && <p className="mt-1 text-xs text-emerald-700">Selected: {file.name}</p>}
     </div>
   );
 };

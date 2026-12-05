@@ -6,7 +6,8 @@ import { getCoordinates } from "../utils/geo.js";
 import { findServiceArea } from "../utils/serviceArea.js";
 import { inBackground, notifyAccountVerified } from "../utils/notify.js";
 
-const USER_FIELDS = "fullName email mobile isActive isVerified createdAt";
+// profileImage lets the admin match the partner's photo with their licence before approving.
+const USER_FIELDS = "fullName email mobile profileImage isActive isVerified createdAt";
 
 const findLab = async (req, res) => {
   if (!mongoose.isValidObjectId(req.params.labId)) {

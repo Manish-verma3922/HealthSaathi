@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Alert, FlatList, Linking, RefreshControl, StyleSheet, View } from "react-native";
+import { Alert, FlatList, Image, Linking, RefreshControl, StyleSheet, View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import { BadgeCheck, Ban, FileCheck2, FileWarning, Mail, Phone, UserCheck } from "lucide-react-native";
 import { AppText, Badge, Button, Card, EmptyState, ErrorState, LoadingState, Notice, ScreenHeader, SegmentedTabs } from "@/components/ui";
@@ -92,6 +92,9 @@ const AdminApprovalsScreen = () => {
           return (
             <Card index={index}>
               <View style={styles.row}>
+                {item.user?.profileImage || item.profileImage ? (
+                  <Image source={{ uri: item.user?.profileImage || item.profileImage }} style={styles.avatar} accessibilityLabel="Profile photo" />
+                ) : null}
                 <View style={styles.flex}>
                   <AppText variant="bodyStrong">{source.title(item) || "Unnamed"}</AppText>
                   <AppText variant="caption" color={palette.slate[500]}>{source.details(item)}</AppText>
@@ -144,6 +147,7 @@ const styles = StyleSheet.create({
   header: { gap: 10, marginBottom: 12 },
   gap: { height: 12 },
   row: { flexDirection: "row", alignItems: "center", gap: 10 },
+  avatar: { width: 48, height: 48, borderRadius: 24, backgroundColor: palette.slate[100] },
   meta: { flexDirection: "row", alignItems: "center", gap: 6 },
   actions: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
 });

@@ -161,7 +161,8 @@ export const AuthProvider = ({ children }) => {
   const register = useCallback(async (account) => {
     const result = await api.post("/auth/register", account);
     saveAuth({ token: result.token, refreshToken: result.refreshToken, user: result.user });
-    return result.user;
+    // The token lets the register screen upload the licence straight away.
+    return { user: result.user, token: result.token };
   }, [saveAuth]);
 
   const token = auth?.token ?? null;
