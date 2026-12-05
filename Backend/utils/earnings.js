@@ -8,6 +8,7 @@
 //   Health Saathi collects the money (online, or cash handed over by the rider).
 // - Delivery partner: RIDER_PAY_PER_DELIVERY for each delivered order.
 // - Lab: every booking with a released report earns its total minus LAB_COMMISSION_PERCENT.
+// - Home care partner: every completed visit earns its total minus HOME_CARE_COMMISSION_PERCENT (paid to them directly).
 // - Ambulance provider: every completed trip earns its fare minus AMBULANCE_COMMISSION_PERCENT.
 //   For labs and ambulances, online payments are collected by Health Saathi; cash goes to the partner.
 import Appointment from "../models/Appointment.js";
@@ -21,7 +22,9 @@ import LabBooking from "../models/LabBooking.js";
 import LabPartnerProfile from "../models/LabPartnerProfile.js";
 import AmbulanceBooking from "../models/AmbulanceBooking.js";
 import AmbulanceProviderProfile from "../models/AmbulanceProviderProfile.js";
+import HomeCareProviderProfile from "../models/HomeCareProviderProfile.js";
 import CashDeposit from "../models/CashDeposit.js";
+import HomeCareBooking from "../models/HomeCareBooking.js";
 import { riderCashFor } from "./riderCash.js";
 
 const percent = (name, fallback) => {
@@ -35,6 +38,7 @@ export const earningRates = () => ({
   riderPayPerDelivery: Math.max(0, Number(process.env.RIDER_PAY_PER_DELIVERY) || 30),
   labCommissionPercent: percent("LAB_COMMISSION_PERCENT", 10),
   ambulanceCommissionPercent: percent("AMBULANCE_COMMISSION_PERCENT", 10),
+  homeCareCommissionPercent: percent("HOME_CARE_COMMISSION_PERCENT", 15),
 });
 
 const money = (value) => Math.round(value * 100) / 100;
@@ -164,12 +168,36 @@ const ambulanceRows = async (userId, since) => {
   });
 };
 
+// Home care: the patient pays the caregiver in cash/UPI after the visit, so the partner owes the commission.
+const homeCareRows = async (userId, since) => {
+  const { homeCareCommissionPercent } = earningRates();
+  const visits = await HomeCareBooking.find({ provider: userId, status: "completed", ...within("completedAt", since) })
+    .select("completedAt updatedAt total serviceName sessions patientName")
+    .sort({ completedAt: -1 })
+    .lean();
+  return visits.map((visit) => {
+    const gross = visit.total ?? 0;
+    const commission = money((gross * homeCareCommissionPercent) / 100);
+    return {
+      id: visit._id,
+      date: visit.completedAt ?? visit.updatedAt,
+      label: `Home care · ${visit.patientName || "Patient"}`,
+      detail: `${visit.serviceName} × ${visit.sessions} · Paid to you`,
+      gross,
+      commission,
+      net: money(gross - commission),
+      collectedBy: "you",
+    };
+  });
+};
+
 const ROW_BUILDERS = {
   doctor: doctorRows,
   medical_store: storeRows,
   delivery_boy: riderRows,
   lab_partner: labRows,
   ambulance_provider: ambulanceRows,
+  home_care_provider: homeCareRows,
 };
 export const EARNING_ROLES = Object.keys(ROW_BUILDERS);
 
@@ -217,8 +245,8 @@ export const earningsFor = async (user, period = "30d") => {
 // Admin overview: platform income and the balance of every partner.
 export const platformEarnings = async (period = "30d") => {
   const since = periodStart(period);
-  const { doctorCommissionPercent, storeCommissionPercent, riderPayPerDelivery, labCommissionPercent, ambulanceCommissionPercent } = earningRates();
-  const [consults, orders, deliveries, labs, trips] = await Promise.all([
+  const { doctorCommissionPercent, storeCommissionPercent, riderPayPerDelivery, labCommissionPercent, ambulanceCommissionPercent, homeCareCommissionPercent } = earningRates();
+  const [consults, orders, deliveries, labs, trips, visits] = await Promise.all([
     Appointment.aggregate([
       { $match: { status: "completed", ...within("completedAt", since) } },
       { $group: { _id: null, gross: { $sum: { $ifNull: ["$fee", 0] } }, count: { $sum: 1 } } },
@@ -236,7 +264,13 @@ export const platformEarnings = async (period = "30d") => {
       { $match: { status: "completed", ...within("completedAt", since) } },
       { $group: { _id: null, gross: { $sum: { $ifNull: ["$fare.final", 0] } }, count: { $sum: 1 } } },
     ]),
+    HomeCareBooking.aggregate([
+      { $match: { status: "completed", provider: { $ne: null }, ...within("completedAt", since) } },
+      { $group: { _id: null, gross: { $sum: "$total" }, count: { $sum: 1 } } },
+    ]),
   ]);
+  const homeCareGross = visits[0]?.gross ?? 0;
+  const homeCareCommission = money((homeCareGross * homeCareCommissionPercent) / 100);
   const labGross = labs[0]?.gross ?? 0;
   const tripGross = trips[0]?.gross ?? 0;
   const labCommission = money((labGross * labCommissionPercent) / 100);
@@ -248,16 +282,18 @@ export const platformEarnings = async (period = "30d") => {
   const riderCost = money(deliveries * riderPayPerDelivery);
 
   // Balances of everyone who has earned something.
-  const [doctors, stores, riders, labPartners, ambulanceProviders] = await Promise.all([
+  const [doctors, stores, riders, labPartners, ambulanceProviders, homeCarePartners] = await Promise.all([
     DoctorProfile.find({ user: { $ne: null } }).select("user").lean(),
     Pharmacy.find({ owner: { $ne: null } }).select("owner").lean(),
     DeliveryBoyProfile.find().select("user").lean(),
     LabPartnerProfile.find().select("user").lean(),
     AmbulanceProviderProfile.find().select("user").lean(),
+    HomeCareProviderProfile.find().select("user").lean(),
   ]);
   const userIds = [
     ...doctors.map((d) => d.user), ...stores.map((s) => s.owner), ...riders.map((r) => r.user),
     ...labPartners.map((l) => l.user), ...ambulanceProviders.map((a) => a.user),
+    ...homeCarePartners.map((h) => h.user),
   ];
   const users = await User.find({ _id: { $in: userIds } }).select("fullName email role").lean();
   const partners = [];
@@ -277,11 +313,12 @@ export const platformEarnings = async (period = "30d") => {
     deliveries: { count: deliveries, cost: riderCost, feesCollected: money(orders[0]?.deliveryFees ?? 0) },
     labBookings: { count: labs[0]?.count ?? 0, gross: labGross, commission: labCommission },
     ambulanceTrips: { count: trips[0]?.count ?? 0, gross: tripGross, commission: ambulanceCommission },
+    homeCareVisits: { count: visits[0]?.count ?? 0, gross: homeCareGross, commission: homeCareCommission },
     // Cash riders collected on COD orders and have not handed over yet.
     cashWithRiders: money(partners.reduce((total, partner) => total + partner.cashInHand, 0)),
     // Coupons and wallet money are paid for by the platform, not the store.
     discountsGiven: money(orders[0]?.discounts ?? 0),
-    platformNet: money(doctorCommission + storeCommission + labCommission + ambulanceCommission + (orders[0]?.deliveryFees ?? 0) - riderCost - (orders[0]?.discounts ?? 0)),
+    platformNet: money(doctorCommission + storeCommission + labCommission + ambulanceCommission + homeCareCommission + (orders[0]?.deliveryFees ?? 0) - riderCost - (orders[0]?.discounts ?? 0)),
     partners,
   };
 };

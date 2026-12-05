@@ -394,6 +394,66 @@ test("home nursing and physiotherapy: book, confirm and assign a caregiver", { s
   assert.equal((await request("PATCH", `/home-care/bookings/${id}/cancel`, undefined, token)).status, 200);
 });
 
+test("home care partners: register, get approved, receive a visit, complete it and see earnings", { skip }, async () => {
+  const signup = await request("POST", "/auth/register", {
+    fullName: "Rekha Nurse", email: "nf-nurse@example.com", mobile: "9710077777", password: "nurse-password", role: "home_care_provider",
+    profile: {
+      providerName: "Rekha Nurse", providerType: "individual", qualification: "GNM", registrationNumber: "UPNC-1234", experience: 6,
+      categories: ["nursing", "elder_care"], address: "Rapti Nagar", city: "Gorakhpur", state: "UP", pincode: "273003",
+    },
+  });
+  assert.equal(signup.status, 201, JSON.stringify(signup.body));
+  const nurseToken = signup.body.token;
+  const nurseId = signup.body.user._id;
+  assert.ok(await eventually(() => Notification.exists({ type: "admin.partner_signup" })));
+  const me = await request("GET", "/home-care/partner/me", undefined, nurseToken);
+  assert.equal(me.body.profile.isApproved, false);
+  assert.deepEqual(me.body.profile.categories, ["nursing", "elder_care"]);
+  assert.equal((await request("GET", "/home-care/partner/me", undefined, storeToken)).status, 403);
+
+  const pending = await request("GET", "/admin/home-care/providers?status=pending", undefined, adminToken);
+  const provider = pending.body.providers.find((item) => item.user._id === nurseId);
+  assert.ok(provider);
+  assert.equal((await request("GET", "/admin/overview", undefined, adminToken)).body.pending.homeCareProviders, 1);
+
+  // Booking first, then assign it to the partner before approval: refused.
+  await request("POST", "/admin/home-care/services/import-starter", {}, adminToken);
+  const nursing = (await request("GET", "/home-care/services")).body.services.find((service) => service.category === "nursing");
+  const { token } = await newPatient();
+  const booked = await request("POST", "/home-care/bookings", {
+    serviceId: nursing._id, sessions: 2, scheduledAt: new Date(Date.now() + 3 * 3600_000).toISOString(),
+    address: "12 Test Street, Gorakhpur", latitude: 26.77, longitude: 83.38,
+  }, token);
+  assert.equal(booked.status, 201);
+  const id = booked.body.booking._id;
+  await request("PATCH", `/admin/home-care/bookings/${id}`, { status: "confirmed" }, adminToken);
+  assert.equal((await request("PATCH", `/admin/home-care/bookings/${id}`, { status: "assigned", providerId: nurseId }, adminToken)).status, 422);
+
+  const approved = await request("PATCH", `/admin/home-care/providers/${provider._id}/approval`, { isApproved: true }, adminToken);
+  assert.equal(approved.status, 200, JSON.stringify(approved.body));
+  const assigned = await request("PATCH", `/admin/home-care/bookings/${id}`, { status: "assigned", providerId: nurseId }, adminToken);
+  assert.equal(assigned.status, 200, JSON.stringify(assigned.body));
+  assert.equal(assigned.body.booking.caregiver.phone, "9710077777");
+  assert.ok(await eventually(() => Notification.exists({ user: nurseId, type: "homecare.partner_assigned" })));
+
+  const visits = await request("GET", "/home-care/partner/bookings", undefined, nurseToken);
+  assert.equal(visits.body.bookings.length, 1);
+  assert.ok(visits.body.bookings[0].patientMobile);
+  // Too early to mark done (3 hours ahead).
+  assert.equal((await request("PATCH", `/home-care/partner/bookings/${id}/complete`, undefined, nurseToken)).status, 409);
+  await mongoose.connection.collection("homecarebookings").updateOne(
+    { _id: new mongoose.Types.ObjectId(id) }, { $set: { scheduledAt: new Date(Date.now() - 60_000) } },
+  );
+  assert.equal((await request("PATCH", `/home-care/partner/bookings/${id}/complete`, undefined, nurseToken)).status, 200);
+
+  const earnings = await request("GET", "/earnings/me?period=all", undefined, nurseToken);
+  assert.equal(earnings.status, 200, JSON.stringify(earnings.body));
+  assert.equal(earnings.body.summary.gross, nursing.price * 2);
+  assert.ok(earnings.body.balance.owed <= 0, "paid directly, so the partner owes the commission");
+
+  assert.equal((await request("PATCH", "/home-care/partner/availability", { isAvailable: false }, nurseToken)).body.profile.isAvailable, false);
+});
+
 test("health packages: the starter catalogue has eight packages", { skip }, async () => {
   const imported = await request("POST", "/admin/lab-tests/import-starter", {}, adminToken);
   assert.equal(imported.status, 200, JSON.stringify(imported.body));

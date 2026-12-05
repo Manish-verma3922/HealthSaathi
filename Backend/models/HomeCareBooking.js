@@ -25,6 +25,8 @@ const schema = new mongoose.Schema(
     scheduledAt: { type: Date, required: true },
     notes: { type: String, default: "", trim: true, maxlength: 500 },
     status: { type: String, enum: HOME_CARE_STATUSES, default: "requested", index: true },
+    // The registered home care partner doing the visit (null when the admin types a caregiver by hand).
+    provider: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null, index: true },
     caregiver: {
       name: { type: String, trim: true, maxlength: 120 },
       phone: { type: String, trim: true, maxlength: 20 },
@@ -33,6 +35,7 @@ const schema = new mongoose.Schema(
     // Paid to the caregiver in cash or UPI after the visit.
     paymentMethod: { type: String, enum: ["cod"], default: "cod" },
     cancelledBy: { type: String, enum: ["patient", "admin", ""], default: "" },
+    completedAt: Date,
   },
   { timestamps: true },
 );

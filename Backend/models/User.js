@@ -17,7 +17,7 @@ const userSchema = new mongoose.Schema(
     role: {
       type: String,
       // "admin" is never accepted at registration; create admins with npm run create-admin.
-      enum: ["patient", "doctor", "medical_store", "delivery_boy", "lab_partner", "ambulance_provider", "admin"],
+      enum: ["patient", "doctor", "medical_store", "delivery_boy", "lab_partner", "ambulance_provider", "home_care_provider", "admin"],
       required: true,
     },
     // The single owner admin. Only the owner can create, block or re-key other admins.

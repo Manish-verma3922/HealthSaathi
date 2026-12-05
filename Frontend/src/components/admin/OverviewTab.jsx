@@ -1,5 +1,5 @@
 import { useAdminData } from "./adminData";
-import { Ambulance, Ban, Bike, CalendarDays, CheckCircle2, Clock, Map, PartyPopper, Microscope, Pill, Siren, Stethoscope, Truck, Users } from "lucide-react";
+import { Ambulance, Ban, Bike, CalendarDays, CheckCircle2, Clock, HeartHandshake, Map, PartyPopper, Microscope, Pill, Siren, Stethoscope, Truck, Users } from "lucide-react";
 import LoadingSkeleton from "../ui/LoadingSkeleton.jsx";
 
 // Label and icon on top, big number below: stays readable even in narrow columns.
@@ -51,7 +51,7 @@ const OverviewTab = ({ token, openTab }) => {
   const activeOrders = ["requested", "accepted", "assigned", "picked_up"].reduce((total, status) => total + (data.orders[status] ?? 0), 0);
 
   const pending = data.pending;
-  const waiting = { stores: pending.stores, doctors: pending.doctors, riders: pending.riders, labs: pending.labs, ambulance: (pending.ambulances ?? 0) + (pending.ambulanceProviders ?? 0) };
+  const waiting = { stores: pending.stores, doctors: pending.doctors, riders: pending.riders, labs: pending.labs, ambulance: (pending.ambulances ?? 0) + (pending.ambulanceProviders ?? 0), "home-care": pending.homeCareProviders };
   const totalWaiting = Object.values(waiting).reduce((sum, count) => sum + (count ?? 0), 0);
   const firstWaiting = Object.keys(waiting).find((id) => waiting[id] > 0) ?? "stores";
 
@@ -66,6 +66,8 @@ const OverviewTab = ({ token, openTab }) => {
           <Stat icon={Bike} label="Delivery partners" value={data.pending.riders} tone="amber" onClick={() => openTab("riders")} />
           <Stat icon={Microscope} label="Diagnostic labs" value={data.pending.labs} tone="amber" onClick={() => openTab("labs")} />
           <Stat icon={Ambulance} label="Ambulances" value={(data.pending.ambulances ?? 0) + (data.pending.ambulanceProviders ?? 0)} tone="amber" onClick={() => openTab("ambulance")} />
+          <Stat icon={HeartHandshake} label="Home care partners" value={data.pending.homeCareProviders ?? 0} tone="amber" onClick={() => openTab("home-care")} />
+          <Stat icon={HeartHandshake} label="New home care requests" value={data.pending.homeCareRequests ?? 0} tone="amber" onClick={() => openTab("home-care")} />
         </div>
       </section>
       {data.ambulance && (

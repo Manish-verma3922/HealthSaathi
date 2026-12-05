@@ -1,4 +1,4 @@
-import { ArrowRight, Bike, FlaskConical, Siren, Stethoscope, Store } from "lucide-react";
+import { ArrowRight, Bike, FlaskConical, HeartHandshake, Siren, Stethoscope, Store } from "lucide-react";
 import { Link } from "react-router-dom";
 import Reveal from "./Reveal";
 
@@ -8,9 +8,10 @@ const partners = [
   { title: "Diagnostic labs", text: "Set your test prices, take home-collection bookings and upload verified reports.", icon: FlaskConical },
   { title: "Ambulance providers", text: "Get the nearest requests for your verified ambulances, at fixed fares.", icon: Siren },
   { title: "Delivery partners", text: "Pick up orders near you and earn for every completed delivery.", icon: Bike },
+  { title: "Nurses & home care", text: "Take home nursing, physiotherapy and elder care visits near you.", icon: HeartHandshake },
 ];
 
-// Invites doctors, pharmacies, labs, ambulance providers and riders to join.
+// Invites doctors, pharmacies, labs, ambulance providers, riders and home care partners to join.
 const PartnerCta = () => (
   <section className="bg-white pb-16 sm:pb-24">
     <Reveal className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -21,7 +22,7 @@ const PartnerCta = () => (
         <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
           <div>
             <p className="inline-flex rounded-full bg-white/15 px-3.5 py-1 text-xs font-bold uppercase tracking-[0.16em] text-cyan-100 ring-1 ring-white/20">Partner with Health Saathi</p>
-            <h2 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-5xl">Grow your practice, pharmacy, lab or ambulance service with us</h2>
+            <h2 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-5xl">Grow your practice, pharmacy, lab, ambulance or home care service with us</h2>
             <p className="mt-5 text-base leading-7 text-blue-100">
               Transparent commission, regular payouts and one dashboard for appointments, orders, bookings, trips and earnings.
             </p>

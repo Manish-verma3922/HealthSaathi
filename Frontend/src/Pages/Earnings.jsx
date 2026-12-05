@@ -10,7 +10,7 @@ import PageHeader from "../components/PageHeader";
 import { Wallet as HeaderIcon } from "lucide-react";
 import LoadingSkeleton from "../components/ui/LoadingSkeleton.jsx";
 
-const PARTNER_ROLES = ["doctor", "medical_store", "delivery_boy", "lab_partner", "ambulance_provider"];
+const PARTNER_ROLES = ["doctor", "medical_store", "delivery_boy", "lab_partner", "ambulance_provider", "home_care_provider"];
 const formatDate = (value) => new Date(value).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 
 const Stat = ({ icon: Icon, label, value, hint, tone = "blue" }) => (
@@ -31,6 +31,7 @@ const explainer = (role, rates) => ({
   delivery_boy: `You earn ${formatMoney(rates.riderPayPerDelivery)} for every completed delivery. Cash you collect on delivery is handed over to Health Saathi.`,
   lab_partner: `You keep ${100 - rates.labCommissionPercent}% of each booking once its report is released. Online payments are collected by Health Saathi and paid out to you; for cash you collect, only the ${rates.labCommissionPercent}% commission is settled.`,
   ambulance_provider: `You keep ${100 - rates.ambulanceCommissionPercent}% of each trip's fixed fare. Fares paid online are paid out to you; for cash fares, only the ${rates.ambulanceCommissionPercent}% commission is settled.`,
+  home_care_provider: `You keep ${100 - (rates.homeCareCommissionPercent ?? 0)}% of every completed home visit. Patients pay you directly after the visit, so only the ${rates.homeCareCommissionPercent ?? 0}% commission is settled with Health Saathi.`,
 }[role]);
 
 const commissionFor = (role, rates) => ({
@@ -38,6 +39,7 @@ const commissionFor = (role, rates) => ({
   medical_store: [rates.storeCommissionPercent, "order"],
   lab_partner: [rates.labCommissionPercent, "booking"],
   ambulance_provider: [rates.ambulanceCommissionPercent, "trip"],
+  home_care_provider: [rates.homeCareCommissionPercent, "visit"],
 }[role] ?? [0, "item"]);
 
 // Summary cards, line items and payouts for one partner.

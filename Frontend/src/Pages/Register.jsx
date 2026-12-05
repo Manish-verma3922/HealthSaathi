@@ -7,7 +7,15 @@ import OtpVerifier from "../components/account/OtpVerifier";
 import { api } from "../api/client";
 import { readFileForUpload } from "../utils/readFileForUpload";
 
-const PARTNER_ROLES = ["doctor", "medical_store", "delivery_boy", "lab_partner", "ambulance_provider"];
+const PARTNER_ROLES = ["doctor", "medical_store", "delivery_boy", "lab_partner", "ambulance_provider", "home_care_provider"];
+
+const HOME_CARE_CATEGORIES = [
+  ["nursing", "Nursing (injections, dressing, IV, catheter)"],
+  ["physiotherapy", "Physiotherapy"],
+  ["elder_care", "Elder care / attendant"],
+  ["mother_baby", "Mother & baby care"],
+  ["other", "Other home services"],
+];
 
 const Register = () => {
   const navigate = useNavigate();
@@ -16,7 +24,7 @@ const Register = () => {
   // The Partners page links here with ?role=doctor (or medical_store / delivery_boy).
   const [role, setRole] = useState(() => {
     const requested = searchParams.get("role");
-    return ["patient", "doctor", "medical_store", "delivery_boy", "lab_partner", "ambulance_provider"].includes(requested) ? requested : "";
+    return ["patient", ...PARTNER_ROLES].includes(requested) ? requested : "";
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   // Refer & earn: /register?ref=ASHA4821 fills in a friend's code.
@@ -62,6 +70,11 @@ const Register = () => {
     // Ambulance Provider
     providerName: "",
     providerType: "",
+
+    // Home Care Partner
+    careQualification: "",
+    careExperience: "",
+    careCategories: [],
 
     // Delivery Boy
     drivingLicenseNumber: "",
@@ -126,6 +139,12 @@ const Register = () => {
       description: "Register your private ambulances and receive nearby requests.",
       icon: "🚑",
     },
+    {
+      value: "home_care_provider",
+      title: "Home Care Partner",
+      description: "Nurse, physiotherapist, caregiver or home care agency.",
+      icon: "🩺",
+    },
   ];
 
   const handleChange = (e) => {
@@ -138,6 +157,16 @@ const Register = () => {
       [name]: value,
     }));
     if (name === "email") setEmailProof("");
+  };
+
+  const toggleCareCategory = (value) => {
+    setFormError("");
+    setFormData((prev) => ({
+      ...prev,
+      careCategories: prev.careCategories.includes(value)
+        ? prev.careCategories.filter((item) => item !== value)
+        : [...prev.careCategories, value],
+    }));
   };
 
   const handlePhotoChange = async (event) => {
@@ -173,6 +202,12 @@ const Register = () => {
 
     if (!acceptedTerms) {
       setFormError("Please accept the Terms of Service and Privacy Policy to continue.");
+      setFormNotice("");
+      return;
+    }
+
+    if (role === "home_care_provider" && formData.careCategories.length === 0) {
+      setFormError("Choose at least one kind of home visit you can do.");
       setFormNotice("");
       return;
     }
@@ -236,6 +271,15 @@ const Register = () => {
         "state",
         "pincode",
       ],
+      home_care_provider: [
+        "providerName",
+        "providerType",
+        "registrationNumber",
+        "address",
+        "city",
+        "state",
+        "pincode",
+      ],
       delivery_boy: [
         "dateOfBirth",
         "gender",
@@ -253,6 +297,11 @@ const Register = () => {
     );
     for (const field of ["experience", "consultationFee"]) {
       if (profile[field] !== undefined) profile[field] = Number(profile[field]);
+    }
+    if (role === "home_care_provider") {
+      profile.qualification = formData.careQualification;
+      profile.experience = Number(formData.careExperience) || 0;
+      profile.categories = formData.careCategories;
     }
 
     setFormError("");
@@ -317,6 +366,16 @@ const Register = () => {
       drivingLicenseNumber: "",
       vehicleType: "",
       vehicleNumber: "",
+      labName: "",
+      labLicenseNumber: "",
+      nablNumber: "",
+      pathologistName: "",
+      labAddress: "",
+      providerName: "",
+      providerType: "",
+      careQualification: "",
+      careExperience: "",
+      careCategories: [],
     });
 
     setFormNotice("");
@@ -918,6 +977,119 @@ const Register = () => {
 
                 <DocumentUpload
                   label="Ambulance / Agency Registration Certificate"
+                  file={licenseFile}
+                  onChange={setLicenseFile}
+                />
+              </div>
+            )}
+
+            {/* ================= HOME CARE PARTNER ================= */}
+
+            {role === "home_care_provider" && (
+              <div className="mt-10">
+                <h2 className="text-xl font-semibold text-slate-900">
+                  Home Care Partner Information
+                </h2>
+                <p className="mt-1 text-sm text-slate-600">
+                  Our team checks your certificate and then assigns home visits near you. You see each visit,
+                  the patient's address and phone in your Home Care dashboard.
+                </p>
+
+                <div className="mt-5 grid gap-5 md:grid-cols-2">
+                  <InputField
+                    label="Your Name / Agency Name"
+                    name="providerName"
+                    value={formData.providerName}
+                    onChange={handleChange}
+                    placeholder="e.g. Rekha Singh or Seva Home Nursing"
+                    required
+                  />
+
+                  <div>
+                    <label className="mb-2 block text-sm font-medium text-slate-700">
+                      Partner Type
+                    </label>
+                    <select
+                      name="providerType"
+                      value={formData.providerType}
+                      onChange={handleChange}
+                      required
+                      className="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    >
+                      <option value="">Select partner type</option>
+                      <option value="individual">Individual (nurse / physio / caregiver)</option>
+                      <option value="agency">Home care agency</option>
+                    </select>
+                  </div>
+
+                  <InputField
+                    label="Qualification"
+                    name="careQualification"
+                    value={formData.careQualification}
+                    onChange={handleChange}
+                    placeholder="e.g. GNM, ANM, B.Sc Nursing, BPT"
+                    required
+                  />
+
+                  <InputField
+                    label="Experience (Years)"
+                    name="careExperience"
+                    value={formData.careExperience}
+                    onChange={handleChange}
+                    placeholder="Years of experience"
+                    required
+                  />
+
+                  <InputField
+                    label="Council / Agency Registration Number"
+                    name="registrationNumber"
+                    value={formData.registrationNumber}
+                    onChange={handleChange}
+                    placeholder="Nursing / physiotherapy council number (if any)"
+                  />
+
+                  <div>
+                    <label className="mb-2 block text-sm font-medium text-slate-700">
+                      Address
+                    </label>
+                    <textarea
+                      name="address"
+                      value={formData.address}
+                      onChange={handleChange}
+                      placeholder="Where you live or your agency office"
+                      rows="3"
+                      required
+                      className="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    />
+                  </div>
+
+                  <LocationFields
+                    formData={formData}
+                    handleChange={handleChange}
+                  />
+
+                  <fieldset className="md:col-span-2">
+                    <legend className="mb-2 block text-sm font-medium text-slate-700">
+                      Services You Provide
+                    </legend>
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      {HOME_CARE_CATEGORIES.map(([value, label]) => (
+                        <label key={value} className="flex items-center gap-3 rounded-xl border border-slate-200 px-4 py-3 text-sm text-slate-700">
+                          <input
+                            type="checkbox"
+                            checked={formData.careCategories.includes(value)}
+                            onChange={() => toggleCareCategory(value)}
+                            className="h-4 w-4 accent-blue-600"
+                          />
+                          {label}
+                        </label>
+                      ))}
+                    </div>
+                  </fieldset>
+                </div>
+
+                <DocumentUpload
+                  label="Nursing / Physiotherapy Council Certificate or Agency Registration"
                   file={licenseFile}
                   onChange={setLicenseFile}
                 />

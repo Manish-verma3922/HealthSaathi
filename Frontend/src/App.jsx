@@ -17,6 +17,7 @@ const Vaccinations = lazy(() => import("./Pages/Vaccinations.jsx"));
 const WalletPage = lazy(() => import("./Pages/Wallet.jsx"));
 const RxRequests = lazy(() => import("./Pages/RxRequests.jsx"));
 const HomeCare = lazy(() => import("./Pages/HomeCare.jsx"));
+const HomeCarePartner = lazy(() => import("./Pages/HomeCarePartner.jsx"));
 const Register = lazy(() => import("./Pages/Register.jsx"));
 const Doctors = lazy(() => import("./Pages/Doctors.jsx"));
 const Medicines = lazy(() => import("./Pages/Medicines.jsx"));
@@ -145,6 +146,7 @@ const App = () => (
               <Route path="/wallet" element={<WalletPage />} />
               <Route path="/rx-requests" element={<RxRequests />} />
               <Route path="/home-care" element={<HomeCare />} />
+              <Route path="/home-care/partner" element={<HomeCarePartner />} />
               <Route path="/earnings" element={<Earnings />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
