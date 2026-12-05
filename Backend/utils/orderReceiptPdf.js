@@ -10,9 +10,9 @@ const MUTED = "#475569";
 const LINE = "#cbd5e1";
 
 // The built-in PDF fonts cover Latin text only.
-const clean = (value) => String(value ?? "").replace(/₹/g, "Rs. ").replace(/[^\x20-\x7E\xA0-\xFF\n]/g, "").trim();
-const rupees = (value) => `Rs. ${Number(value ?? 0).toFixed(2)}`;
-const formatDate = (value) => new Date(value).toLocaleString("en-IN", {
+export const clean = (value) => String(value ?? "").replace(/₹/g, "Rs. ").replace(/[^\x20-\x7E\xA0-\xFF\n]/g, "").trim();
+export const rupees = (value) => `Rs. ${Number(value ?? 0).toFixed(2)}`;
+export const formatDate = (value) => new Date(value).toLocaleString("en-IN", {
   timeZone: "Asia/Kolkata", day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit",
 });
 

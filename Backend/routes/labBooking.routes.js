@@ -10,6 +10,7 @@ import {
   setReportSharing,
   verifyLabPayment,
 } from "../controllers/labBooking.controller.js";
+import { downloadLabReceipt } from "../controllers/receipt.controller.js";
 import { requireAuth, requireRole } from "../middleware/auth.js";
 
 const router = express.Router();
@@ -21,6 +22,7 @@ router.use(requireAuth, requireRole("patient"));
 router.post("/", createLabBooking);
 router.get("/", listMyLabBookings);
 router.get("/:bookingId", getMyLabBooking);
+router.get("/:bookingId/receipt", downloadLabReceipt);
 router.post("/:bookingId/cancel", cancelMyLabBooking);
 router.patch("/:bookingId/sharing", setReportSharing);
 router.post("/:bookingId/payment", resumeLabPayment);

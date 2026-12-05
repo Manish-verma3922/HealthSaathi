@@ -609,3 +609,49 @@ test("ABHA: patients save their ABHA and their doctor sees it", { skip }, async 
   assert.equal((await request("PUT", "/abha", { abhaNumber: "" }, token)).body.abhaNumber, "");
   assert.equal((await request("GET", "/abha", undefined, storeToken)).status, 403);
 });
+
+test("receipts: patients download PDF receipts for lab tests, consultations and home care", { skip }, async () => {
+  const { token, user } = await newPatient();
+  const other = await newPatient();
+  const patient = new mongoose.Types.ObjectId(user._id);
+  const pdf = async (path, auth = token) => {
+    const response = await fetch(`${baseUrl}${path}`, { headers: { Authorization: `Bearer ${auth}` } });
+    const bytes = Buffer.from(await response.arrayBuffer());
+    return { status: response.status, type: response.headers.get("content-type"), isPdf: bytes.subarray(0, 5).toString() === "%PDF-" };
+  };
+  const db = mongoose.connection;
+
+  // Lab: a cash booking has a receipt once the sample is taken.
+  const { insertedId: labId } = await db.collection("labpartnerprofiles").insertOne({ user: new mongoose.Types.ObjectId(), labName: "Receipt Lab", labAddress: "Civil Lines", city: "Gorakhpur", labLicenseNumber: "RL-1" });
+  const lab = {
+    patient, lab: labId, items: [{ name: "CBC", price: 300 }], collectionType: "home", collectionCharge: 50, testsTotal: 300, total: 350,
+    scheduledAt: new Date(), paymentMethod: "cod", paymentStatus: "unpaid", status: "confirmed", createdAt: new Date(),
+  };
+  const { insertedId: labBooking } = await db.collection("labbookings").insertOne(lab);
+  assert.equal((await pdf(`/lab-bookings/${labBooking}/receipt`)).status, 409, "not paid yet");
+  await db.collection("labbookings").updateOne({ _id: labBooking }, { $set: { status: "report_ready" } });
+  const labReceipt = await pdf(`/lab-bookings/${labBooking}/receipt`);
+  assert.equal(labReceipt.status, 200);
+  assert.equal(labReceipt.type, "application/pdf");
+  assert.ok(labReceipt.isPdf);
+  assert.equal((await pdf(`/lab-bookings/${labBooking}/receipt`, other.token)).status, 404, "someone else's booking");
+
+  // Consultation: paid online gives a receipt at once; paid at the clinic, after the visit.
+  const { insertedId: doctorId } = await db.collection("doctorprofiles").insertOne({ name: "Dr. Receipt", registrationNumber: "RCPT-1", specialization: "General Physician", qualification: "MBBS" });
+  const visit = { patient, doctor: doctorId, scheduledAt: new Date(), consultationMode: "online", fee: 400, createdAt: new Date() };
+  const { insertedId: online } = await db.collection("appointments").insertOne({ ...visit, paymentMethod: "online", paymentStatus: "paid", status: "confirmed" });
+  assert.ok((await pdf(`/appointments/${online}/receipt`)).isPdf);
+  const { insertedId: direct } = await db.collection("appointments").insertOne({ ...visit, scheduledAt: new Date(Date.now() + 3600_000), paymentMethod: "direct", paymentStatus: "unpaid", status: "confirmed" });
+  assert.equal((await pdf(`/appointments/${direct}/receipt`)).status, 409);
+  await db.collection("appointments").updateOne({ _id: direct }, { $set: { status: "completed" } });
+  assert.equal((await pdf(`/appointments/${direct}/receipt`)).status, 200);
+
+  // Home care: paid in cash at the visit, so the receipt comes after it.
+  const { insertedId: care } = await db.collection("homecarebookings").insertOne({
+    patient, serviceName: "Nursing visit", unitPrice: 600, sessions: 2, total: 1200, address: "12 Test Street", status: "assigned", createdAt: new Date(),
+  });
+  assert.equal((await pdf(`/home-care/bookings/${care}/receipt`)).status, 409);
+  await db.collection("homecarebookings").updateOne({ _id: care }, { $set: { status: "completed", completedAt: new Date() } });
+  assert.ok((await pdf(`/home-care/bookings/${care}/receipt`)).isPdf);
+  assert.equal((await pdf("/home-care/bookings/not-an-id/receipt")).status, 400);
+});

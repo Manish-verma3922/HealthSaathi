@@ -7,6 +7,8 @@ import SignInRequired from "../components/account/SignInRequired";
 import StatusBadge from "../components/account/StatusBadge";
 import PrescriptionCard from "../components/prescription/PrescriptionCard";
 import ReviewForm from "../components/reviews/ReviewForm";
+import ReceiptButton from "../components/receipts/ReceiptButton";
+import { appointmentHasReceipt } from "../utils/receipts";
 import { useAuth } from "../context/useAuth";
 import { api } from "../api/client";
 import { resumeAppointmentPayment } from "../utils/razorpayCheckout";
@@ -271,6 +273,9 @@ const MyAppointments = () => {
                               >
                                 {isBusy && appointment.status !== "payment_pending" ? "Cancelling..." : "Cancel"}
                               </button>
+                            )}
+                            {appointmentHasReceipt(appointment) && (
+                              <ReceiptButton path={`/appointments/${appointment._id}/receipt`} token={token} onError={setError} />
                             )}
                           </div>
                         </div>

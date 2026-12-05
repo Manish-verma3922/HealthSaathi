@@ -14,6 +14,8 @@ import { confirmDialog } from "../components/ui/dialog.js";
 import LoadingSkeleton from "../components/ui/LoadingSkeleton.jsx";
 import ShareFileButton from "../components/share/ShareFileButton";
 import ReviewForm from "../components/reviews/ReviewForm";
+import ReceiptButton from "../components/receipts/ReceiptButton";
+import { labHasReceipt } from "../utils/receipts";
 
 const STEPS = ["pending", "confirmed", "sample_collected", "report_ready", "completed"];
 const CANCELLABLE = ["payment_pending", "pending", "confirmed", "rescheduled", "collector_assigned", "sample_rejected"];
@@ -53,6 +55,9 @@ const BookingDetails = ({ bookingId, token }) => {
           {" · "}{booking.paymentMethod === "online" ? `Online (${booking.paymentStatus.replace("_", " ")})` : "Pay at collection"}
         </p>
         {booking.reason && ["rejected", "sample_rejected", "cancelled"].includes(booking.status) && <p className="mt-2 text-sm text-red-700">{booking.reason}</p>}
+        {labHasReceipt(booking) && (
+          <ReceiptButton path={`/lab-bookings/${booking._id}/receipt`} token={token} onError={setNotice} className="mt-3" />
+        )}
       </section>
 
       {reached >= 0 && (

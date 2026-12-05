@@ -10,6 +10,8 @@ import { useLocation } from "../context/useLocation";
 import { api } from "../api/client";
 import StarRating from "../components/reviews/StarRating";
 import ReviewForm from "../components/reviews/ReviewForm";
+import ReceiptButton from "../components/receipts/ReceiptButton";
+import { homeCareHasReceipt } from "../utils/receipts";
 
 const CATEGORY = {
   nursing: ["Nursing", Stethoscope],
@@ -162,9 +164,10 @@ const HomeCare = () => {
                       {booking.caregiver?.name && <p className="mt-1 flex items-center gap-1.5 text-sm text-emerald-800"><Phone size={14} /> {booking.caregiver.name} · <a href={`tel:${booking.caregiver.phone}`} className="font-semibold underline">{booking.caregiver.phone}</a></p>}
                       {booking.status === "completed" && <ReviewForm targetType="home_care" target={booking.service} token={token} compact title={`How was your ${booking.serviceName}?`} />}
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${className}`}>{label}</span>
                       {["requested", "confirmed", "assigned"].includes(booking.status) && <button type="button" onClick={() => cancel(booking)} className="text-sm font-semibold text-red-700">Cancel</button>}
+                      {homeCareHasReceipt(booking) && <ReceiptButton path={`/home-care/bookings/${booking._id}/receipt`} token={token} onError={(error) => setNotice({ error, message: "" })} />}
                     </div>
                   </li>
                 );
