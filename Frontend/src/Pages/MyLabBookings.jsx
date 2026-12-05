@@ -12,6 +12,8 @@ import { resumeLabPayment } from "../utils/razorpayCheckout";
 import { api } from "../api/client";
 import { confirmDialog } from "../components/ui/dialog.js";
 import LoadingSkeleton from "../components/ui/LoadingSkeleton.jsx";
+import ShareFileButton from "../components/share/ShareFileButton";
+import ReviewForm from "../components/reviews/ReviewForm";
 
 const STEPS = ["pending", "confirmed", "sample_collected", "report_ready", "completed"];
 const CANCELLABLE = ["payment_pending", "pending", "confirmed", "rescheduled", "collector_assigned", "sample_rejected"];
@@ -75,6 +77,17 @@ const BookingDetails = ({ bookingId, token }) => {
           <button type="button" onClick={() => openProtectedFile(`/lab-bookings/${booking._id}/report`, token).catch((openError) => setNotice(openError.message))} className="mt-3 inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white">
             <Download size={16} /> Download report (PDF)
           </button>
+          <ShareFileButton
+            path={`/lab-bookings/${booking._id}/report`}
+            token={token}
+            fileName={`lab-report-${booking._id.slice(-6)}`}
+            title="Lab report"
+            text={`Lab report of ${booking.patientName} from ${booking.lab?.labName ?? "the lab"} (Health Saathi)`}
+            className="ml-2 mt-3"
+          />
+          {booking.lab?._id && (
+            <ReviewForm targetType="lab" target={booking.lab._id} token={token} title={`How was ${booking.lab.labName}?`} />
+          )}
         </section>
       )}
 

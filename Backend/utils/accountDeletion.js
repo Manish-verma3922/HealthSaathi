@@ -26,6 +26,10 @@ import AmbulanceProviderProfile from "../models/AmbulanceProviderProfile.js";
 import HomeCareProviderProfile from "../models/HomeCareProviderProfile.js";
 import HomeCareBooking from "../models/HomeCareBooking.js";
 import LicenseDocument from "../models/LicenseDocument.js";
+import BloodDonor from "../models/BloodDonor.js";
+import BloodRequest from "../models/BloodRequest.js";
+import RepeatOrder from "../models/RepeatOrder.js";
+import CarePlanEnrollment from "../models/CarePlanEnrollment.js";
 import AiChatSession from "../ai-assistant/models/AiChatSession.js";
 import { riderCashFor } from "./riderCash.js";
 import { revokeAllSessions } from "./sessions.js";
@@ -114,6 +118,11 @@ export const deleteAccountData = async (userId) => {
     PushSubscription.deleteMany({ user: id }),
     MobilePushToken.deleteMany({ user: id }),
     AiChatSession.deleteMany({ user: id }),
+    BloodDonor.deleteMany({ user: id }),
+    RepeatOrder.deleteMany({ user: id }),
+    BloodRequest.updateMany({ requester: id }, { $set: { status: "cancelled", patientName: "Deleted user", contactPhone: "-", note: "" } }),
+    BloodRequest.updateMany({ "responses.donor": id }, { $pull: { responses: { donor: id } } }),
+    CarePlanEnrollment.updateMany({ user: id, status: "requested" }, { $set: { status: "cancelled" } }),
     revokeAllSessions(id),
     // Partners disappear from every list patients see.
     DoctorProfile.updateMany({ user: id }, { $set: { isListed: false, name: "Deleted doctor", profileImage: "", about: "" } }),

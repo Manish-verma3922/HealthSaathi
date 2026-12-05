@@ -1,5 +1,28 @@
 // Health Saathi service worker: shows push notifications (reminders, order and
 // consultation updates) even when the site is closed, and opens the right page on click.
+// It also lets the site be installed as an app and shows a friendly page when offline.
+const OFFLINE_CACHE = "hs-offline-v1";
+const OFFLINE_URL = "/offline.html";
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(caches.open(OFFLINE_CACHE).then((cache) => cache.addAll([OFFLINE_URL, "/icons/icon-192.png"])));
+  self.skipWaiting();
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil((async () => {
+    const names = await caches.keys();
+    await Promise.all(names.filter((name) => name.startsWith("hs-offline-") && name !== OFFLINE_CACHE).map((name) => caches.delete(name)));
+    await self.clients.claim();
+  })());
+});
+
+// Pages always come from the network (so nobody sees an old version); only when there is
+// no connection at all is the offline page shown.
+self.addEventListener("fetch", (event) => {
+  if (event.request.mode !== "navigate") return;
+  event.respondWith(fetch(event.request).catch(async () => (await caches.match(OFFLINE_URL)) ?? Response.error()));
+});
 self.addEventListener("push", (event) => {
   let data;
   try {
@@ -9,8 +32,8 @@ self.addEventListener("push", (event) => {
   }
   event.waitUntil(self.registration.showNotification(data.title || "Health Saathi", {
     body: data.body || "",
-    icon: "/favicon.svg",
-    badge: "/favicon.svg",
+    icon: "/icons/icon-192.png",
+    badge: "/icons/badge-96.png",
     data: { link: data.link || "/" },
     tag: data.link || undefined,
   }));

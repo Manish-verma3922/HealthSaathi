@@ -20,6 +20,9 @@ import { sendMedicineReminders } from "./utils/medicineReminders.js";
 import { sendExpiryAlerts } from "./utils/expiryAlerts.js";
 import { sendVaccinationReminders } from "./utils/vaccinations.js";
 import { sendDailySummary } from "./utils/dailySummary.js";
+import { sendRepeatOrderReminders } from "./utils/repeatOrders.js";
+import { expireBloodRequests } from "./controllers/blood.controller.js";
+import { sweepCarePlans } from "./controllers/carePlan.controller.js";
 import { backfillCompositionKeys } from "./utils/generics.js";
 
 const validateEnvironment = () => {
@@ -85,13 +88,17 @@ const startServer = async () => {
   }, 5_000);
   ambulanceTimer.unref();
 
-  // Hourly: expiring stock alerts for stores, children's vaccine reminders, and finding the
-  // salt of new listings so cheaper substitutes can be offered.
+  // Hourly: expiring stock alerts for stores, children's vaccine reminders, finding the
+  // salt of new listings so cheaper substitutes can be offered, monthly refill reminders,
+  // closing old blood requests, and care plan renewals.
   const hourlyJobs = () => {
     if (!isJobLeader()) return;
     sendExpiryAlerts().catch(jobFailed("Expiry alerts failed"));
     sendVaccinationReminders().catch(jobFailed("Vaccination reminders failed"));
     backfillCompositionKeys().catch(jobFailed("Medicine salt lookup failed"));
+    sendRepeatOrderReminders().catch(jobFailed("Monthly refill reminders failed"));
+    expireBloodRequests().catch(jobFailed("Blood request expiry failed"));
+    sweepCarePlans().catch(jobFailed("Care plan renewals failed"));
   };
   const hourlyTimer = setInterval(hourlyJobs, 60 * 60 * 1000);
   hourlyTimer.unref();

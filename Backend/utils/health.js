@@ -127,6 +127,8 @@ export const personDetails = async (user, member) => {
     gender: profile?.gender ?? null,
     mobile: account?.mobile ?? "",
     ...pickHealth(profile ?? {}),
+    abhaNumber: profile?.abhaNumber ?? "",
+    abhaAddress: profile?.abhaAddress ?? "",
     emergencyContact: profile?.emergencyContact ?? { name: "", phone: "", relation: "" },
   };
 };

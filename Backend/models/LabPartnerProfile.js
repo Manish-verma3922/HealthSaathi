@@ -38,6 +38,9 @@ const schema = new mongoose.Schema(
         end: { type: String, required: true },
       }],
     },
+    // Average patient rating and number of reviews (kept up to date by the review controller).
+    rating: { type: Number, min: 0, max: 5, default: 0 },
+    reviews: { type: Number, min: 0, default: 0 },
     isListed: { type: Boolean, default: false, index: true },
     verifiedAt: Date,
   },

@@ -48,6 +48,9 @@ const PatientHealthPanel = ({ appointmentId, token, onClose }) => {
           <>
             <p className="text-base font-bold text-slate-950">{person.fullName}</p>
             <p className="text-slate-600">{formatPersonLine(person)}</p>
+            {(person.abhaNumber || person.abhaAddress) && (
+              <p className="mt-1 text-xs text-slate-600">ABHA: <span className="font-mono font-semibold text-slate-800">{[person.abhaNumber, person.abhaAddress].filter(Boolean).join(" · ")}</span></p>
+            )}
             {person.allergies.length > 0 ? (
               <div className="mt-4 rounded-xl border border-red-200 bg-red-50/60 p-3">
                 <p className="flex items-center gap-1.5 font-bold text-red-800"><AlertTriangle size={16} /> Allergies</p>

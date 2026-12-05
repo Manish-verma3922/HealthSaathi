@@ -12,6 +12,7 @@ import { api } from "../api/client";
 import { openProtectedFile } from "../utils/openProtectedFile";
 import { readFileForUpload } from "../utils/readFileForUpload";
 import PageHeader from "../components/PageHeader";
+import AbhaCard from "../components/abha/AbhaCard";
 import { HeartPulse as HeaderIcon } from "lucide-react";
 import { confirmDialog } from "../components/ui/dialog.js";
 import LoadingSkeleton from "../components/ui/LoadingSkeleton.jsx";
@@ -281,6 +282,8 @@ const HealthRecords = () => {
               title="Health records"
               subtitle="Doctors you consult can see these details and reports during the consultation."
             />
+
+            <AbhaCard token={token} />
 
             <div role="tablist" aria-label="Family members" className="mt-6 flex gap-2 overflow-x-auto pb-1">
               {people.map((item) => (

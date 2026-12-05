@@ -43,6 +43,12 @@ import {
   adminUpdateBooking, adminUpdateService,
 } from "../controllers/homeCare.controller.js";
 
+import {
+  adminCreatePlan, adminImportStarterPlans, adminListEnrollments, adminListPlans, adminUpdateEnrollment, adminUpdatePlan,
+} from "../controllers/carePlan.controller.js";
+import { adminCreateHospital, adminDeleteHospital, adminListHospitals, adminUpdateHospital } from "../controllers/hospital.controller.js";
+import { adminListRequests as adminListBloodRequests } from "../controllers/blood.controller.js";
+
 const router = express.Router();
 router.use(requireAuth, requireRole("admin"));
 
@@ -94,6 +100,17 @@ router.get("/home-care/bookings", adminListBookings);
 router.patch("/home-care/bookings/:bookingId", adminUpdateBooking);
 router.get("/home-care/providers", adminListProviders);
 router.patch("/home-care/providers/:providerId/approval", adminSetProviderApproval);
+router.get("/care-plans", adminListPlans);
+router.post("/care-plans", adminCreatePlan);
+router.post("/care-plans/import-starter", adminImportStarterPlans);
+router.patch("/care-plans/:planId", adminUpdatePlan);
+router.get("/care-plan-enrollments", adminListEnrollments);
+router.patch("/care-plan-enrollments/:enrollmentId", adminUpdateEnrollment);
+router.get("/hospitals", adminListHospitals);
+router.post("/hospitals", adminCreateHospital);
+router.patch("/hospitals/:hospitalId", adminUpdateHospital);
+router.delete("/hospitals/:hospitalId", adminDeleteHospital);
+router.get("/blood-requests", adminListBloodRequests);
 
 router.get("/earnings", getPlatformEarnings);
 router.get("/earnings/:userId", getPartnerEarnings);

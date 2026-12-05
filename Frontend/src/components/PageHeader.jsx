@@ -6,6 +6,7 @@ const tones = {
   pink: { glow: "from-pink-600/50 via-fuchsia-600/35 to-indigo-600/40", icon: "from-pink-500 to-fuchsia-500", blobA: "bg-pink-500/40", blobB: "bg-indigo-400/30" },
   amber: { glow: "from-amber-500/50 via-orange-600/35 to-rose-600/35", icon: "from-amber-400 to-orange-500", blobA: "bg-amber-500/40", blobB: "bg-rose-400/30" },
   violet: { glow: "from-violet-600/55 via-indigo-600/40 to-slate-700/40", icon: "from-violet-500 to-indigo-500", blobA: "bg-violet-500/40", blobB: "bg-indigo-400/30" },
+  red: { glow: "from-red-600/55 via-rose-600/40 to-pink-600/30", icon: "from-red-500 to-rose-500", blobA: "bg-red-500/40", blobB: "bg-pink-400/30" },
 };
 
 const PageHeader = ({ eyebrow, title, subtitle, icon: Icon, actions, tone = "indigo", children, className = "", compact = false }) => {

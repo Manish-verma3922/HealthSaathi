@@ -1,0 +1,43 @@
+// Starter care plans an admin can add with one click (prices are a starting point; edit them).
+export const STARTER_CARE_PLANS = [
+  {
+    name: "Diabetes Care",
+    slug: "diabetes-care",
+    condition: "diabetes",
+    monthlyPrice: 499,
+    consultsPerMonth: 1,
+    medicineDiscountPercent: 10,
+    description: "For people with type 2 diabetes: regular check-ins with a doctor, sugar tests and diet advice to keep HbA1c in control.",
+    benefits: ["1 doctor consultation every month", "HbA1c test every 3 months", "Monthly fasting sugar test with home collection", "10% off diabetes medicines", "Diet chart and sugar log review"],
+  },
+  {
+    name: "Blood Pressure Care",
+    slug: "blood-pressure-care",
+    condition: "blood_pressure",
+    monthlyPrice: 399,
+    consultsPerMonth: 1,
+    medicineDiscountPercent: 10,
+    description: "For high blood pressure: a doctor reviews your home BP readings every month and adjusts medicines when needed.",
+    benefits: ["1 doctor consultation every month", "Kidney function & lipid test every 6 months", "10% off BP medicines", "BP log review by the doctor"],
+  },
+  {
+    name: "Heart Care",
+    slug: "heart-care",
+    condition: "heart",
+    monthlyPrice: 799,
+    consultsPerMonth: 1,
+    medicineDiscountPercent: 10,
+    description: "For people with heart disease or after a heart procedure: cardiologist follow-ups and regular tests.",
+    benefits: ["1 cardiologist consultation every month", "Lipid profile every 3 months", "ECG every 6 months", "10% off heart medicines"],
+  },
+  {
+    name: "Thyroid Care",
+    slug: "thyroid-care",
+    condition: "thyroid",
+    monthlyPrice: 299,
+    consultsPerMonth: 1,
+    medicineDiscountPercent: 10,
+    description: "Hypothyroid or hyperthyroid: thyroid tests and a doctor to fine-tune your dose.",
+    benefits: ["1 doctor consultation every 2 months", "Thyroid profile (T3, T4, TSH) every 3 months", "10% off thyroid medicines"],
+  },
+];

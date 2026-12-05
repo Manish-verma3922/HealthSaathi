@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../../context/useAuth";
+import InstallAppButton from "../pwa/InstallAppButton";
 
 const linkClass = "inline-block transition duration-300 hover:translate-x-1 hover:text-cyan-300";
 
@@ -16,6 +17,9 @@ const exploreLinks = [
   ["/lab-tests", "Lab tests"],
   ["/home-care", "Nursing & home care"],
   ["/ambulance", "Ambulance"],
+  ["/blood", "Blood donors"],
+  ["/care-plans", "Diabetes & BP care plans"],
+  ["/ayushman-hospitals", "Ayushman card hospitals"],
   ["/ai-assistant", "Health assistant"],
   ["/about", "About Health Saathi"],
 ];
@@ -77,6 +81,7 @@ const SiteFooter = () => {
           <MapPin size={15} className="mt-0.5 shrink-0" />
           Pilot area previews: Gorakhpur and Lucknow
         </p>
+        <InstallAppButton className="mt-5" />
       </div>
 
       <div>

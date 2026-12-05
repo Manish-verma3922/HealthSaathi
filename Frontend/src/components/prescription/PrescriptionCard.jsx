@@ -3,6 +3,7 @@ import { Download, FileText, ShoppingCart } from "lucide-react";
 import { Link } from "react-router-dom";
 import { openProtectedFile } from "../../utils/openProtectedFile";
 import { describeItem } from "./prescriptionText";
+import ShareFileButton from "../share/ShareFileButton";
 
 const formatDate = (value) =>
   new Date(value).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", year: "numeric" });
@@ -67,6 +68,16 @@ const PrescriptionCard = ({ appointment, token, orderLink }) => {
           </button>
         ) : (
           <span className="text-xs text-slate-500">The PDF copy is being prepared. Refresh in a moment.</span>
+        )}
+        {rx.file && orderLink && (
+          <ShareFileButton
+            path={`/prescriptions/${rx.file}/file`}
+            token={token}
+            fileName={`prescription-${formatDate(rx.issuedAt).replace(/\s+/g, "-")}`}
+            title="Prescription"
+            text="My prescription from Health Saathi"
+            className="py-2"
+          />
         )}
         {orderLink && items.length > 0 && (
           <Link

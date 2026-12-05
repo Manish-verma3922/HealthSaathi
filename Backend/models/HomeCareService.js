@@ -12,6 +12,9 @@ const schema = new mongoose.Schema(
     // Price per visit / session.
     price: { type: Number, required: true, min: 0, max: 100000 },
     durationMinutes: { type: Number, min: 15, max: 1440, default: 60 },
+    // Average patient rating and number of reviews (kept up to date by the review controller).
+    rating: { type: Number, min: 0, max: 5, default: 0 },
+    reviews: { type: Number, min: 0, default: 0 },
     isActive: { type: Boolean, default: true, index: true },
   },
   { timestamps: true },

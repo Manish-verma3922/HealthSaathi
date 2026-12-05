@@ -7,7 +7,7 @@ import DialogHost from "./components/ui/DialogHost.jsx";
 import { CartProvider } from "./context/CartContext.jsx";
 import { AuthProvider } from "./context/AuthContext.jsx";
 import { LocationProvider } from "./context/LocationContext.jsx";
-import { DEFAULT_TITLE, SITE_NAME, titleForPath } from "./hooks/useDocumentTitle";
+import { DEFAULT_TITLE, SITE_NAME, descriptionForPath, setMetaDescription, titleForPath } from "./hooks/useDocumentTitle";
 
 // Pages other than Home load on demand to keep the first download small.
 const Login = lazy(() => import("./Pages/Login.jsx"));
@@ -18,6 +18,9 @@ const WalletPage = lazy(() => import("./Pages/Wallet.jsx"));
 const RxRequests = lazy(() => import("./Pages/RxRequests.jsx"));
 const HomeCare = lazy(() => import("./Pages/HomeCare.jsx"));
 const HomeCarePartner = lazy(() => import("./Pages/HomeCarePartner.jsx"));
+const Blood = lazy(() => import("./Pages/Blood.jsx"));
+const CarePlans = lazy(() => import("./Pages/CarePlans.jsx"));
+const AyushmanHospitals = lazy(() => import("./Pages/AyushmanHospitals.jsx"));
 const Register = lazy(() => import("./Pages/Register.jsx"));
 const Doctors = lazy(() => import("./Pages/Doctors.jsx"));
 const Medicines = lazy(() => import("./Pages/Medicines.jsx"));
@@ -75,6 +78,7 @@ const PageTransition = ({ children }) => {
     const title = titleForPath(pathname);
     if (title === null) document.title = DEFAULT_TITLE;
     else if (title) document.title = `${title} · ${SITE_NAME}`;
+    setMetaDescription(descriptionForPath(pathname));
   }, [pathname]);
   if (pathname === "/") return children;
   return <div key={pathname} className="page-content animate-fade-in">{children}</div>;
@@ -147,6 +151,9 @@ const App = () => (
               <Route path="/rx-requests" element={<RxRequests />} />
               <Route path="/home-care" element={<HomeCare />} />
               <Route path="/home-care/partner" element={<HomeCarePartner />} />
+              <Route path="/blood" element={<Blood />} />
+              <Route path="/care-plans" element={<CarePlans />} />
+              <Route path="/ayushman-hospitals" element={<AyushmanHospitals />} />
               <Route path="/earnings" element={<Earnings />} />
               <Route path="*" element={<NotFound />} />
             </Routes>

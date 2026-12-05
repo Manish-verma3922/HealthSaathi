@@ -1,8 +1,9 @@
 import mongoose from "mongoose";
 
-export const REVIEW_TARGETS = ["doctor", "pharmacy", "medicine"];
+export const REVIEW_TARGETS = ["doctor", "pharmacy", "medicine", "lab", "home_care"];
 
-// A patient's rating of a doctor they consulted, or a pharmacy / medicine they received.
+// A patient's rating of a doctor they consulted, a pharmacy / medicine they received,
+// a lab that tested them, or a home care service they had at home.
 const schema = new mongoose.Schema(
   {
     author: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true, index: true },

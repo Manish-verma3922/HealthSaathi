@@ -5,8 +5,19 @@ import DoctorProfile from "../models/DoctorProfile.js";
 import Medicine from "../models/Medicine.js";
 import Order from "../models/Order.js";
 import Pharmacy from "../models/Pharmacy.js";
+import LabBooking from "../models/LabBooking.js";
+import LabPartnerProfile from "../models/LabPartnerProfile.js";
+import HomeCareBooking from "../models/HomeCareBooking.js";
+import HomeCareService from "../models/HomeCareService.js";
 
-const TARGET_MODELS = { doctor: DoctorProfile, pharmacy: Pharmacy, medicine: Medicine };
+const TARGET_MODELS = { doctor: DoctorProfile, pharmacy: Pharmacy, medicine: Medicine, lab: LabPartnerProfile, home_care: HomeCareService };
+const NOT_YET = {
+  doctor: "after a completed consultation",
+  pharmacy: "after an order is delivered",
+  medicine: "after it is delivered to you",
+  lab: "after your report is ready",
+  home_care: "after a completed home visit",
+};
 const PAGE_SIZE = 10;
 
 const readTarget = (source) => {
@@ -17,8 +28,15 @@ const readTarget = (source) => {
 };
 
 // Only verified customers may review: a completed consultation with the doctor,
-// or a delivered order from the pharmacy / containing the medicine.
+// a delivered order from the pharmacy / containing the medicine, a lab booking whose
+// report is out, or a completed home care visit.
 export const canReview = async (userId, { targetType, target }) => {
+  if (targetType === "lab") {
+    return Boolean(await LabBooking.exists({ patient: userId, lab: target, status: { $in: ["report_ready", "completed"] } }));
+  }
+  if (targetType === "home_care") {
+    return Boolean(await HomeCareBooking.exists({ patient: userId, service: target, status: "completed" }));
+  }
   if (targetType === "doctor") {
     return Boolean(await Appointment.exists({ patient: userId, doctor: target, status: "completed" }));
   }
@@ -50,7 +68,7 @@ const publicAuthor = (author) => {
 export const listReviews = async (req, res, next) => {
   try {
     const key = readTarget(req.query);
-    if (!key) return res.status(400).json({ message: "Choose a valid doctor, pharmacy or medicine." });
+    if (!key) return res.status(400).json({ message: "Choose what to review." });
     const page = Math.max(1, Math.min(50, Number.parseInt(req.query.page, 10) || 1));
     const filter = { ...key, isHidden: false };
     const [reviews, breakdown] = await Promise.all([
@@ -83,7 +101,7 @@ export const listReviews = async (req, res, next) => {
 export const getMyReview = async (req, res, next) => {
   try {
     const key = readTarget(req.query);
-    if (!key) return res.status(400).json({ message: "Choose a valid doctor, pharmacy or medicine." });
+    if (!key) return res.status(400).json({ message: "Choose what to review." });
     const [review, eligible] = await Promise.all([
       Review.findOne({ ...key, author: req.user._id }).select("rating comment isHidden createdAt updatedAt").lean(),
       canReview(req.user._id, key),
@@ -98,15 +116,15 @@ export const getMyReview = async (req, res, next) => {
 export const saveReview = async (req, res, next) => {
   try {
     const key = readTarget(req.body);
-    if (!key) return res.status(400).json({ message: "Choose a valid doctor, pharmacy or medicine." });
+    if (!key) return res.status(400).json({ message: "Choose what to review." });
     const rating = Number(req.body.rating);
     if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
       return res.status(400).json({ message: "Choose a rating from 1 to 5 stars." });
     }
     const comment = typeof req.body.comment === "string" ? req.body.comment.trim().slice(0, 1000) : "";
     if (!(await canReview(req.user._id, key))) {
-      const what = { doctor: "after a completed consultation", pharmacy: "after an order is delivered", medicine: "after it is delivered to you" }[key.targetType];
-      return res.status(403).json({ message: `You can review this ${key.targetType} only ${what}.` });
+      const name = key.targetType === "home_care" ? "home care service" : key.targetType;
+      return res.status(403).json({ message: `You can review this ${name} only ${NOT_YET[key.targetType]}.` });
     }
     const review = await Review.findOneAndUpdate(
       { ...key, author: req.user._id },

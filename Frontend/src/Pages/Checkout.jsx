@@ -475,6 +475,11 @@ const Checkout = () => {
       <Navbar />
       <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
         <PageHeader icon={ShoppingBag} tone="emerald" eyebrow="Medicines" title="Checkout" subtitle="Choose delivery, add your prescription if needed, and pay securely." />
+        {searchParams.get("missing") && (
+          <p role="status" className="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+            Not in stock at this pharmacy right now: <strong>{searchParams.get("missing")}</strong>. Search for them on the Medicines page after this order.
+          </p>
+        )}
         {body}
       </main>
     </div>

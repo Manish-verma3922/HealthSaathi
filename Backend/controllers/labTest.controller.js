@@ -7,7 +7,7 @@ import { distanceFrom, distanceInKm, getCoordinates } from "../utils/geo.js";
 import { findServiceArea, getActiveAreas, publicArea } from "../utils/serviceArea.js";
 
 const TEST_FIELDS = "name slug aliases category description sampleType fastingRequired fastingHours preparation reportTimeHours isPackage includes";
-const LAB_FIELDS = "labName labAddress city nablNumber latitude longitude homeCollection";
+const LAB_FIELDS = "labName labAddress city nablNumber latitude longitude homeCollection rating reviews";
 const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const queryText = (value) => (typeof value === "string" ? value.trim().slice(0, 80) : "");
 const slugify = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 80) || "test";
@@ -113,7 +113,7 @@ export const getLabTest = async (req, res, next) => {
         reportTimeHours: offering.reportTimeHours ?? test.reportTimeHours,
         homeCollection: Boolean(offering.homeCollection && lab.homeCollection?.isAvailable),
         distance: distanceFrom(coordinates || null, lab),
-        lab: { _id: lab._id, labName: lab.labName, labAddress: lab.labAddress, city: lab.city, isNabl: Boolean(lab.nablNumber) },
+        lab: { _id: lab._id, labName: lab.labName, labAddress: lab.labAddress, city: lab.city, isNabl: Boolean(lab.nablNumber), rating: lab.rating ?? 0, reviews: lab.reviews ?? 0 },
       };
     });
     const sortBy = req.query.sortBy === "distance" ? "distance" : "price";

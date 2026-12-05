@@ -22,7 +22,7 @@ import {
 import { LAB_REPORT_BUCKET } from "./labPartner.controller.js";
 
 const PUBLIC_FIELDS = "-payment.razorpayOrderId -payment.razorpayPaymentId -payment.refundId -report.fileId";
-const LAB_FIELDS = "labName labAddress city nablNumber pathologistName latitude longitude";
+const LAB_FIELDS = "labName labAddress city nablNumber pathologistName latitude longitude rating reviews";
 const CANCELLABLE = ["payment_pending", "pending", "confirmed", "rescheduled", "collector_assigned", "sample_rejected"];
 const text = (value, max) => (typeof value === "string" ? value.trim().slice(0, max) : "");
 

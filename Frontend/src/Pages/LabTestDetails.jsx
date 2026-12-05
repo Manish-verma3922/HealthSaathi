@@ -8,6 +8,7 @@ import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { api } from "../api/client";
 import { CATEGORY_LABELS, SAMPLE_LABELS, formatReportTime, rupees } from "../components/lab/labLabels";
 import LoadingSkeleton from "../components/ui/LoadingSkeleton.jsx";
+import StarRating from "../components/reviews/StarRating";
 
 const Fact = ({ icon: Icon, label, value }) => (
   <div className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-white p-4">
@@ -30,6 +31,7 @@ const LabOption = ({ option, testSlug }) => (
           </span>
         )}
       </p>
+      {option.lab.reviews > 0 && <StarRating value={option.lab.rating} count={option.lab.reviews} className="mt-1" />}
       <p className="mt-0.5 flex items-center gap-1 text-sm text-slate-600">
         <MapPin size={14} className="shrink-0" /> {option.lab.labAddress}, {option.lab.city}
         {option.distance !== null && <span className="text-slate-500"> · {option.distance} km</span>}

@@ -2,7 +2,7 @@ import { useState } from "react";
 import Navbar from "../components/Navbar";
 import { Link } from "react-router-dom";
 import {
-  Ambulance, BadgePercent, Bike, Bot, Bug, ClipboardList, FileSearch, FlaskConical, HeartHandshake, LayoutDashboard,
+  Ambulance, BadgePercent, Bike, Bot, Bug, Building2, ClipboardList, Droplet, FileSearch, FlaskConical, HeartHandshake, HeartPulse, LayoutDashboard,
   Map, MessageSquare, MessageSquareWarning, Microscope, Pill, ShieldCheck, Star, Stethoscope, UserCog, Users, Wallet,
 } from "lucide-react";
 import OverviewTab from "../components/admin/OverviewTab";
@@ -19,6 +19,9 @@ import ErrorsTab from "../components/admin/ErrorsTab";
 import ComplaintsTab from "../components/admin/ComplaintsTab";
 import CouponsTab from "../components/admin/CouponsTab";
 import HomeCareTab from "../components/admin/HomeCareTab";
+import CarePlansTab from "../components/admin/CarePlansTab";
+import HospitalsTab from "../components/admin/HospitalsTab";
+import BloodTab from "../components/admin/BloodTab";
 import AccessLogsTab from "../components/admin/AccessLogsTab";
 import AiLearningTab from "../ai-assistant/admin/AiLearningTab";
 import { DoctorsTab, OrdersTab, RidersTab, UsersTab } from "../components/admin/PeopleTabs";
@@ -44,6 +47,9 @@ const groups = [
     items: [
       ["orders", "Orders", ClipboardList, "Every medicine order and its status."],
       ["home-care", "Home care", HeartHandshake, "Home care requests and partners."],
+      ["care-plans", "Care plans", HeartPulse, "Diabetes / BP plans and who asked to join."],
+      ["blood", "Blood requests", Droplet, "Blood requests and donors."],
+      ["hospitals", "Hospitals", Building2, "Ayushman card hospitals shown to patients."],
       ["lab-tests", "Lab tests", FlaskConical, "The lab test and package catalogue."],
       ["areas", "Service areas", Map, "Where Health Saathi delivers."],
       ["complaints", "Complaints", MessageSquareWarning, "Patient complaints to resolve."],
@@ -102,6 +108,7 @@ const usePendingCounts = (token) => {
     riders: pending.riders,
     ambulance: (pending.ambulances ?? 0) + (pending.ambulanceProviders ?? 0),
     "home-care": (pending.homeCareProviders ?? 0) + (pending.homeCareRequests ?? 0),
+    "care-plans": pending.carePlanRequests,
   };
 };
 
@@ -202,6 +209,9 @@ const AdminWorkspace = ({ token, user }) => {
           {tab === "complaints" && <ComplaintsTab token={token} />}
           {tab === "coupons" && <CouponsTab token={token} />}
           {tab === "home-care" && <HomeCareTab token={token} />}
+          {tab === "care-plans" && <CarePlansTab token={token} />}
+          {tab === "blood" && <BloodTab token={token} />}
+          {tab === "hospitals" && <HospitalsTab token={token} />}
           {tab === "earnings" && <EarningsTab token={token} />}
           {tab === "reviews" && <ReviewsTab token={token} />}
           {tab === "messages" && <MessagesTab token={token} />}

@@ -8,6 +8,8 @@ import { useFamily } from "../components/family/useFamily";
 import { useAuth } from "../context/useAuth";
 import { useLocation } from "../context/useLocation";
 import { api } from "../api/client";
+import StarRating from "../components/reviews/StarRating";
+import ReviewForm from "../components/reviews/ReviewForm";
 
 const CATEGORY = {
   nursing: ["Nursing", Stethoscope],
@@ -102,6 +104,7 @@ const HomeCare = () => {
               <li key={service._id} className={`flex flex-col rounded-3xl border bg-white p-5 shadow-sm ${chosen?._id === service._id ? "border-pink-400 ring-2 ring-pink-200" : "border-slate-200"}`}>
                 <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-pink-50 px-2.5 py-1 text-xs font-semibold text-pink-700"><Icon size={13} /> {label}</span>
                 <h2 className="mt-3 font-bold text-slate-950">{service.name}</h2>
+                {service.reviews > 0 && <StarRating value={service.rating} count={service.reviews} className="mt-1" />}
                 <p className="mt-1 flex-1 text-sm text-slate-600">{service.description}</p>
                 <div className="mt-4 flex items-center justify-between">
                   <p className="text-lg font-extrabold text-slate-950">₹{service.price}<span className="text-xs font-normal text-slate-500"> / visit</span></p>
@@ -157,6 +160,7 @@ const HomeCare = () => {
                       <p className="font-bold text-slate-950">{booking.serviceName} × {booking.sessions}</p>
                       <p className="text-sm text-slate-600">{new Date(booking.scheduledAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })} · ₹{booking.total}{booking.patientName ? ` · for ${booking.patientName}` : ""}</p>
                       {booking.caregiver?.name && <p className="mt-1 flex items-center gap-1.5 text-sm text-emerald-800"><Phone size={14} /> {booking.caregiver.name} · <a href={`tel:${booking.caregiver.phone}`} className="font-semibold underline">{booking.caregiver.phone}</a></p>}
+                      {booking.status === "completed" && <ReviewForm targetType="home_care" target={booking.service} token={token} compact title={`How was your ${booking.serviceName}?`} />}
                     </div>
                     <div className="flex items-center gap-2">
                       <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${className}`}>{label}</span>

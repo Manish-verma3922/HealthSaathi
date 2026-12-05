@@ -19,6 +19,8 @@ import StarRating from "../components/reviews/StarRating";
 import ReviewsList from "../components/reviews/ReviewsList";
 import { useAuth } from "../context/useAuth";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
+import WhatsAppShareLink from "../components/share/WhatsAppShareLink";
+import { siteLink } from "../utils/whatsapp";
 import { api } from "../api/client";
 import LoadingSkeleton from "../components/ui/LoadingSkeleton.jsx";
 
@@ -113,6 +115,11 @@ const DoctorProfile = () => {
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-400/15 px-3 py-1.5 text-emerald-100 ring-1 ring-emerald-300/30"><BadgeCheck size={15} /> {doctor.registrationNumber ? `Reg. No. ${doctor.registrationNumber}` : "Registration checked"}</span>
                 {doctor.isDemo && <span className="rounded-full bg-amber-400/20 px-3 py-1.5 text-amber-100">Sample profile</span>}
               </div>
+              <WhatsAppShareLink
+                className="mt-4"
+                label="Share this doctor"
+                text={`${doctor.name}, ${doctor.specialization} (${doctor.experience} years). Book a consultation on Health Saathi: ${siteLink(`/doctors/${doctor.id ?? doctorId}`)}`}
+              />
             </div>
             <div className="w-full shrink-0 rounded-3xl border border-white/15 bg-white/10 p-5 backdrop-blur-xl md:w-72 animate-fade-up [animation-delay:160ms]">
               <p className="text-sm text-white/70">Consultation fee</p>

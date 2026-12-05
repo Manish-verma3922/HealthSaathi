@@ -10,7 +10,7 @@ import { resolvePerson } from "../utils/health.js";
 import { inBackground, notify, notifyAccountVerified } from "../utils/notify.js";
 import { attachLicenseInfo, licenseApprovalError } from "./license.controller.js";
 
-const SERVICE_FIELDS = "name slug category description price durationMinutes";
+const SERVICE_FIELDS = "name slug category description price durationMinutes rating reviews";
 const shortId = (id) => String(id).slice(-6).toUpperCase();
 const when = (date) => new Date(date).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 

@@ -27,6 +27,8 @@ import {
   ScrollText,
   HeartHandshake,
   LifeBuoy,
+  Droplet,
+  Building2,
 } from "lucide-react";
 import { Link, NavLink } from "react-router-dom";
 import { useCart } from "../context/useCart.js";
@@ -126,6 +128,7 @@ const Navbar = () => {
           { name: "Medicine reminders", icon: AlarmClock, href: "/reminders" },
           { name: "BP & sugar tracker", icon: Activity, href: "/vitals" },
           { name: "Vaccinations", icon: Syringe, href: "/vaccinations" },
+          { name: "Diabetes & BP plans", icon: HeartPulse, href: "/care-plans" },
           { name: "My family", icon: Users, href: "/family" },
         ],
       },
@@ -134,6 +137,8 @@ const Navbar = () => {
         items: [
           { name: "My profile", icon: User, href: "/profile" },
           { name: "Wallet & refer", icon: Wallet, href: "/wallet" },
+          { name: "Blood donors", icon: Droplet, href: "/blood" },
+          { name: "Ayushman hospitals", icon: Building2, href: "/ayushman-hospitals" },
         ],
       },
     ],
@@ -184,6 +189,9 @@ const Navbar = () => {
     { to: "/ambulance", label: "Ambulance", icon: Siren },
     { to: "/ai-assistant", label: "AI Assistant", icon: Bot },
     // Kept out of the desktop bar for space; it is in the mobile menu and the footer.
+    { to: "/blood", label: "Blood donors", icon: Droplet, menuOnly: true },
+    { to: "/care-plans", label: "Care plans", icon: HeartPulse, menuOnly: true },
+    { to: "/ayushman-hospitals", label: "Ayushman hospitals", icon: Building2, menuOnly: true },
     { to: "/about", label: "About", icon: Info, menuOnly: true },
   ];
   const partnerLinks = {

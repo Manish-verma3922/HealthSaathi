@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#4f46e5" />
+    <title>You are offline · Health Saathi</title>
+    <style>
+      body { margin: 0; min-height: 100vh; display: grid; place-items: center; font-family: system-ui, sans-serif; background: linear-gradient(135deg, #eef2ff, #ecfeff); color: #0f172a; }
+      main { max-width: 26rem; padding: 2rem; text-align: center; }
+      img { width: 80px; height: 80px; border-radius: 22px; }
+      h1 { font-size: 1.5rem; margin: 1.25rem 0 0.5rem; }
+      p { color: #475569; line-height: 1.6; }
+      a, button { display: inline-block; margin-top: 1rem; padding: 0.75rem 1.5rem; border: 0; border-radius: 0.75rem; background: #4338ca; color: #fff; font-weight: 700; font-size: 1rem; text-decoration: none; cursor: pointer; }
+      .sos { background: #dc2626; margin-left: 0.5rem; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img src="/icons/icon-192.png" alt="Health Saathi" />
+      <h1>No internet connection</h1>
+      <p>Health Saathi needs the internet to load. Check your mobile data or Wi-Fi and try again.</p>
+      <p><strong>Emergency?</strong> Call 108 for an ambulance or 112 for any emergency.</p>
+      <button type="button" onclick="location.reload()">Try again</button>
+      <a class="sos" href="tel:108">Call 108</a>
+    </main>
+  </body>
+</html>

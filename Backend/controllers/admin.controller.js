@@ -8,6 +8,7 @@ import LabPartnerProfile from "../models/LabPartnerProfile.js";
 import AmbulanceProviderProfile from "../models/AmbulanceProviderProfile.js";
 import HomeCareProviderProfile from "../models/HomeCareProviderProfile.js";
 import HomeCareBooking from "../models/HomeCareBooking.js";
+import CarePlanEnrollment from "../models/CarePlanEnrollment.js";
 import AmbulanceVehicle from "../models/AmbulanceVehicle.js";
 import AmbulanceBooking, { ACTIVE_STATUSES as AMBULANCE_ACTIVE } from "../models/AmbulanceBooking.js";
 import Pharmacy from "../models/Pharmacy.js";
@@ -36,7 +37,7 @@ export const getOverview = async (_req, res, next) => {
   try {
     const startOfDay = new Date();
     startOfDay.setHours(0, 0, 0, 0);
-    const [usersByRole, ordersByStatus, pendingDoctors, pendingStores, pendingRiders, pendingLabs, pendingAmbulanceProviders, pendingAmbulances, activeAmbulanceTrips, openSafetyAlerts, ordersToday, activeAreas, pendingHomeCareProviders, newHomeCareRequests] =
+    const [usersByRole, ordersByStatus, pendingDoctors, pendingStores, pendingRiders, pendingLabs, pendingAmbulanceProviders, pendingAmbulances, activeAmbulanceTrips, openSafetyAlerts, ordersToday, activeAreas, pendingHomeCareProviders, newHomeCareRequests, newCarePlanRequests] =
       await Promise.all([
         User.aggregate([{ $group: { _id: "$role", count: { $sum: 1 } } }]),
         Order.aggregate([{ $group: { _id: "$status", count: { $sum: 1 } } }]),
@@ -52,13 +53,14 @@ export const getOverview = async (_req, res, next) => {
         ServiceArea.countDocuments({ isActive: true, isBlocked: { $ne: true } }),
         HomeCareProviderProfile.countDocuments({ isApproved: false }),
         HomeCareBooking.countDocuments({ status: "requested" }),
+        CarePlanEnrollment.countDocuments({ status: "requested" }),
       ]);
     const toMap = (rows) => Object.fromEntries(rows.map((row) => [row._id, row.count]));
     return res.json({
       users: toMap(usersByRole),
       orders: toMap(ordersByStatus),
       ordersToday,
-      pending: { doctors: pendingDoctors, stores: pendingStores, riders: pendingRiders, labs: pendingLabs, ambulanceProviders: pendingAmbulanceProviders, ambulances: pendingAmbulances, homeCareProviders: pendingHomeCareProviders, homeCareRequests: newHomeCareRequests },
+      pending: { doctors: pendingDoctors, stores: pendingStores, riders: pendingRiders, labs: pendingLabs, ambulanceProviders: pendingAmbulanceProviders, ambulances: pendingAmbulances, homeCareProviders: pendingHomeCareProviders, homeCareRequests: newHomeCareRequests, carePlanRequests: newCarePlanRequests },
       ambulance: { activeTrips: activeAmbulanceTrips, openSafetyAlerts },
       activeServiceAreas: activeAreas,
     });

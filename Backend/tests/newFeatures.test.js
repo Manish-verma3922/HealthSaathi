@@ -21,6 +21,11 @@ import { rewardReferralOnDelivery, walletBalance } from "../utils/wallet.js";
 import { buildSchedule, sendVaccinationReminders } from "../utils/vaccinations.js";
 import { flagReading } from "../utils/vitals.js";
 import { istParts, addDays } from "../utils/istTime.js";
+import RepeatOrder from "../models/RepeatOrder.js";
+import { sendRepeatOrderReminders } from "../utils/repeatOrders.js";
+import { expireBloodRequests } from "../controllers/blood.controller.js";
+import { sweepCarePlans } from "../controllers/carePlan.controller.js";
+import CarePlanEnrollment from "../models/CarePlanEnrollment.js";
 
 const baseUri = process.env.TEST_MONGODB_URI;
 const skip = baseUri ? false : "set TEST_MONGODB_URI to run integration tests";
@@ -460,4 +465,147 @@ test("health packages: the starter catalogue has eight packages", { skip }, asyn
   const packages = await request("GET", "/lab-tests?type=package");
   assert.equal(packages.body.tests.length, 8);
   assert.ok(packages.body.tests.some((test) => test.name === "Fever Panel"));
+});
+
+test("monthly refills: repeat a delivered order, get reminded, and reorder in one tap", { skip }, async () => {
+  const { token, user } = await newPatient();
+  const metformin = await Medicine.create({ name: "Metformin 500", brand: "T", category: "Diabetes", price: 30, originalPrice: 35, pharmacy: pharmacy._id, stockQuantity: 40 });
+  const telma = await Medicine.create({ name: "Telmisartan 40", brand: "T", category: "BP", price: 60, originalPrice: 70, pharmacy: pharmacy._id, stockQuantity: 0 });
+  const { insertedId: orderId } = await mongoose.connection.collection("orders").insertOne({
+    customer: new mongoose.Types.ObjectId(user._id), pharmacy: pharmacy._id, status: "delivered", deliveredAt: new Date(Date.now() - 29 * 86_400_000),
+    items: [{ medicine: metformin._id, name: metformin.name, quantity: 2, unitPrice: 30, lineTotal: 60 }, { medicine: telma._id, name: telma.name, quantity: 1, unitPrice: 60, lineTotal: 60 }],
+    subtotal: 120, total: 120, paymentMethod: "cod", delivery: { mode: "address" },
+  });
+
+  assert.equal((await request("POST", "/repeat-orders", { orderId, everyDays: 7 }, token)).status, 400);
+  const created = await request("POST", "/repeat-orders", { orderId, everyDays: 30 }, token);
+  assert.equal(created.status, 201, JSON.stringify(created.body));
+  const plan = created.body.plan;
+  assert.equal(plan.items.length, 2);
+
+  assert.ok(await sendRepeatOrderReminders() >= 1, "due within 2 days");
+  assert.equal(await sendRepeatOrderReminders(), 0, "reminded once");
+  assert.ok(await Notification.exists({ user: user._id, type: "medicine.repeat_due" }));
+
+  const reorder = await request("POST", `/repeat-orders/${plan._id}/reorder`, {}, token);
+  assert.equal(reorder.status, 200);
+  assert.equal(reorder.body.available.length, 1);
+  assert.equal(reorder.body.available[0].quantity, 2);
+  assert.deepEqual(reorder.body.missing, ["Telmisartan 40"]);
+  assert.equal(reorder.body.plan.nextDueOn, addDays(istParts().date, 30));
+
+  const skipped = await request("PATCH", `/repeat-orders/${plan._id}`, { skip: true }, token);
+  assert.equal(skipped.body.plan.nextDueOn, addDays(istParts().date, 60));
+  const other = await newPatient();
+  assert.equal((await request("POST", `/repeat-orders/${plan._id}/reorder`, {}, other.token)).status, 404);
+  assert.equal((await request("DELETE", `/repeat-orders/${plan._id}`, undefined, token)).status, 200);
+  assert.equal(await RepeatOrder.countDocuments({ user: user._id }), 0);
+});
+
+test("labs and home care services can be rated after the visit", { skip }, async () => {
+  const { token, user } = await newPatient();
+  const { insertedId: labId } = await mongoose.connection.collection("labpartnerprofiles").insertOne({ labName: "Rated Lab", rating: 0, reviews: 0 });
+  const review = (body) => request("PUT", "/reviews", { targetType: "lab", target: String(labId), rating: 5, ...body }, token);
+  assert.equal((await review()).status, 403, "no report yet");
+  await mongoose.connection.collection("labbookings").insertOne({ patient: new mongoose.Types.ObjectId(user._id), lab: labId, status: "report_ready", items: [] });
+  assert.equal((await review({ comment: "Quick report" })).status, 201);
+  const lab = await mongoose.connection.collection("labpartnerprofiles").findOne({ _id: labId });
+  assert.equal(lab.rating, 5);
+  assert.equal(lab.reviews, 1);
+  const list = await request("GET", `/reviews?targetType=lab&target=${labId}`);
+  assert.equal(list.body.summary.count, 1);
+
+  const { insertedId: serviceId } = await mongoose.connection.collection("homecareservices").insertOne({ name: "Rated nursing", slug: "rated-nursing", category: "nursing", price: 500, isActive: true });
+  assert.equal((await request("PUT", "/reviews", { targetType: "home_care", target: String(serviceId), rating: 4 }, token)).status, 403);
+  await mongoose.connection.collection("homecarebookings").insertOne({ patient: new mongoose.Types.ObjectId(user._id), service: serviceId, status: "completed" });
+  assert.equal((await request("PUT", "/reviews", { targetType: "home_care", target: String(serviceId), rating: 4 }, token)).status, 201);
+});
+
+test("blood donors: register, get told about a nearby request, answer it and share numbers", { skip }, async () => {
+  const donorA = await newPatient();
+  const donorFar = await newPatient();
+  const donorWrong = await newPatient();
+  const family = await newPatient();
+  const register = (who, body) => request("PUT", "/blood/donor", { bloodGroup: "O-", city: "Gorakhpur", latitude: 26.76, longitude: 83.37, ...body }, who.token);
+  assert.equal((await register(donorA, { bloodGroup: "XY" })).status, 400);
+  assert.equal((await register(donorA)).status, 200);
+  await register(donorFar, { latitude: 28.6, longitude: 77.2, city: "Delhi" });
+  await register(donorWrong, { bloodGroup: "AB+" });
+
+  const count = await request("GET", "/blood/donors/count?bloodGroup=B%2B&latitude=26.77&longitude=83.38");
+  assert.equal(count.body.total, 1, "only the nearby O- donor can give to B+");
+
+  const ask = await request("POST", "/blood/requests", {
+    patientName: "Ramesh", bloodGroup: "B+", units: 2, hospital: "District Hospital", city: "Gorakhpur", latitude: 26.77, longitude: 83.38,
+    neededBy: new Date(Date.now() + 6 * 3600_000).toISOString(), contactPhone: "9810012345",
+  }, family.token);
+  assert.equal(ask.status, 201, JSON.stringify(ask.body));
+  assert.equal(ask.body.request.notifiedDonors, 1);
+  assert.ok(await eventually(() => Notification.exists({ user: donorA.user._id, type: "blood.request" })));
+  assert.equal(await Notification.exists({ user: donorWrong.user._id, type: "blood.request" }), null);
+
+  const nearby = await request("GET", "/blood/requests/nearby", undefined, donorA.token);
+  assert.equal(nearby.body.requests.length, 1);
+  assert.equal(nearby.body.requests[0].contactPhone, "", "phone hidden before answering");
+  const id = ask.body.request._id;
+  assert.equal((await request("POST", `/blood/requests/${id}/respond`, {}, donorWrong.token)).status, 409);
+  const answered = await request("POST", `/blood/requests/${id}/respond`, {}, donorA.token);
+  assert.equal(answered.status, 200);
+  assert.equal(answered.body.contactPhone, "9810012345");
+  assert.ok(await eventually(() => Notification.exists({ user: family.user._id, type: "blood.response" })));
+  const mine = await request("GET", "/blood/requests/mine", undefined, family.token);
+  assert.equal(mine.body.requests[0].responses[0].phone, donorA.user.mobile);
+
+  assert.equal((await request("PATCH", `/blood/requests/${id}`, { status: "fulfilled" }, donorA.token)).status, 404, "only the family closes it");
+  assert.equal((await request("PATCH", `/blood/requests/${id}`, { status: "fulfilled" }, family.token)).status, 200);
+  assert.equal(await expireBloodRequests(), 0);
+  assert.ok((await request("GET", "/admin/blood-requests", undefined, adminToken)).body.requests.length >= 1);
+});
+
+test("care plans: admin adds plans, patient enrolls, admin activates, renewal reminder", { skip }, async () => {
+  assert.equal((await request("POST", "/admin/care-plans/import-starter", {}, adminToken)).body.added, 4);
+  const plans = await request("GET", "/care-plans");
+  const diabetes = plans.body.plans.find((plan) => plan.condition === "diabetes");
+  const { token, user } = await newPatient();
+  assert.equal((await request("POST", "/care-plans/enroll", { planId: diabetes._id, months: 2 }, token)).status, 400);
+  const enrolled = await request("POST", "/care-plans/enroll", { planId: diabetes._id, months: 3 }, token);
+  assert.equal(enrolled.status, 201);
+  assert.equal(enrolled.body.enrollment.total, diabetes.monthlyPrice * 3);
+  assert.equal((await request("POST", "/care-plans/enroll", { planId: diabetes._id, months: 1 }, token)).status, 409);
+
+  const id = enrolled.body.enrollment._id;
+  const active = await request("PATCH", `/admin/care-plan-enrollments/${id}`, { status: "active" }, adminToken);
+  assert.equal(active.status, 200);
+  assert.equal(active.body.enrollment.endsOn, addDays(istParts().date, 90));
+  assert.ok(await eventually(() => Notification.exists({ user: user._id, type: "careplan.active" })));
+  assert.equal((await request("PATCH", `/care-plans/mine/${id}/cancel`, undefined, token)).status, 409);
+
+  await CarePlanEnrollment.updateOne({ _id: id }, { $set: { endsOn: addDays(istParts().date, 3) } });
+  assert.equal((await sweepCarePlans()).reminded, 1);
+  await CarePlanEnrollment.updateOne({ _id: id }, { $set: { endsOn: addDays(istParts().date, -1) } });
+  assert.equal((await sweepCarePlans()).expired, 1);
+});
+
+test("Ayushman hospitals: admin lists them and patients find the nearest", { skip }, async () => {
+  const add = (body) => request("POST", "/admin/hospitals", { type: "government", address: "Medical College Road", city: "Gorakhpur", ...body }, adminToken);
+  assert.equal((await add({ name: "X" })).status, 400);
+  assert.equal((await add({ name: "Far Hospital", acceptsAyushman: true, latitude: 26.9, longitude: 83.6 })).status, 201);
+  assert.equal((await add({ name: "Near Hospital", acceptsAyushman: true, latitude: 26.76, longitude: 83.37, specialties: "Cardiology, Orthopaedics" })).status, 201);
+  assert.equal((await add({ name: "Private Clinic", type: "private", acceptsAyushman: false })).status, 201);
+  const found = await request("GET", "/hospitals?ayushman=true&latitude=26.77&longitude=83.38");
+  assert.deepEqual(found.body.hospitals.map((item) => item.name), ["Near Hospital", "Far Hospital"]);
+  assert.equal((await request("GET", "/hospitals?search=cardio")).body.count, 1);
+});
+
+test("ABHA: patients save their ABHA and their doctor sees it", { skip }, async () => {
+  const { token } = await newPatient();
+  assert.equal((await request("PUT", "/abha", { abhaNumber: "12345" }, token)).status, 400);
+  assert.equal((await request("PUT", "/abha", { abhaAddress: "bad address!" }, token)).status, 400);
+  const saved = await request("PUT", "/abha", { abhaNumber: "91 1234 5678 9012", abhaAddress: "Asha.Singh" }, token);
+  assert.equal(saved.status, 200, JSON.stringify(saved.body));
+  assert.equal(saved.body.abhaNumber, "91-1234-5678-9012");
+  assert.equal(saved.body.abhaAddress, "asha.singh@abdm");
+  assert.equal((await request("GET", "/abha", undefined, token)).body.abhaNumber, "91-1234-5678-9012");
+  assert.equal((await request("PUT", "/abha", { abhaNumber: "" }, token)).body.abhaNumber, "");
+  assert.equal((await request("GET", "/abha", undefined, storeToken)).status, 403);
 });

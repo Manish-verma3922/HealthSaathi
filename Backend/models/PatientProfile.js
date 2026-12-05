@@ -11,6 +11,10 @@ const schema = new mongoose.Schema(
     state: { type: String, required: true, trim: true, maxlength: 100 },
     pincode: { type: String, required: true, trim: true, match: /^\d{6}$/ },
     ...healthFields,
+    // Ayushman Bharat Health Account (ABDM): the 14-digit number "91-1234-5678-9012"
+    // and/or the address "name@abdm". Shown to the patient's doctors with their records.
+    abhaNumber: { type: String, trim: true, default: "", match: /^(\d{2}-\d{4}-\d{4}-\d{4})?$/ },
+    abhaAddress: { type: String, trim: true, lowercase: true, default: "", match: /^([a-z0-9._]{3,32}@(abdm|sbx))?$/ },
     emergencyContact: {
       name: { type: String, trim: true, maxlength: 120, default: "" },
       phone: { type: String, trim: true, maxlength: 15, default: "" },

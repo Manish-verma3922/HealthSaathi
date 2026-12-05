@@ -10,6 +10,7 @@ import { useAuth } from "../context/useAuth";
 import { api } from "../api/client";
 import ReviewForm from "../components/reviews/ReviewForm";
 import OrderIssue from "../components/orders/OrderIssue";
+import MonthlyRefills, { RepeatOrderButton } from "../components/orders/MonthlyRefills";
 import PageHeader, { HeaderButton } from "../components/PageHeader";
 import { PackageCheck as HeaderIcon } from "lucide-react";
 import { openProtectedFile } from "../utils/openProtectedFile";
@@ -25,6 +26,7 @@ const MyOrders = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
   const [cancellingId, setCancellingId] = useState("");
+  const [refillVersion, setRefillVersion] = useState(0);
   const isPatient = Boolean(token && user?.role === "patient");
 
   useEffect(() => {
@@ -95,6 +97,8 @@ const MyOrders = () => {
                 {error}
               </p>
             )}
+
+            <MonthlyRefills token={token} version={refillVersion} />
 
             {isLoading ? (
               <LoadingSkeleton label="Loading your orders..." />
@@ -208,6 +212,9 @@ const MyOrders = () => {
                         token={token}
                         onChange={(updated) => setOrders((current) => current.map((item) => (item._id === updated._id ? updated : item)))}
                       />
+                      {order.status === "delivered" && (
+                        <RepeatOrderButton order={order} token={token} onCreated={() => setRefillVersion((value) => value + 1)} />
+                      )}
                       {order.status === "delivered" && order.pharmacy?._id && (
                         <ReviewForm
                           targetType="pharmacy"
