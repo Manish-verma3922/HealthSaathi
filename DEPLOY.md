@@ -14,7 +14,7 @@ Do these in order. Each step says where to click or what to run.
    - `MONGODB_URI` – from step 1
    - `CLIENT_ORIGIN` – the website address, e.g. `https://healthsaathi.in`
    - `PUBLIC_API_URL` – the API address, e.g. `https://api.healthsaathi.in`
-   - `RESEND_API_KEY`, `EMAIL_FROM` – verify your domain in Resend first
+   - `BREVO_API_KEY`, `EMAIL_FROM` – free email (300/day) for OTP, contact form and alerts; verify your Gmail as a sender in Brevo (see `Backend/.env.example`)
    - `ALERT_EMAIL` – who gets an email when the server breaks
    - `RAZORPAY_*` – live keys, and add the webhook (see `Backend/.env.example`)
    - `GEOCODER_CONTACT` – your support email (OpenStreetMap usage rule)

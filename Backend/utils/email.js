@@ -1,9 +1,79 @@
-// Transactional email through Resend (https://resend.com/docs/api-reference/emails/send-email).
-// Without RESEND_API_KEY, development prints the email to the console instead,
-// so flows such as password reset can still be tested locally.
+import nodemailer from "nodemailer";
+
+// Transactional email. Three free ways to send, the first one configured is used:
+//   1. Brevo   (BREVO_API_KEY)          – 300 emails/day free, works on any host (HTTP API).
+//   2. SMTP    (SMTP_USER + SMTP_PASS)  – e.g. Gmail with an App Password, ~500/day free.
+//   3. Resend  (RESEND_API_KEY)         – needs your own verified domain to email other people.
+// With none of them, development prints the email to the console instead.
 const apiUrl = () => (process.env.RESEND_API_URL || "https://api.resend.com").replace(/\/+$/, "");
 
-export const isEmailEnabled = () => Boolean(process.env.RESEND_API_KEY);
+const provider = () => {
+  if (process.env.BREVO_API_KEY) return "brevo";
+  if (process.env.SMTP_USER && process.env.SMTP_PASS) return "smtp";
+  if (process.env.RESEND_API_KEY) return "resend";
+  return null;
+};
+
+export const isEmailEnabled = () => Boolean(provider());
+
+// "Name <address>" → { name, email }
+const parseFrom = () => {
+  const raw = process.env.EMAIL_FROM || (process.env.SMTP_USER ? `Health Saathi <${process.env.SMTP_USER}>` : "Health Saathi <onboarding@resend.dev>");
+  const match = raw.match(/^\s*(.*?)\s*<([^>]+)>\s*$/);
+  return match ? { name: match[1] || "Health Saathi", email: match[2] } : { name: "Health Saathi", email: raw.trim() };
+};
+
+let transporter;
+const smtp = () => {
+  transporter ??= nodemailer.createTransport({
+    host: process.env.SMTP_HOST || "smtp.gmail.com",
+    port: Number(process.env.SMTP_PORT || 465),
+    secure: Number(process.env.SMTP_PORT || 465) === 465,
+    auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
+    connectionTimeout: 10_000,
+    socketTimeout: 15_000,
+  });
+  return transporter;
+};
+
+const sendWithBrevo = async ({ to, subject, html, text }) => {
+  const response = await fetch("https://api.brevo.com/v3/smtp/email", {
+    method: "POST",
+    headers: { "api-key": process.env.BREVO_API_KEY, "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify({ sender: parseFrom(), to: [{ email: to }], subject, htmlContent: html, textContent: text }),
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (!response.ok) {
+    const body = await response.json().catch(() => ({}));
+    throw new Error(`(${response.status}) ${body.message || body.code || "unknown error"}`);
+  }
+};
+
+const sendWithSmtp = async ({ to, subject, html, text }) => {
+  const from = parseFrom();
+  await smtp().sendMail({ from: `"${from.name}" <${from.email}>`, to, subject, html, text });
+};
+
+const sendWithResend = async ({ to, subject, html, text }) => {
+  const response = await fetch(`${apiUrl()}/emails`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      from: process.env.EMAIL_FROM || "Health Saathi <onboarding@resend.dev>",
+      to: [to],
+      subject,
+      html,
+      text,
+    }),
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (!response.ok) {
+    const body = await response.json().catch(() => ({}));
+    throw new Error(`(${response.status}) ${body.message || body.name || "unknown error"}`);
+  }
+};
+
+const senders = { brevo: sendWithBrevo, smtp: sendWithSmtp, resend: sendWithResend };
 
 // The website address used in links inside emails: the first CLIENT_ORIGIN entry.
 export const clientUrl = () =>
@@ -31,36 +101,26 @@ ${footer ? `<tr><td style="padding-top:24px;font-size:12px;color:#64748b">${esca
 // Sends one email. Never throws: failures are logged so a slow or down email
 // provider cannot break the request that triggered the email.
 export const sendEmail = async ({ to, subject, html, text }) => {
-  if (!isEmailEnabled()) {
+  const via = provider();
+  if (!via) {
     if (process.env.NODE_ENV === "test") return false;
     if (process.env.NODE_ENV !== "production") {
-      console.log(`\n[email not sent: RESEND_API_KEY missing]\nTo: ${to}\nSubject: ${subject}\n${text}\n`);
+      console.log(`
+[email not sent: no email service configured]
+To: ${to}
+Subject: ${subject}
+${text}
+`);
     } else {
-      console.warn(`Email to ${to} skipped: RESEND_API_KEY is not configured.`);
+      console.warn(`Email to ${to} skipped: set BREVO_API_KEY, SMTP_USER/SMTP_PASS or RESEND_API_KEY.`);
     }
     return false;
   }
   try {
-    const response = await fetch(`${apiUrl()}/emails`, {
-      method: "POST",
-      headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        from: process.env.EMAIL_FROM || "Health Saathi <onboarding@resend.dev>",
-        to: [to],
-        subject,
-        html,
-        text,
-      }),
-      signal: AbortSignal.timeout(10_000),
-    });
-    if (!response.ok) {
-      const body = await response.json().catch(() => ({}));
-      console.error(`Email to ${to} failed (${response.status}):`, body.message || body.name || "unknown error");
-      return false;
-    }
+    await senders[via]({ to, subject, html, text });
     return true;
   } catch (error) {
-    console.error(`Email to ${to} failed:`, error.message);
+    console.error(`Email to ${to} failed (${via}):`, error.message);
     return false;
   }
 };

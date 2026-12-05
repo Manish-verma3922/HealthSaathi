@@ -3,7 +3,7 @@ import mongoose from "mongoose";
 import ContactMessage, { CONTACT_STATUSES, CONTACT_TOPICS } from "../models/ContactMessage.js";
 import User from "../models/User.js";
 import { inBackground, notify } from "../utils/notify.js";
-import { renderEmail, sendEmail } from "../utils/email.js";
+import { clientUrl, renderEmail, sendEmail } from "../utils/email.js";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const REFERENCE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -21,26 +21,45 @@ const TOPIC_LABELS = {
 const newReference = () => `HS-${Array.from({ length: 6 }, () => REFERENCE_CHARS[randomInt(REFERENCE_CHARS.length)]).join("")}`;
 const text = (value, max) => (typeof value === "string" ? value.trim().slice(0, max) : "");
 
-// Tells every active admin, and the support inbox when SUPPORT_EMAIL is set.
+// Tells every active admin (in-app + email), and the SUPPORT_EMAIL inbox(es) if set.
+// The sender also gets an email confirming we received the message.
 const alertSupport = async (contact) => {
-  const admins = await User.find({ role: "admin", isActive: true }).select("_id").lean();
+  const admins = await User.find({ role: "admin", isActive: true }).select("_id email").lean();
   await notify(admins.map((admin) => admin._id), {
     type: "contact.new",
     title: `New message ${contact.reference} · ${TOPIC_LABELS[contact.topic]}`,
     body: `${contact.name}: ${contact.message.slice(0, 120)}`,
     link: "/admin",
   });
-  if (process.env.SUPPORT_EMAIL) {
-    const { html, text: plain } = renderEmail({
-      heading: `${TOPIC_LABELS[contact.topic]} · ${contact.reference}`,
-      paragraphs: [
-        `From ${contact.name} <${contact.email}>${contact.phone ? `, ${contact.phone}` : ""}`,
-        contact.relatedId ? `About: ${contact.relatedId}` : "",
-        contact.message,
-      ].filter(Boolean),
-    });
-    await sendEmail({ to: process.env.SUPPORT_EMAIL, subject: `[${contact.reference}] ${TOPIC_LABELS[contact.topic]}`, html, text: plain });
-  }
+
+  const supportInboxes = (process.env.SUPPORT_EMAIL || "").split(",").map((value) => value.trim()).filter(Boolean);
+  const recipients = [...new Set([...supportInboxes, ...admins.map((admin) => admin.email).filter(Boolean)].map((value) => value.toLowerCase()))];
+  const { html, text: plain } = renderEmail({
+    heading: `${TOPIC_LABELS[contact.topic]} · ${contact.reference}`,
+    paragraphs: [
+      `From ${contact.name} <${contact.email}>${contact.phone ? `, ${contact.phone}` : ""}`,
+      contact.relatedId ? `About: ${contact.relatedId}` : "",
+      contact.message,
+    ].filter(Boolean),
+    button: { label: "Open admin panel", url: `${clientUrl()}/admin` },
+    footer: "Reply from the admin panel so the reply is saved and emailed to the sender.",
+  });
+  const subject = `[${contact.reference}] New contact message · ${TOPIC_LABELS[contact.topic]}`;
+
+  const receipt = renderEmail({
+    heading: `We got your message (${contact.reference})`,
+    paragraphs: [
+      `Hi ${contact.name},`,
+      "Thank you for writing to Health Saathi. Our team will reply to this email address, usually within one working day.",
+      `Your message: “${contact.message.slice(0, 500)}”`,
+    ],
+    footer: `Keep your reference number ${contact.reference} for any follow-up.`,
+  });
+
+  await Promise.all([
+    ...recipients.map((to) => sendEmail({ to, subject, html, text: plain })),
+    sendEmail({ to: contact.email, subject: `We received your message ${contact.reference}`, html: receipt.html, text: receipt.text }),
+  ]);
 };
 
 // Public: anyone can write to us. Signed-in users are linked to their account.

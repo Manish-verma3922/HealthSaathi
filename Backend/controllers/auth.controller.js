@@ -54,6 +54,25 @@ const pickFields = (source, fields) =>
       .map((field) => [field, source[field]]),
   );
 
+// Sent once after sign-up. Partners are told their account waits for admin approval.
+const sendWelcomeEmail = async (user) => {
+  const partner = user.role !== "patient";
+  const { html, text } = renderEmail({
+    heading: `Welcome to Health Saathi, ${user.fullName.split(" ")[0]}!`,
+    paragraphs: partner
+      ? [
+          "Your account has been created.",
+          "Please upload your licence/registration documents from your dashboard. Our team will check them and approve your account; we will email you when it is approved.",
+        ]
+      : [
+          "Your account has been created. You can now order medicines, book doctor consultations, lab tests and more.",
+        ],
+    button: { label: "Open Health Saathi", url: clientUrl() },
+    footer: "If you did not create this account, please contact us from the Contact Us page.",
+  });
+  await sendEmail({ to: user.email, subject: "Welcome to Health Saathi", html, text });
+};
+
 export const register = async (req, res, next) => {
   const body = req.body || {};
   const errors = validateCredentials(body);
@@ -101,6 +120,7 @@ export const register = async (req, res, next) => {
 
     if (user.role === "patient") await ensureReferralCode(user).catch(() => {});
     const session = await issueSession(user, req);
+    sendWelcomeEmail(user).catch(() => {});
     return res.status(201).json({ message: "Registration successful.", ...session, user });
   } catch (error) {
     if (user) {

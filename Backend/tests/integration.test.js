@@ -323,6 +323,10 @@ test("forgot password emails a one-time link that resets the password", { skip }
       profile: { address: "12 Test Street", city: "Gorakhpur", state: "UP", pincode: "273001" },
     });
     const oldSession = (await request("POST", "/auth/login", { email: "forgetful@example.com", password: "old-password" })).body.token;
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    assert.equal(sent.length, 1, "a welcome email is sent after sign-up");
+    assert.equal(sent[0].subject, "Welcome to Health Saathi");
+    sent.length = 0;
 
     const unknown = await request("POST", "/auth/forgot-password", { email: "nobody@example.com" });
     const known = await request("POST", "/auth/forgot-password", { email: "Forgetful@Example.com" });
