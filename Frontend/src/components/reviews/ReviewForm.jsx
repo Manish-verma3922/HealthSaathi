@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { api } from "../../api/client";
 import { StarInput } from "./StarRating";
+import { confirmDialog } from "../ui/dialog.js";
 
 const RATING_WORDS = ["", "Poor", "Below average", "Good", "Very good", "Excellent"];
 
@@ -55,6 +56,24 @@ const ReviewForm = ({ targetType, target, token, title, compact = false, onSaved
     }
   };
 
+  const remove = async () => {
+    if (!(await confirmDialog({ title: "Delete your review?", message: "Your rating and comment will be removed.", confirmLabel: "Delete" }))) return;
+    setBusy(true);
+    setError("");
+    try {
+      const result = await api.delete(`/reviews/${state.review._id}`, { token });
+      setState((current) => ({ ...current, review: null }));
+      setRating(0);
+      setComment("");
+      setMessage(result.message ?? "Review deleted.");
+      onSaved?.(null);
+    } catch (requestError) {
+      setError(requestError.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   if (state.review && !isEditing) {
     return (
       <div className={`flex flex-wrap items-center gap-3 rounded-xl bg-amber-50/70 px-3 py-2 text-sm ${compact ? "" : "mt-3"}`}>
@@ -62,6 +81,8 @@ const ReviewForm = ({ targetType, target, token, title, compact = false, onSaved
         {state.review.comment && <span className="text-slate-600">“{state.review.comment}”</span>}
         {message && <span role="status" className="text-green-800">{message}</span>}
         <button type="button" onClick={() => setIsEditing(true)} className="ml-auto text-xs font-semibold text-blue-700 hover:text-blue-900">Edit</button>
+        <button type="button" disabled={busy} onClick={remove} className="text-xs font-semibold text-red-700 hover:text-red-900 disabled:opacity-60">Delete</button>
+        {error && <span role="alert" className="w-full text-red-700">{error}</span>}
       </div>
     );
   }

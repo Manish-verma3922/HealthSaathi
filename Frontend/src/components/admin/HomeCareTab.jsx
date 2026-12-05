@@ -123,6 +123,53 @@ const PartnersSection = ({ token, providers, onChange }) => {
   );
 };
 
+const EMPTY_SERVICE = { name: "", category: "nursing", price: "", durationMinutes: "60", description: "" };
+
+// A new service the care team offers (e.g. "Catheter change at home").
+const AddServiceForm = ({ token, onAdded }) => {
+  const [form, setForm] = useState(EMPTY_SERVICE);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const set = (field) => (event) => setForm({ ...form, [field]: event.target.value });
+  const submit = async (event) => {
+    event.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      const result = await api.post("/admin/home-care/services", {
+        ...form,
+        price: Number(form.price),
+        durationMinutes: Number(form.durationMinutes),
+      }, { token });
+      setForm(EMPTY_SERVICE);
+      onAdded(result.message);
+    } catch (requestError) {
+      setError(requestError.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  const input = "rounded-xl border border-slate-300 px-3 py-1.5 text-sm";
+  return (
+    <form onSubmit={submit} className="mt-3 rounded-2xl border border-slate-200 bg-white p-4">
+      <p className="text-sm font-semibold text-slate-900">Add a service</p>
+      <div className="mt-2 flex flex-wrap gap-2">
+        <input required value={form.name} onChange={set("name")} placeholder="Service name" aria-label="Service name" className={`${input} min-w-48 flex-1`} />
+        <select value={form.category} onChange={set("category")} aria-label="Category" className={input}>
+          {Object.entries(CATEGORY_NAMES).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+        </select>
+        <input required type="number" min="0" value={form.price} onChange={set("price")} placeholder="Price ₹" aria-label="Price per visit" className={`${input} w-28`} />
+        <input type="number" min="15" max="1440" value={form.durationMinutes} onChange={set("durationMinutes")} aria-label="Duration in minutes" className={`${input} w-24`} />
+      </div>
+      <textarea value={form.description} onChange={set("description")} rows={2} maxLength={1000} placeholder="What the visit includes (shown to patients)" aria-label="Description" className={`${input} mt-2 w-full`} />
+      <div className="mt-2 flex items-center gap-3">
+        <button type="submit" disabled={busy} className="rounded-xl bg-violet-600 px-4 py-1.5 text-sm font-semibold text-white disabled:opacity-60">Add service</button>
+        {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+      </div>
+    </form>
+  );
+};
+
 // Home nursing / physiotherapy: the service list, the bookings our care team handles and the partners who visit.
 const HomeCareTab = ({ token }) => {
   const [status, setStatus] = useState("open");
@@ -167,6 +214,7 @@ const HomeCareTab = ({ token }) => {
           <h2 className="font-bold text-slate-950">Services & prices</h2>
           <button type="button" onClick={importStarter} className="rounded-xl border border-slate-300 px-3 py-1.5 text-sm font-semibold text-slate-700">Add starter services</button>
         </div>
+        <AddServiceForm token={token} onAdded={(message) => { setNotice({ error: "", message }); services.refresh(); }} />
         {!services.data ? null : services.data.services.length === 0 ? <EmptyState>No services yet. Add the starter list to begin.</EmptyState> : (
           <ul className="mt-3 divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white">
             {services.data.services.map((service) => (
