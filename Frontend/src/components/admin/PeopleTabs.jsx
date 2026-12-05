@@ -134,6 +134,14 @@ export const UsersTab = ({ token, currentUserId }) => {
     if (!isActive && !(await confirmDialog({ title: `Block ${user.fullName}?`, message: "They will be signed out and cannot sign in.", confirmLabel: "Block" }))) return;
     run(() => api.patch(`/admin/users/${user._id}/active`, { isActive }, { token }));
   };
+  const remove = async (user) => {
+    const sure = await confirmDialog({
+      title: `Delete ${user.fullName}?`,
+      message: "Their personal data, records and sign-in are erased for good. Orders and bills stay without their name. This cannot be undone.",
+      confirmLabel: "Delete",
+    });
+    if (sure) run(() => api.delete(`/admin/users/${user._id}`, { token }));
+  };
 
   return (
     <div>
@@ -167,6 +175,11 @@ export const UsersTab = ({ token, currentUserId }) => {
                   className={`shrink-0 rounded-xl px-3 py-1.5 text-sm font-semibold ${user.isActive ? "border border-red-200 text-red-700 hover:bg-red-50" : "bg-green-600 text-white hover:bg-green-700"}`}
                 >
                   {user.isActive ? "Block" : "Unblock"}
+                </button>
+              )}
+              {user.role !== "admin" && user._id !== currentUserId && (
+                <button type="button" onClick={() => remove(user)} className="shrink-0 rounded-xl bg-red-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-red-700">
+                  Delete
                 </button>
               )}
             </li>

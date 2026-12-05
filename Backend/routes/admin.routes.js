@@ -2,6 +2,8 @@ import express from "express";
 import {
   approveStore,
   createServiceArea,
+  deleteServiceArea,
+  deleteUser,
   getOverview,
   listDoctors,
   listOrders,
@@ -70,9 +72,11 @@ router.patch("/riders/:riderId/approval", setRiderApproval);
 router.get("/service-areas", listServiceAreas);
 router.post("/service-areas", createServiceArea);
 router.patch("/service-areas/:areaId", updateServiceArea);
+router.delete("/service-areas/:areaId", deleteServiceArea);
 router.get("/orders", listOrders);
 router.get("/users", listUsers);
 router.patch("/users/:userId/active", setUserActive);
+router.delete("/users/:userId", deleteUser);
 router.get("/users/:userId/license", adminGetLicense);
 router.get("/users/:userId/license/file", adminDownloadLicense);
 router.get("/access-logs", listAccessLogs);

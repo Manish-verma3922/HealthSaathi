@@ -250,11 +250,27 @@ test("admins verify stores and riders, manage areas, and block users", { skip },
   assert.equal(check.body.available, true, "new area takes effect immediately");
   await request("PATCH", "/admin/service-areas/new-delhi", { isActive: false }, admin);
   assert.equal((await request("GET", "/service-areas/check?latitude=28.62&longitude=77.21")).body.available, false);
+  await request("PATCH", "/admin/service-areas/new-delhi", { isActive: true }, admin);
+  const blocked = await request("POST", "/admin/service-areas", { name: "Old Market", latitude: 28.62, longitude: 77.21, radiusKm: 1, isBlocked: true }, admin);
+  assert.equal(blocked.status, 201);
+  assert.equal((await request("GET", "/service-areas/check?latitude=28.62&longitude=77.21")).body.available, false);
+  assert.equal((await request("GET", "/service-areas/check?latitude=28.66&longitude=77.2")).body.available, true);
+  assert.equal((await request("DELETE", "/admin/service-areas/old-market", undefined, admin)).status, 200);
+  assert.equal((await request("GET", "/service-areas/check?latitude=28.62&longitude=77.21")).body.available, true);
+  await request("PATCH", "/admin/service-areas/new-delhi", { isActive: false }, admin);
 
   await request("PATCH", `/admin/users/${rider.body.user._id}/active`, { isActive: false }, admin);
   assert.equal((await request("GET", "/auth/me", undefined, rider.body.token)).status, 401, "blocked users are signed out");
   const adminUser = await User.findOne({ email: "admin@example.com" });
   assert.equal((await request("PATCH", `/admin/users/${adminUser._id}/active`, { isActive: false }, admin)).status, 400);
+  assert.equal((await request("DELETE", `/admin/users/${adminUser._id}`, undefined, admin)).status, 400, "admins cannot delete themselves");
+  const deleted = await request("DELETE", `/admin/users/${rider.body.user._id}`, undefined, admin);
+  assert.equal(deleted.status, 200);
+  const gone = await User.findById(rider.body.user._id);
+  assert.equal(gone.fullName, "Deleted user");
+  assert.ok(gone.deletedAt);
+  assert.equal((await request("GET", "/admin/users?search=rider@example.com", undefined, admin)).body.count, 0, "deleted users leave the list");
+  assert.equal((await request("DELETE", `/admin/users/${rider.body.user._id}`, undefined, admin)).status, 404);
 });
 
 test("doctors set hours and handle appointment requests", { skip }, async () => {

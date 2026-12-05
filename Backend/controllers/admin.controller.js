@@ -14,6 +14,7 @@ import Order from "../models/Order.js";
 import { getCoordinates } from "../utils/geo.js";
 import { clearServiceAreaCache, findServiceArea } from "../utils/serviceArea.js";
 import { inBackground, notifyAccountVerified } from "../utils/notify.js";
+import { deleteAccountData, deletionBlockers } from "../utils/accountDeletion.js";
 
 // profileImage lets the admin match the partner's photo with their licence before approving.
 const USER_FIELDS = "fullName email mobile profileImage isActive isVerified createdAt";
@@ -46,7 +47,7 @@ export const getOverview = async (_req, res, next) => {
         AmbulanceBooking.countDocuments({ status: { $in: AMBULANCE_ACTIVE } }),
         AmbulanceBooking.countDocuments({ safetyAlerts: { $elemMatch: { resolvedAt: null } } }),
         Order.countDocuments({ createdAt: { $gte: startOfDay } }),
-        ServiceArea.countDocuments({ isActive: true }),
+        ServiceArea.countDocuments({ isActive: true, isBlocked: { $ne: true } }),
       ]);
     const toMap = (rows) => Object.fromEntries(rows.map((row) => [row._id, row.count]));
     return res.json({
@@ -258,6 +259,10 @@ const readArea = (body, { requireAll }) => {
     if (typeof body.isActive !== "boolean") return { error: "isActive must be true or false." };
     update.isActive = body.isActive;
   }
+  if (body.isBlocked !== undefined) {
+    if (typeof body.isBlocked !== "boolean") return { error: "isBlocked must be true or false." };
+    update.isBlocked = body.isBlocked;
+  }
   if (requireAll && (!update.name || update.latitude === undefined || !update.radiusKm)) {
     return { error: "Name, centre point and radius are required." };
   }
@@ -282,7 +287,8 @@ export const createServiceArea = async (req, res, next) => {
     for (let suffix = 2; await ServiceArea.exists({ areaId }); suffix += 1) areaId = `${baseId}-${suffix}`;
     const area = await ServiceArea.create({ ...update, areaId, isActive: update.isActive ?? true });
     clearServiceAreaCache();
-    return res.status(201).json({ message: `${area.name} is now a service area.`, serviceArea: area });
+    const message = area.isBlocked ? `${area.name} is now blocked.` : `${area.name} is now a service area.`;
+    return res.status(201).json({ message, serviceArea: area });
   } catch (error) {
     return next(error);
   }
@@ -300,7 +306,20 @@ export const updateServiceArea = async (req, res, next) => {
     );
     if (!area) return res.status(404).json({ message: "Service area was not found." });
     clearServiceAreaCache();
-    return res.json({ message: "Service area updated.", serviceArea: area });
+    const message = update.isBlocked === true ? `${area.name} is blocked.`
+      : update.isBlocked === false ? `${area.name} is unblocked.` : "Service area updated.";
+    return res.json({ message, serviceArea: area });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+export const deleteServiceArea = async (req, res, next) => {
+  try {
+    const area = await ServiceArea.findOneAndDelete({ areaId: req.params.areaId });
+    if (!area) return res.status(404).json({ message: "Service area was not found." });
+    clearServiceAreaCache();
+    return res.json({ message: `${area.name} was deleted.` });
   } catch (error) {
     return next(error);
   }
@@ -328,7 +347,7 @@ export const listOrders = async (req, res, next) => {
 
 export const listUsers = async (req, res, next) => {
   try {
-    const filter = {};
+    const filter = { deletedAt: { $exists: false } };
     if (typeof req.query.role === "string" && req.query.role) filter.role = req.query.role;
     const search = typeof req.query.search === "string" ? req.query.search.trim().slice(0, 80) : "";
     if (search) {
@@ -356,6 +375,27 @@ export const setUserActive = async (req, res, next) => {
     ).select(`${LIST_USER_FIELDS} role`);
     if (!user) return res.status(404).json({ message: "User was not found, or is an admin." });
     return res.json({ message: req.body.isActive ? "Account unblocked." : "Account blocked.", user });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+// Erases a user's personal data the same way "delete my account" does.
+export const deleteUser = async (req, res, next) => {
+  try {
+    if (invalidId(res, req.params.userId, "User")) return undefined;
+    if (String(req.params.userId) === String(req.user._id)) {
+      return res.status(400).json({ message: "You cannot delete your own account here." });
+    }
+    const user = await User.findOne({ _id: req.params.userId, role: { $ne: "admin" }, deletedAt: { $exists: false } });
+    if (!user) return res.status(404).json({ message: "User was not found, or is an admin." });
+    const blockers = await deletionBlockers(user);
+    if (blockers.length) {
+      return res.status(409).json({ message: `${user.fullName} cannot be deleted yet: ${blockers.join(" ")} You can block them meanwhile.`, blockers });
+    }
+    const name = user.fullName;
+    await deleteAccountData(user._id);
+    return res.json({ message: `${name}'s account and data were deleted.` });
   } catch (error) {
     return next(error);
   }
