@@ -163,6 +163,11 @@ const Navbar = () => {
       { name: "Earnings", icon: Wallet, href: "/earnings" },
       { name: "My profile", icon: User, href: "/profile" },
     ] }],
+    home_care_provider: [{ title: "Work", items: [
+      { name: "Home care visits", icon: HeartHandshake, href: "/home-care/partner" },
+      { name: "Earnings", icon: Wallet, href: "/earnings" },
+      { name: "My profile", icon: User, href: "/profile" },
+    ] }],
     admin: [{ title: "Admin", items: [
       { name: "Admin panel", icon: ShieldCheck, href: "/admin" },
       { name: "My profile", icon: User, href: "/profile" },
@@ -201,6 +206,10 @@ const Navbar = () => {
     ],
     lab_partner: [
       { to: "/lab/dashboard", label: "Lab bookings", icon: FlaskConical },
+      { to: "/earnings", label: "Earnings", icon: Wallet },
+    ],
+    home_care_provider: [
+      { to: "/home-care/partner", label: "Home visits", icon: HeartHandshake },
       { to: "/earnings", label: "Earnings", icon: Wallet },
     ],
     admin: [

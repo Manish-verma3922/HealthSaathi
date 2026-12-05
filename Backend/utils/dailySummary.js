@@ -12,6 +12,8 @@ import MedicalStoreProfile from "../models/MedicalStoreProfile.js";
 import DeliveryBoyProfile from "../models/DeliveryBoyProfile.js";
 import LabPartnerProfile from "../models/LabPartnerProfile.js";
 import AmbulanceProviderProfile from "../models/AmbulanceProviderProfile.js";
+import HomeCareProviderProfile from "../models/HomeCareProviderProfile.js";
+import HomeCareBooking from "../models/HomeCareBooking.js";
 import { clientUrl, renderEmail, sendEmail } from "./email.js";
 import { istParts } from "./istTime.js";
 
@@ -22,6 +24,7 @@ const ROLE_NAMES = {
   delivery_boy: "Delivery partners",
   lab_partner: "Labs",
   ambulance_provider: "Ambulance providers",
+  home_care_provider: "Home care partners",
 };
 
 let lastSentDate = "";
@@ -38,7 +41,7 @@ export const buildDailySummary = async (date) => {
   const since = new Date(`${date}T00:00:00+05:30`);
   const until = new Date(since.getTime() + 24 * 60 * 60 * 1000);
   const today = { createdAt: { $gte: since, $lt: until } };
-  const [signups, ordersPlaced, ordersDelivered, ordersCancelled, appointments, labBookings, ambulanceBookings, messages, pending] = await Promise.all([
+  const [signups, ordersPlaced, ordersDelivered, ordersCancelled, appointments, labBookings, ambulanceBookings, homeCareBookings, messages, pending] = await Promise.all([
     User.aggregate([{ $match: { ...today, role: { $ne: "admin" } } }, { $group: { _id: "$role", count: { $sum: 1 } } }]),
     Order.countDocuments({ ...today, status: { $ne: "payment_pending" } }),
     Order.countDocuments({ status: "delivered", deliveredAt: { $gte: since, $lt: until } }),
@@ -46,6 +49,7 @@ export const buildDailySummary = async (date) => {
     Appointment.countDocuments(today),
     LabBooking.countDocuments(today),
     AmbulanceBooking.countDocuments(today),
+    HomeCareBooking.countDocuments(today),
     ContactMessage.countDocuments(today),
     Promise.all([
       DoctorProfile.countDocuments({ isListed: false, user: { $exists: true } }),
@@ -53,17 +57,18 @@ export const buildDailySummary = async (date) => {
       DeliveryBoyProfile.countDocuments({ isApproved: { $ne: true } }),
       LabPartnerProfile.countDocuments({ isListed: false }),
       AmbulanceProviderProfile.countDocuments({ isApproved: false }),
+      HomeCareProviderProfile.countDocuments({ isApproved: false }),
     ]),
   ]);
   const byRole = Object.fromEntries(signups.map((row) => [row._id, row.count]));
   const totalSignups = signups.reduce((sum, row) => sum + row.count, 0);
   const pendingTotal = pending.reduce((sum, count) => sum + count, 0);
-  const [doctors, stores, riders, labs, ambulances] = pending;
+  const [doctors, stores, riders, labs, ambulances, homeCare] = pending;
   const signupLine = totalSignups
     ? `New sign-ups: ${totalSignups} (${Object.entries(ROLE_NAMES).filter(([role]) => byRole[role]).map(([role, name]) => `${name} ${byRole[role]}`).join(", ")})`
     : "New sign-ups: 0";
   const pendingLine = pendingTotal
-    ? `Waiting for your approval: ${pendingTotal} (Doctors ${doctors}, Stores ${stores}, Delivery ${riders}, Labs ${labs}, Ambulance ${ambulances})`
+    ? `Waiting for your approval: ${pendingTotal} (Doctors ${doctors}, Stores ${stores}, Delivery ${riders}, Labs ${labs}, Ambulance ${ambulances}, Home care ${homeCare})`
     : "Waiting for your approval: none";
   return {
     lines: [
@@ -72,6 +77,7 @@ export const buildDailySummary = async (date) => {
       `Doctor appointments booked: ${appointments}`,
       `Lab test bookings: ${labBookings}`,
       `Ambulance requests: ${ambulanceBookings}`,
+      `Home care requests: ${homeCareBookings}`,
       `Contact form messages: ${messages}`,
       pendingLine,
     ],

@@ -1,6 +1,6 @@
 import jwt from "jsonwebtoken";
 
-export const ROLES = ["patient", "doctor", "medical_store", "delivery_boy", "lab_partner", "ambulance_provider"];
+export const ROLES = ["patient", "doctor", "medical_store", "delivery_boy", "lab_partner", "ambulance_provider", "home_care_provider"];
 
 // Bump when the Terms of Service or Privacy Policy change in a way users must accept again.
 export const LEGAL_VERSION = "2026-11-01";

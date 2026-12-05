@@ -115,12 +115,12 @@ const AreasTab = ({ token }) => {
       ) : (
         <ul className="mt-4 divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white">
           {data.serviceAreas.map((area) => (
-            <li key={area.areaId} className={`flex flex-wrap items-center gap-3 p-4 ${area.isBlocked ? "bg-red-50" : area.isActive ? "" : "opacity-60"}`}>
-              <div className="min-w-0 flex-1">
+            <li key={area.areaId} className={`flex flex-wrap items-center gap-2 p-4 ${area.isBlocked ? "bg-red-50" : area.isActive ? "" : "opacity-60"}`}>
+              <div className="mb-1 w-full min-w-0 sm:mb-0 sm:w-auto sm:flex-1">
                 <p className="font-semibold text-slate-950">
                   {area.name}{area.state && `, ${area.state}`}
-                  {area.isBlocked && <span className="ml-2 rounded-full bg-red-100 px-2 py-0.5 text-[11px] font-bold text-red-700">Blocked</span>}
-                  {!area.isActive && !area.isBlocked && <span className="ml-2 rounded-full bg-slate-200 px-2 py-0.5 text-[11px] font-bold text-slate-700">Paused</span>}
+                  {area.isBlocked && <span className="ml-2 whitespace-nowrap rounded-full bg-red-100 px-2 py-0.5 text-[11px] font-bold text-red-700">Blocked</span>}
+                  {!area.isActive && !area.isBlocked && <span className="ml-2 whitespace-nowrap rounded-full bg-slate-200 px-2 py-0.5 text-[11px] font-bold text-slate-700">Paused</span>}
                 </p>
                 <p className="text-sm text-slate-500">{area.radiusKm} km around {area.latitude.toFixed(3)}, {area.longitude.toFixed(3)}</p>
               </div>

@@ -43,7 +43,7 @@ const groups = [
     title: "Operations",
     items: [
       ["orders", "Orders", ClipboardList, "Every medicine order and its status."],
-      ["home-care", "Home care", HeartHandshake, "Home care requests."],
+      ["home-care", "Home care", HeartHandshake, "Home care requests and partners."],
       ["lab-tests", "Lab tests", FlaskConical, "The lab test and package catalogue."],
       ["areas", "Service areas", Map, "Where Health Saathi delivers."],
       ["complaints", "Complaints", MessageSquareWarning, "Patient complaints to resolve."],
@@ -101,6 +101,7 @@ const usePendingCounts = (token) => {
     labs: pending.labs,
     riders: pending.riders,
     ambulance: (pending.ambulances ?? 0) + (pending.ambulanceProviders ?? 0),
+    "home-care": (pending.homeCareProviders ?? 0) + (pending.homeCareRequests ?? 0),
   };
 };
 

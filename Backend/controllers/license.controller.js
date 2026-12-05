@@ -5,7 +5,7 @@ import { MAX_PRESCRIPTION_BYTES, detectFileType, openFile, saveFile } from "../u
 import { logAccess } from "../utils/accessLog.js";
 
 const BUCKET = "licenses";
-export const PARTNER_ROLES = ["doctor", "medical_store", "delivery_boy", "lab_partner", "ambulance_provider"];
+export const PARTNER_ROLES = ["doctor", "medical_store", "delivery_boy", "lab_partner", "ambulance_provider", "home_care_provider"];
 const PUBLIC_FIELDS = "fileName mimeType size createdAt updatedAt";
 
 // What each partner should upload.
@@ -15,6 +15,7 @@ export const LICENSE_LABELS = {
   delivery_boy: "Driving licence",
   lab_partner: "Lab licence or NABL certificate",
   ambulance_provider: "Ambulance / agency registration certificate",
+  home_care_provider: "Nursing / physiotherapy council certificate or agency registration",
 };
 
 // Partners must have a document on file before an admin can approve them.

@@ -6,7 +6,7 @@ import { readFileForUpload } from "../../utils/readFileForUpload";
 import { openProtectedFile } from "../../utils/openProtectedFile";
 import LoadingSkeleton from "../ui/LoadingSkeleton.jsx";
 
-const PARTNER_ROLES = ["doctor", "medical_store", "delivery_boy", "lab_partner", "ambulance_provider"];
+const PARTNER_ROLES = ["doctor", "medical_store", "delivery_boy", "lab_partner", "ambulance_provider", "home_care_provider"];
 
 const formatDate = (value) => new Date(value).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 

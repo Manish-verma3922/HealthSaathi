@@ -82,6 +82,24 @@ describe("registration", () => {
     );
   });
 
+  it("lets nurses and home care agencies register and asks which visits they do", async () => {
+    api.get.mockResolvedValue({ emailRequired: false });
+    const { container } = renderRegister();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    fireEvent.click(screen.getByRole("button", { name: /Home Care Partner/ }));
+    expect(screen.getByText("Home Care Partner Information")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "nurse-password" } });
+    fireEvent.change(screen.getByLabelText("Confirm Password"), { target: { value: "nurse-password" } });
+    fireEvent.click(screen.getByRole("checkbox", { name: /I agree to the Terms of Service/ }));
+
+    fireEvent.submit(container.querySelector("form"));
+    expect(await screen.findByText(/Choose at least one kind of home visit/)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("checkbox", { name: /Physiotherapy/ }));
+    fireEvent.submit(container.querySelector("form"));
+    expect(await screen.findByText(/Please choose your licence document/)).toBeInTheDocument();
+  });
+
   it("asks to verify again when a verified email is edited", async () => {
     renderRegister();
     fireEvent.click(screen.getByRole("button", { name: /Patient/ }));

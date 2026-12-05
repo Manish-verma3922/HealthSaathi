@@ -5,6 +5,7 @@ import MedicalStoreProfile from "../models/MedicalStoreProfile.js";
 import DeliveryBoyProfile from "../models/DeliveryBoyProfile.js";
 import LabPartnerProfile from "../models/LabPartnerProfile.js";
 import AmbulanceProviderProfile from "../models/AmbulanceProviderProfile.js";
+import HomeCareProviderProfile from "../models/HomeCareProviderProfile.js";
 import { LEGAL_VERSION, validateCredentials } from "../utils/auth.js";
 import { validateProfileImage } from "../utils/image.js";
 import { createHash, randomBytes } from "node:crypto";
@@ -25,6 +26,7 @@ const profileModels = {
   delivery_boy: DeliveryBoyProfile,
   lab_partner: LabPartnerProfile,
   ambulance_provider: AmbulanceProviderProfile,
+  home_care_provider: HomeCareProviderProfile,
 };
 
 // Profile fields a user may change after registration. Listing, verification
@@ -36,6 +38,7 @@ const editableProfileFields = {
   delivery_boy: ["dateOfBirth", "gender", "address", "city", "state", "pincode", "vehicleType", "vehicleNumber"],
   lab_partner: ["labName", "nablNumber", "gstNumber", "pathologistName", "labAddress", "city", "state", "pincode"],
   ambulance_provider: ["providerName", "providerType", "address", "city", "state", "pincode"],
+  home_care_provider: ["providerName", "providerType", "qualification", "experience", "categories", "address", "city", "state", "pincode"],
 };
 
 // License identifiers are accepted only once, at registration.
@@ -46,6 +49,7 @@ const registrationOnlyFields = {
   delivery_boy: ["drivingLicenseNumber"],
   lab_partner: ["labLicenseNumber"],
   ambulance_provider: ["registrationNumber"],
+  home_care_provider: ["registrationNumber"],
 };
 
 const pickFields = (source, fields) =>

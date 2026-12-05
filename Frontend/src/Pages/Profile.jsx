@@ -78,6 +78,24 @@ const roleFields = {
     { name: "state", label: "State" },
     { name: "pincode", label: "Pincode" },
   ],
+  home_care_provider: [
+    { name: "providerName", label: "Your name / agency name" },
+    {
+      name: "providerType",
+      label: "Partner type",
+      type: "select",
+      options: [
+        { value: "individual", label: "Individual (nurse / physio / caregiver)" },
+        { value: "agency", label: "Home care agency" },
+      ],
+    },
+    { name: "qualification", label: "Qualification (e.g. GNM, B.Sc Nursing, BPT)" },
+    { name: "experience", label: "Experience (years)", type: "number" },
+    { name: "address", label: "Address", type: "textarea" },
+    { name: "city", label: "City" },
+    { name: "state", label: "State" },
+    { name: "pincode", label: "Pincode" },
+  ],
   delivery_boy: [
     { name: "dateOfBirth", label: "Date of birth", type: "date" },
     { name: "gender", label: "Gender", type: "select", options: genderOptions },
@@ -101,6 +119,7 @@ const licenseFields = {
   delivery_boy: ["drivingLicenseNumber", "Driving license number"],
   lab_partner: ["labLicenseNumber", "Lab registration number"],
   ambulance_provider: ["registrationNumber", "Registration number"],
+  home_care_provider: ["registrationNumber", "Council / agency registration number"],
 };
 
 const roleNames = {
@@ -110,6 +129,7 @@ const roleNames = {
   delivery_boy: "Delivery Partner",
   lab_partner: "Diagnostic Lab",
   ambulance_provider: "Ambulance Partner",
+  home_care_provider: "Home Care Partner",
   admin: "Admin",
 };
 

@@ -39,7 +39,8 @@ import { listAccessLogs } from "../controllers/accessLog.controller.js";
 import { listOrderIssues, resolveOrderIssue } from "../controllers/orderIssue.controller.js";
 import { adminCreateCoupon, adminListCoupons, adminUpdateCoupon } from "../controllers/coupon.controller.js";
 import {
-  adminCreateService, adminImportStarterServices, adminListBookings, adminListServices, adminUpdateBooking, adminUpdateService,
+  adminCreateService, adminImportStarterServices, adminListBookings, adminListProviders, adminListServices, adminSetProviderApproval,
+  adminUpdateBooking, adminUpdateService,
 } from "../controllers/homeCare.controller.js";
 
 const router = express.Router();
@@ -91,6 +92,8 @@ router.post("/home-care/services/import-starter", adminImportStarterServices);
 router.patch("/home-care/services/:serviceId", adminUpdateService);
 router.get("/home-care/bookings", adminListBookings);
 router.patch("/home-care/bookings/:bookingId", adminUpdateBooking);
+router.get("/home-care/providers", adminListProviders);
+router.patch("/home-care/providers/:providerId/approval", adminSetProviderApproval);
 
 router.get("/earnings", getPlatformEarnings);
 router.get("/earnings/:userId", getPartnerEarnings);

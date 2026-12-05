@@ -5,19 +5,24 @@ import { EmptyState, Notice, StatusFilter } from "./shared";
 import { formatDate, useAdminData } from "./adminData";
 import { promptDialog } from "../ui/dialog.js";
 import LoadingSkeleton from "../ui/LoadingSkeleton.jsx";
+import LicenseLink from "./LicenseLink";
+
+const CATEGORY_NAMES = { nursing: "Nursing", physiotherapy: "Physiotherapy", elder_care: "Elder care", mother_baby: "Mother & baby", other: "Other" };
 
 const NEXT = { requested: ["confirmed", "cancelled"], confirmed: ["assigned", "cancelled"], assigned: ["completed", "cancelled"] };
 const LABELS = { confirmed: "Confirm", assigned: "Assign caregiver", completed: "Mark completed", cancelled: "Cancel" };
 
-const BookingCard = ({ booking, token, onDone }) => {
+const BookingCard = ({ booking, token, onDone, partners }) => {
   const [caregiver, setCaregiver] = useState({ name: "", phone: "" });
+  // A registered partner ("" = type a caregiver by hand).
+  const [providerId, setProviderId] = useState("");
   const [error, setError] = useState("");
   const act = async (status) => {
     setError("");
     try {
       const note = status === "cancelled" ? await promptDialog({ title: "Cancel this booking", message: "Reason for the patient:", defaultValue: "No caregiver is free at this time.", confirmLabel: "Cancel booking" }) : undefined;
       if (status === "cancelled" && note === null) return;
-      const result = await api.patch(`/admin/home-care/bookings/${booking._id}`, { status, caregiverName: caregiver.name, caregiverPhone: caregiver.phone, ...(note && { adminNote: note }) }, { token });
+      const result = await api.patch(`/admin/home-care/bookings/${booking._id}`, { status, ...(providerId ? { providerId } : { caregiverName: caregiver.name, caregiverPhone: caregiver.phone }), ...(note && { adminNote: note }) }, { token });
       onDone(result.message);
     } catch (requestError) {
       setError(requestError.message);
@@ -32,7 +37,7 @@ const BookingCard = ({ booking, token, onDone }) => {
           <p className="text-sm text-slate-500">{booking.address}</p>
           {booking.notes && <p className="mt-1 text-sm text-slate-700">“{booking.notes}”</p>}
           <a href={`tel:${booking.patient?.mobile}`} className="mt-1 inline-flex items-center gap-1 text-sm text-violet-700"><Phone size={13} /> {booking.patient?.mobile}</a>
-          {booking.caregiver?.name && <p className="text-sm text-emerald-800">Caregiver: {booking.caregiver.name} · {booking.caregiver.phone}</p>}
+          {booking.caregiver?.name && <p className="text-sm text-emerald-800">Caregiver: {booking.caregiver.name} · {booking.caregiver.phone}{booking.provider && " · registered partner"}</p>}
         </div>
         <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold capitalize text-slate-700">{booking.status}</span>
       </div>
@@ -40,8 +45,20 @@ const BookingCard = ({ booking, token, onDone }) => {
         <div className="mt-3 flex flex-wrap items-end gap-2">
           {booking.status === "confirmed" && (
             <>
+              <select value={providerId} onChange={(e) => setProviderId(e.target.value)} aria-label="Home care partner" className="rounded-xl border border-slate-300 px-3 py-1.5 text-sm">
+                <option value="">Type caregiver by hand</option>
+                {partners.map((partner) => (
+                  <option key={partner._id} value={partner.user?._id}>
+                    {partner.providerName} · {partner.city}{partner.isAvailable ? "" : " (not available)"}{partner.openVisits ? ` · ${partner.openVisits} open` : ""}
+                  </option>
+                ))}
+              </select>
+              {!providerId && (
+                <>
               <input value={caregiver.name} onChange={(e) => setCaregiver({ ...caregiver, name: e.target.value })} placeholder="Caregiver name" aria-label="Caregiver name" className="rounded-xl border border-slate-300 px-3 py-1.5 text-sm" />
               <input value={caregiver.phone} onChange={(e) => setCaregiver({ ...caregiver, phone: e.target.value })} placeholder="Mobile" aria-label="Caregiver mobile" className="w-36 rounded-xl border border-slate-300 px-3 py-1.5 text-sm" />
+                </>
+              )}
             </>
           )}
           {NEXT[booking.status].map((status) => (
@@ -54,11 +71,65 @@ const BookingCard = ({ booking, token, onDone }) => {
   );
 };
 
-// Home nursing / physiotherapy: the service list and the bookings our care team handles.
+// Nurses, physiotherapists, caregivers and agencies who signed up: approve them after checking the certificate.
+const PartnersSection = ({ token, providers, onChange }) => {
+  const [filter, setFilter] = useState("pending");
+  const [notice, setNotice] = useState({ error: "", message: "" });
+  const list = (providers.data?.providers ?? []).filter((item) => filter === "all" || (filter === "pending" ? !item.isApproved : item.isApproved));
+  const setApproval = async (provider, isApproved) => {
+    try {
+      const result = await api.patch(`/admin/home-care/providers/${provider._id}/approval`, { isApproved }, { token });
+      setNotice({ error: "", message: result.message });
+      onChange();
+    } catch (requestError) {
+      setNotice({ error: requestError.message, message: "" });
+    }
+  };
+  return (
+    <section>
+      <h2 className="mb-3 font-bold text-slate-950">Home care partners</h2>
+      <StatusFilter value={filter} onChange={setFilter} options={[["pending", "Pending"], ["approved", "Approved"], ["all", "All"]]} />
+      <Notice error={notice.error || providers.error} message={notice.message} />
+      {!providers.data ? <LoadingSkeleton label="Loading home care partners..." /> : list.length === 0 ? <EmptyState>No home care partners here.</EmptyState> : (
+        <ul className="mt-4 space-y-3">
+          {list.map((provider) => (
+            <li key={provider._id} className="flex flex-wrap items-start justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <div>
+                <p className="font-bold text-slate-950">
+                  {provider.providerName}
+                  <span className="ml-2 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-700">{provider.providerType === "agency" ? "Agency" : "Individual"}</span>
+                  {provider.isApproved && !provider.isAvailable && <span className="ml-2 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-800">Not available</span>}
+                </p>
+                <p className="text-sm text-slate-600">
+                  {provider.qualification} · {provider.experience ?? 0} yrs{provider.registrationNumber && <> · Reg. <strong>{provider.registrationNumber}</strong></>}
+                </p>
+                <p className="text-sm text-slate-600">{(provider.categories ?? []).map((value) => CATEGORY_NAMES[value] ?? value).join(", ") || "No services chosen"}</p>
+                <p className="text-sm text-slate-600">{provider.address}, {provider.city} {provider.pincode}</p>
+                <p className="text-sm text-slate-600">
+                  {provider.user?.fullName} · <a href={`tel:${provider.user?.mobile}`} className="text-violet-700">{provider.user?.mobile}</a> · {provider.user?.email}
+                </p>
+                <LicenseLink profile={provider} token={token} />
+              </div>
+              {provider.isApproved ? (
+                <button type="button" onClick={() => setApproval(provider, false)} className="rounded-xl border border-red-200 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50">Suspend</button>
+              ) : (
+                <button type="button" onClick={() => setApproval(provider, true)} className="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700">Approve</button>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+};
+
+// Home nursing / physiotherapy: the service list, the bookings our care team handles and the partners who visit.
 const HomeCareTab = ({ token }) => {
   const [status, setStatus] = useState("open");
   const bookings = useAdminData(`/admin/home-care/bookings?status=${status}`, token);
   const services = useAdminData("/admin/home-care/services", token);
+  const providers = useAdminData("/admin/home-care/providers", token);
+  const approvedPartners = (providers.data?.providers ?? []).filter((item) => item.isApproved && item.user?.isActive !== false);
   const [notice, setNotice] = useState({ error: "", message: "" });
 
   const importStarter = async () => {
@@ -86,10 +157,11 @@ const HomeCareTab = ({ token }) => {
         <Notice error={notice.error || bookings.error} message={notice.message} />
         {!bookings.data ? <LoadingSkeleton label="Loading bookings..." /> : bookings.data.bookings.length === 0 ? <EmptyState>No bookings here.</EmptyState> : (
           <ul className="mt-4 space-y-3">
-            {bookings.data.bookings.map((booking) => <BookingCard key={booking._id} booking={booking} token={token} onDone={(message) => { setNotice({ error: "", message }); bookings.refresh(); }} />)}
+            {bookings.data.bookings.map((booking) => <BookingCard key={booking._id} booking={booking} token={token} partners={approvedPartners} onDone={(message) => { setNotice({ error: "", message }); bookings.refresh(); }} />)}
           </ul>
         )}
       </section>
+      <PartnersSection token={token} providers={providers} onChange={providers.refresh} />
       <section>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-bold text-slate-950">Services & prices</h2>

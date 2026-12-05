@@ -3,6 +3,7 @@ import { api } from "../api/client";
 import { setTokenRefresher } from "../api/tokenRefresher";
 import { AuthContext } from "./authStore";
 import { setRealtimeToken } from "../realtime/socket";
+import { disablePushOnSignOut } from "../utils/webPush";
 
 const AUTH_STORAGE_KEY = "healthSaathiAuth";
 const SESSION_ENDED = "Your session has expired. Please sign in again.";
@@ -65,6 +66,8 @@ export const AuthProvider = ({ children }) => {
 
   const logout = useCallback(() => {
     const refreshToken = authRef.current?.refreshToken;
+    // This browser must not keep showing the signed-out person's health notifications.
+    disablePushOnSignOut(authRef.current?.token).catch(() => {});
     // End the session on the server too (works even if the access token has expired).
     if (refreshToken) api.post("/auth/logout", { refreshToken }).catch(() => {});
     clearAuth();

@@ -23,6 +23,8 @@ import Pharmacy from "../models/Pharmacy.js";
 import DeliveryBoyProfile from "../models/DeliveryBoyProfile.js";
 import LabPartnerProfile from "../models/LabPartnerProfile.js";
 import AmbulanceProviderProfile from "../models/AmbulanceProviderProfile.js";
+import HomeCareProviderProfile from "../models/HomeCareProviderProfile.js";
+import HomeCareBooking from "../models/HomeCareBooking.js";
 import LicenseDocument from "../models/LicenseDocument.js";
 import AiChatSession from "../ai-assistant/models/AiChatSession.js";
 import { riderCashFor } from "./riderCash.js";
@@ -82,6 +84,9 @@ export const deletionBlockers = async (user) => {
   if (user.role === "ambulance_provider" && await AmbulanceBooking.exists({ provider: id, status: { $in: AMBULANCE_ACTIVE } })) {
     blockers.push("One of your ambulances is on a trip.");
   }
+  if (user.role === "home_care_provider" && await HomeCareBooking.exists({ provider: id, status: "assigned" })) {
+    blockers.push("You have home care visits assigned to you. Complete them or ask our team to reassign them.");
+  }
   return blockers;
 };
 
@@ -118,6 +123,7 @@ export const deleteAccountData = async (userId) => {
     LabPartnerProfile.updateMany({ user: id }, { $set: { isListed: false } }),
     AmbulanceProviderProfile.updateMany({ user: id }, { $set: { isApproved: false } }),
     AmbulanceVehicle.updateMany({ provider: id }, { $set: { isOnline: false } }),
+    HomeCareProviderProfile.updateMany({ user: id }, { $set: { isApproved: false, isAvailable: false } }),
     // Names copied onto kept records are removed too.
     Order.updateMany({ customer: id }, { $set: { patientName: "Deleted user", "delivery.address": "Deleted" } }),
     Appointment.updateMany({ patient: id }, { $set: { patientName: "Deleted user" } }),

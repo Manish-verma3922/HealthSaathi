@@ -252,6 +252,7 @@ const PARTNER_NAMES = {
   delivery_boy: "delivery partner",
   lab_partner: "lab",
   ambulance_provider: "ambulance provider",
+  home_care_provider: "home care partner",
 };
 
 // Tells every admin (in the app and by email) that a partner signed up and waits for approval.

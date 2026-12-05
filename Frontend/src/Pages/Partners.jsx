@@ -7,6 +7,7 @@ import {
   ClipboardCheck,
   FileText,
   FlaskConical,
+  HeartHandshake,
   Siren,
   Handshake,
   MapPin,
@@ -86,6 +87,19 @@ const partnerTypes = [
     ],
     needs: "RC, insurance and fitness of each ambulance; driver's licence, police verification and photo",
   },
+  {
+    role: "home_care_provider",
+    joinLabel: "Join as home care partner",
+    title: "Nurses & home care",
+    icon: HeartHandshake,
+    color: "from-pink-500 to-rose-600",
+    points: [
+      [MapPin, "Home nursing, physiotherapy and elder care visits near you"],
+      [CalendarCheck, "Every visit with the patient's address, time and phone"],
+      [Wallet, "Patients pay you after the visit; track earnings in one place"],
+    ],
+    needs: "Nursing / physiotherapy council certificate or agency registration, qualification",
+  },
 ];
 
 const steps = [
@@ -111,7 +125,7 @@ const Partners = () => (
           Grow with a healthcare network <span className="text-gradient-light">built for your city.</span>
         </h1>
         <p className="mx-auto mt-5 max-w-2xl text-lg text-slate-300 animate-fade-up [animation-delay:160ms]">
-          Doctors, pharmacies and delivery partners use one simple dashboard for appointments, orders and earnings.
+          Doctors, pharmacies, labs, ambulances, nurses and delivery partners use one simple dashboard for their work and earnings.
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-3 animate-fade-up [animation-delay:240ms]">
           <Link to="/register" className="group inline-flex items-center gap-2 rounded-2xl bg-white px-6 py-3.5 text-sm font-bold text-slate-950 shadow-lg transition hover:-translate-y-0.5">
@@ -124,7 +138,7 @@ const Partners = () => (
 
     <main className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
       <Reveal>
-        <SectionHeading eyebrow="Who can join" title="Three ways to" highlight="partner with us" />
+        <SectionHeading eyebrow="Who can join" title="Six ways to" highlight="partner with us" />
       </Reveal>
       <div className="mt-12 grid gap-6 lg:grid-cols-3">
         {partnerTypes.map(({ role, title, joinLabel, icon: Icon, color, points, needs }, index) => (

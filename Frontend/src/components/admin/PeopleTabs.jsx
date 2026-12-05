@@ -122,7 +122,7 @@ export const RidersTab = ({ token }) => {
   );
 };
 
-const roleLabels = { patient: "Patient", doctor: "Doctor", medical_store: "Store", delivery_boy: "Rider", lab_partner: "Lab", ambulance_provider: "Ambulance", admin: "Admin" };
+const roleLabels = { patient: "Patient", doctor: "Doctor", medical_store: "Store", delivery_boy: "Rider", lab_partner: "Lab", ambulance_provider: "Ambulance", home_care_provider: "Home care", admin: "Admin" };
 
 export const UsersTab = ({ token, currentUserId }) => {
   const [role, setRole] = useState("");
@@ -159,14 +159,14 @@ export const UsersTab = ({ token, currentUserId }) => {
       ) : (
         <ul className="mt-4 divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white">
           {data.users.map((user) => (
-            <li key={user._id} className={`flex flex-wrap items-center gap-3 p-4 ${user.isActive ? "" : "bg-red-50/50"}`}>
-              <div className="min-w-0 flex-1">
+            <li key={user._id} className={`flex flex-wrap items-center gap-x-3 gap-y-3 p-4 ${user.isActive ? "" : "bg-red-50/50"}`}>
+              <div className="w-full min-w-0 sm:w-auto sm:flex-1">
                 <p className="font-semibold text-slate-950">
                   {user.fullName}
-                  <span className="ml-2 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-700">{roleLabels[user.role]}</span>
-                  {!user.isActive && <span className="ml-2 rounded-full bg-red-100 px-2 py-0.5 text-[11px] font-bold text-red-800">Blocked</span>}
+                  <span className="ml-2 whitespace-nowrap rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-700">{roleLabels[user.role]}</span>
+                  {!user.isActive && <span className="ml-2 whitespace-nowrap rounded-full bg-red-100 px-2 py-0.5 text-[11px] font-bold text-red-800">Blocked</span>}
                 </p>
-                <p className="text-sm text-slate-500">{user.email} · {user.mobile}</p>
+                <p className="break-all text-sm text-slate-500">{user.email} · {user.mobile}</p>
               </div>
               {user.role !== "admin" && user._id !== currentUserId && (
                 <button
@@ -204,7 +204,25 @@ export const OrdersTab = ({ token }) => {
       {!data ? <LoadingSkeleton label="Loading orders..." /> : data.orders.length === 0 ? (
         <EmptyState>No orders here.</EmptyState>
       ) : (
-        <div className="mt-4 overflow-x-auto rounded-2xl border border-slate-200 bg-white">
+        <>
+        {/* Phones: one card per order. */}
+        <ul className="mt-4 space-y-3 md:hidden">
+          {data.orders.map((order) => (
+            <li key={order._id} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+              <div className="flex items-start justify-between gap-2">
+                <p className="text-xs text-slate-500">{formatDate(order.createdAt)}</p>
+                <StatusBadge status={order.status} />
+              </div>
+              <p className="mt-2 font-semibold text-slate-950">{order.customer?.fullName} <span className="text-xs font-normal text-slate-500">{order.customer?.mobile}</span></p>
+              <p className="text-sm text-slate-600">{order.pharmacy?.name}{order.pharmacy?.city && `, ${order.pharmacy.city}`}</p>
+              <p className="text-sm text-slate-600">Rider: {order.deliveryPartner?.fullName ?? "—"}</p>
+              <div className="mt-2 border-t border-slate-100 pt-2">
+                <PaymentInfo order={order} />
+              </div>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-4 hidden overflow-x-auto rounded-2xl border border-slate-200 bg-white md:block">
           <table className="w-full min-w-[720px] text-left text-sm">
             <thead className="bg-slate-50 text-xs uppercase text-slate-500">
               <tr><th className="p-3">Placed</th><th className="p-3">Customer</th><th className="p-3">Pharmacy</th><th className="p-3">Rider</th><th className="p-3">Total</th><th className="p-3">Payment</th><th className="p-3">Status</th></tr>
@@ -224,6 +242,7 @@ export const OrdersTab = ({ token }) => {
             </tbody>
           </table>
         </div>
+        </>
       )}
     </div>
   );
