@@ -36,6 +36,7 @@ export const usePolling = (load, intervalMs, enabled = true, { events = ["notifi
   useRealtimeEvent(enabled ? events : [], () => refresh());
 
   const effectiveInterval = live ? intervalMs * LIVE_SLOWDOWN : intervalMs;
+  // `load` is in the deps so a new filter or search (a new memoised load) fetches at once.
   useEffect(() => {
     if (!enabled) return undefined;
     refresh();
@@ -46,7 +47,7 @@ export const usePolling = (load, intervalMs, enabled = true, { events = ["notifi
       window.clearInterval(timer);
       controllerRef.current?.abort();
     };
-  }, [enabled, effectiveInterval, refresh]);
+  }, [enabled, effectiveInterval, refresh, load]);
 
   return { data, error, refresh };
 };
