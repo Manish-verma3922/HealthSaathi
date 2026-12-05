@@ -28,7 +28,21 @@ const AccessLogsTab = ({ token }) => {
       {!data ? <LoadingSkeleton label="Loading access log..." /> : entries.length === 0 ? (
         <EmptyState>No entries here.</EmptyState>
       ) : (
-        <div className="mt-4 overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <>
+        {/* Phones: one card per entry. */}
+        <ul className="mt-4 space-y-3 md:hidden">
+          {entries.map((entry) => (
+            <li key={entry._id} className="rounded-2xl border border-slate-200 bg-white p-4 text-sm shadow-sm">
+              <p className="text-xs text-slate-500">{formatDate(entry.createdAt)} · <span className="font-mono">{entry.ip || "—"}</span></p>
+              <p className="mt-1 text-slate-700">
+                <strong className="text-slate-900">{entry.actor?.fullName ?? "Deleted user"}</strong>{" "}
+                <span className="text-xs text-slate-500">({ROLE_TEXT[entry.actorRole] ?? entry.actorRole})</span>
+              </p>
+              <p className="mt-1 text-slate-700">{ACTION_TEXT[entry.action] ?? entry.action}: <strong className="text-slate-900">{entry.subject?.fullName ?? "Deleted user"}</strong></p>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-4 hidden overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm md:block">
           <table className="w-full min-w-[640px] text-left text-sm">
             <thead className="bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
               <tr>
@@ -58,6 +72,7 @@ const AccessLogsTab = ({ token }) => {
             </tbody>
           </table>
         </div>
+        </>
       )}
     </div>
   );

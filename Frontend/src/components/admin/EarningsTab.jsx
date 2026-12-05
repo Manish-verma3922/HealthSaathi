@@ -6,7 +6,7 @@ import { Notice, Toolbar } from "./shared";
 import { btn } from "./styles";
 import LoadingSkeleton from "../ui/LoadingSkeleton.jsx";
 
-const ROLE_NAMES = { doctor: "Doctor", medical_store: "Medical store", delivery_boy: "Delivery partner", lab_partner: "Diagnostic lab", ambulance_provider: "Ambulance provider" };
+const ROLE_NAMES = { doctor: "Doctor", medical_store: "Medical store", delivery_boy: "Delivery partner", lab_partner: "Diagnostic lab", ambulance_provider: "Ambulance provider", home_care_provider: "Home care partner" };
 
 const Card = ({ label, value, hint, highlight = false }) => (
   <div className={`rounded-2xl p-5 shadow-sm ${highlight ? "bg-gradient-to-br from-violet-600 to-indigo-600 text-white" : "border border-slate-200 bg-white"}`}>
@@ -76,6 +76,7 @@ const EarningsTab = ({ token }) => {
             <Card label="Delivery payouts" value={formatMoney(data.deliveries.cost)} hint={`${data.deliveries.count} deliveries × ${formatMoney(data.rates.riderPayPerDelivery)}`} />
             {data.labBookings && <Card label="Lab tests" value={formatMoney(data.labBookings.gross)} hint={`${data.labBookings.count} reports · ${formatMoney(data.labBookings.commission)} commission`} />}
             {data.ambulanceTrips && <Card label="Ambulance fares" value={formatMoney(data.ambulanceTrips.gross)} hint={`${data.ambulanceTrips.count} trips · ${formatMoney(data.ambulanceTrips.commission)} commission`} />}
+            {data.homeCareVisits && <Card label="Home care visits" value={formatMoney(data.homeCareVisits.gross)} hint={`${data.homeCareVisits.count} visits · ${formatMoney(data.homeCareVisits.commission)} commission`} />}
             <Card highlight label="Platform net income" value={formatMoney(data.platformNet)} hint="All commissions and delivery fees minus delivery pay" />
             {data.cashWithRiders > 0 && <Card label="Cash with riders" value={formatMoney(data.cashWithRiders)} hint="Collected on cash orders, not handed over yet" />}
           </div>
@@ -89,9 +90,9 @@ const EarningsTab = ({ token }) => {
                 {data.partners.map((partner) => (
                   <li key={partner.user._id} className="px-5 py-3">
                     <div className="flex flex-wrap items-center gap-3">
-                      <div className="min-w-0 flex-1">
+                      <div className="w-full min-w-0 sm:w-auto sm:flex-1">
                         <p className="font-semibold text-slate-900">{partner.user.fullName}</p>
-                        <p className="text-xs text-slate-500">{ROLE_NAMES[partner.user.role]} · {partner.user.email} · paid out {formatMoney(partner.paidOut)}</p>
+                        <p className="break-words text-xs text-slate-500">{ROLE_NAMES[partner.user.role]} · {partner.user.email} · paid out {formatMoney(partner.paidOut)}</p>
                         {partner.cashInHand > 0 && (
                           <p className="mt-0.5 text-xs font-semibold text-amber-700">Holding {formatMoney(partner.cashInHand)} collected cash</p>
                         )}

@@ -121,7 +121,7 @@ const AiLearningTab = ({ token }) => {
       </div>
       <Notice error={error} message={notice} />
 
-      <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         <Stat label="Conversations" value={stats?.sessions} />
         <Stat label="This week" value={stats?.sessionsThisWeek} />
         <Stat label="Emergencies flagged" value={stats?.emergencies} />
