@@ -1,10 +1,12 @@
 import { useState } from "react";
-import { ActivityIndicator, Alert, ScrollView, StyleSheet, View } from "react-native";
+import { ActivityIndicator, Alert, ScrollView, Share, StyleSheet, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { Building2, Languages, MessageSquareText, Star, Video, Zap } from "lucide-react-native";
-import { AppText, Badge, Button, Card, DateStrip, EmptyState, ErrorState, LoadingState, Notice, OptionChips, ScreenHeader, SectionTitle, SlotGrid, TextField } from "@/components/ui";
+import { Building2, Languages, MessageSquareText, Share2, Star, Video, Zap } from "lucide-react-native";
+import { AppText, Badge, Button, Card, DateStrip, EmptyState, ErrorState, HeaderIconButton, LoadingState, Notice, OptionChips, ScreenHeader, SectionTitle, SlotGrid, TextField } from "@/components/ui";
 import DoctorAvatar from "@/components/patient/DoctorAvatar";
+import ReviewsList from "@/components/patient/ReviewsList";
+import { WEBSITE_URL } from "@/config";
 import { api } from "@/api/client";
 import { useAuth } from "@/context/useAuth";
 import { useApi } from "@/hooks/useApi";
@@ -90,7 +92,12 @@ const DoctorDetailScreen = () => {
 
   return (
     <View style={styles.flex}>
-      <ScreenHeader title={doctor.name} subtitle={doctor.specialization} gradient={gradients.blue} />
+      <ScreenHeader
+        title={doctor.name}
+        subtitle={doctor.specialization}
+        gradient={gradients.blue}
+        right={<HeaderIconButton icon={Share2} label="Share this doctor" onPress={() => Share.share({ message: `${doctor.name} (${doctor.specialization}) on Health Saathi. Book a clinic visit or online consultation: ${WEBSITE_URL}/doctors/${doctor._id}` }).catch(() => {})} />}
+      />
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <Animated.View entering={FadeInDown.duration(500)} style={[styles.profile, shadows.md]}>
           <DoctorAvatar doctor={doctor} size={84} online={doctor.isAvailableNow} />
@@ -126,6 +133,11 @@ const DoctorDetailScreen = () => {
         </Card>
 
         <Card index={3}>
+          <SectionTitle>Patient reviews</SectionTitle>
+          <ReviewsList targetType="doctor" target={doctor._id} />
+        </Card>
+
+        <Card index={4}>
           <SectionTitle>Book an appointment</SectionTitle>
           <OptionChips
             options={[{ value: "in_person", label: "Clinic visit" }, { value: "online", label: "Online consult" }]}

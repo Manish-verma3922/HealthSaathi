@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Alert, Linking, Modal, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { HeartHandshake, MapPin, Phone, Receipt, X } from "lucide-react-native";
+import { HeartHandshake, MapPin, Phone, Receipt, Star, X } from "lucide-react-native";
 import { AppText, Badge, Button, Card, DateTimeField, EmptyState, LoadingState, Notice, PressableScale, QuantityStepper, ScreenHeader, SectionTitle, TextField } from "@/components/ui";
 import { LocationSheet } from "@/components/patient/LocationBar";
 import PersonChips from "@/components/patient/PersonChips";
@@ -71,7 +71,10 @@ const HomeCareScreen = () => {
       <ScrollView contentContainerStyle={styles.content} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={palette.pink[600]} />}>
         {loading ? <LoadingState rows={3} /> : services.length ? services.map((service, index) => (
           <Card key={service._id} index={index}>
-            <Badge label={titleCase(service.category.replace("_", " "))} tone="info" />
+            <View style={styles.row}>
+              <Badge label={titleCase(service.category.replace("_", " "))} tone="info" />
+              {service.reviews ? <Badge label={`${Number(service.rating).toFixed(1)} ★ (${service.reviews})`} tone="warning" icon={Star} /> : null}
+            </View>
             <AppText variant="h3">{service.name}</AppText>
             <AppText variant="small" color={palette.slate[600]}>{service.description}</AppText>
             <View style={styles.row}>

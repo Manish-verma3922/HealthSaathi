@@ -86,6 +86,14 @@
         "projectId": "29c6dfb5-bb7d-4215-a084-d6b74fcccdc6"
       }
     },
-    "owner": "manish392255"
+    "owner": "manish392255",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/29c6dfb5-bb7d-4215-a084-d6b74fcccdc6",
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 0
+    }
   }
 }

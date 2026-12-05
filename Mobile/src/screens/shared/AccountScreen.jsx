@@ -128,6 +128,8 @@ const AccountScreen = () => {
     { icon: Bell, label: "Notifications", href: `/${section}/notifications`, badge: unread },
     ...(isPatient ? [{ icon: Wallet, label: "Wallet & refer", href: "/patient/wallet" }] : []),
     ...(settings ? [{ icon: Settings, label: settings.label, href: webHref(section, settings.path, settings.label) }] : []),
+    // Partners can register as blood donors too (the website page, opened in-app).
+    ...(!isPatient && user.role !== "admin" ? [{ icon: Droplet, label: "Blood donors", href: webHref(section, "/blood", "Blood donors") }] : []),
   ];
 
   return (

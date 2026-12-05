@@ -1,6 +1,6 @@
 import { Alert, ScrollView, StyleSheet, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { BadgeCheck, Clock, Droplet, FlaskConical, Home, MapPin, Utensils } from "lucide-react-native";
+import { BadgeCheck, Clock, Droplet, FlaskConical, Home, MapPin, Star, Utensils } from "lucide-react-native";
 import { AppText, Badge, Button, Card, EmptyState, ErrorState, LoadingState, ScreenHeader, SectionTitle } from "@/components/ui";
 import { coordsQuery, useLocation } from "@/context/LocationContext";
 import { useAuth } from "@/context/useAuth";
@@ -74,6 +74,7 @@ const LabTestDetailScreen = () => {
             </View>
             <View style={styles.badges}>
               {option.lab.isNabl ? <Badge label="NABL" tone="success" /> : null}
+              {option.lab.reviews ? <Badge label={`${Number(option.lab.rating).toFixed(1)} ★ (${option.lab.reviews})`} tone="warning" icon={Star} /> : null}
               {option.homeCollection ? <Badge label="Home collection" tone="info" icon={Home} /> : <Badge label="Lab visit only" tone="neutral" />}
               {option.distance != null ? <Badge label={distanceLabel(option.distance)} tone="neutral" icon={MapPin} /> : null}
               {option.reportTimeHours ? <Badge label={`${option.reportTimeHours}h report`} tone="neutral" icon={Clock} /> : null}

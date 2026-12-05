@@ -39,6 +39,11 @@ const partnerLinks = {
 export const linkToRoute = (link, role) => {
   if (!link) return null;
   const table = role === "patient" || !role ? patientLinks : partnerLinks[role] ?? [];
+  // Partners can be blood donors too; their app section has no blood screen, so the website page opens in-app.
+  const section = ROLE_HOME[role];
+  if (table !== patientLinks && section && role !== "admin" && /^\/blood/.test(link)) {
+    return `${section}/web?path=${encodeURIComponent(link)}&title=${encodeURIComponent("Blood donors")}`;
+  }
   for (const [pattern, build] of table) {
     const match = link.match(pattern);
     if (match) return build(match);

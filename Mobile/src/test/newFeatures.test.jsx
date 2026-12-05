@@ -181,6 +181,33 @@ describe("patient features", () => {
   });
 });
 
+describe("ratings and reviews", () => {
+  beforeEach(() => signInAs("patient"));
+
+  it("doctor profile lists what other patients wrote", async () => {
+    mockApi({
+      ...common("patient"),
+      "GET /doctors/d1": { doctor: { ...appointment.doctor, _id: "d1", name: "Dr. Meera Gupta", specialization: "General Physician", qualification: "MBBS", experience: 8, consultationFee: 400, rating: 4.5, reviewCount: 2 } },
+      "GET /doctors/d1/slots": { hasSchedule: true, slots: [] },
+      "GET /reviews": { summary: { average: 4.5, count: 2, breakdown: {} }, hasMore: false, reviews: [{ _id: "rv1", rating: 5, comment: "Listened patiently.", author: "Ravi K.", createdAt: new Date().toISOString() }] },
+    });
+    await renderRouter(APP_DIR, { initialUrl: "/patient/doctor/d1" });
+    expect(await find("Listened patiently.")).toBeTruthy();
+    expect(screen.getByText("4.5 out of 5 · 2 reviews")).toBeTruthy();
+    expect(screen.getByLabelText("Share this doctor")).toBeTruthy();
+  });
+
+  it("home care services show their rating", async () => {
+    mockApi({
+      ...common("patient"),
+      "GET /home-care/services": { services: [{ _id: "s1", name: "Nursing visit", category: "nursing", price: 600, description: "", rating: 4.2, reviews: 5 }] },
+      "GET /home-care/bookings": { bookings: [] },
+    });
+    await renderRouter(APP_DIR, { initialUrl: "/patient/home-care" });
+    expect(await find("4.2 ★ (5)")).toBeTruthy();
+  });
+});
+
 describe("receipt rules and notification links", () => {
   it("offer receipts only once a booking is paid", () => {
     expect(labHasReceipt({ paymentMethod: "cod", status: "confirmed" })).toBe(false);
@@ -196,5 +223,7 @@ describe("receipt rules and notification links", () => {
     expect(linkToRoute("/care-plans", "patient")).toBe("/patient/care-plans");
     expect(linkToRoute("/home-care/partner", "home_care_provider")).toBe("/homecare");
     expect(linkToRoute("/earnings", "home_care_provider")).toBe("/homecare/earnings");
+    // A doctor who is also a blood donor opens the website's blood page inside the app.
+    expect(linkToRoute("/blood?request=br1", "doctor")).toBe(`/doctor/web?path=${encodeURIComponent("/blood?request=br1")}&title=Blood%20donors`);
   });
 });
