@@ -13,6 +13,7 @@ import { isEmailVerificationRequired, isValidVerificationProof, normaliseEmail }
 import { SessionError, issueSession, revokeAllSessions, revokeSession, rotateSession } from "../utils/sessions.js";
 import { deleteAccountData, deletionBlockers } from "../utils/accountDeletion.js";
 import { ensureReferralCode, findReferrer } from "../utils/wallet.js";
+import { inBackground, notifyAdminsNewPartner } from "../utils/notify.js";
 
 const RESET_WINDOW_MS = 30 * 60 * 1000;
 const hashToken = (token) => createHash("sha256").update(token).digest("hex");
@@ -121,6 +122,7 @@ export const register = async (req, res, next) => {
     if (user.role === "patient") await ensureReferralCode(user).catch(() => {});
     const session = await issueSession(user, req);
     sendWelcomeEmail(user).catch(() => {});
+    if (user.role !== "patient") inBackground(notifyAdminsNewPartner(user));
     return res.status(201).json({ message: "Registration successful.", ...session, user });
   } catch (error) {
     if (user) {

@@ -23,8 +23,7 @@ import {
   publicKeyId,
 } from "../utils/razorpay.js";
 import { deliveryFeeFor, orderTotal } from "../utils/deliveryCharges.js";
-import MedicalStoreProfile from "../models/MedicalStoreProfile.js";
-import { renderOrderReceiptPdf } from "../utils/orderReceiptPdf.js";
+import { buildOrderReceipt } from "../utils/orderReceiptPdf.js";
 
 const PHARMACY_FIELDS = "name address city phone latitude longitude";
 const PARTNER_FIELDS = "fullName mobile";
@@ -405,17 +404,13 @@ export const downloadMyReceipt = async (req, res, next) => {
     if (order.status === "payment_pending") {
       return res.status(409).json({ message: "The receipt is available once the order is paid." });
     }
-    const pharmacy = await Pharmacy.findById(order.pharmacy).select("name address city phone owner").lean();
-    const store = pharmacy?.owner
-      ? await MedicalStoreProfile.findOne({ user: pharmacy.owner }).select("gstNumber drugLicenseNumber").lean()
-      : null;
-    const buffer = await renderOrderReceiptPdf({ order, pharmacy, store, customer: req.user });
+    const receipt = await buildOrderReceipt(order, req.user);
     res.set({
       "Content-Type": "application/pdf",
-      "Content-Disposition": `inline; filename="Receipt-${String(order._id).slice(-8).toUpperCase()}.pdf"`,
+      "Content-Disposition": `inline; filename="${receipt.filename}"`,
       "Cache-Control": "private, no-store",
     });
-    return res.send(buffer);
+    return res.send(receipt.content);
   } catch (error) {
     return next(error);
   }

@@ -19,6 +19,7 @@ import { isAlertingEnabled, sendAlert } from "./utils/alerts.js";
 import { sendMedicineReminders } from "./utils/medicineReminders.js";
 import { sendExpiryAlerts } from "./utils/expiryAlerts.js";
 import { sendVaccinationReminders } from "./utils/vaccinations.js";
+import { sendDailySummary } from "./utils/dailySummary.js";
 import { backfillCompositionKeys } from "./utils/generics.js";
 
 const validateEnvironment = () => {
@@ -65,6 +66,7 @@ const startServer = async () => {
     sendAppointmentReminders().catch(jobFailed("Appointment reminders failed"));
     sendMedicineReminders().catch(jobFailed("Medicine reminders failed"));
     expireUnpaidLabBookings().catch(jobFailed("Lab booking expiry failed"));
+    sendDailySummary().catch(jobFailed("Daily admin summary failed"));
   }, 60_000);
   expiryTimer.unref();
 

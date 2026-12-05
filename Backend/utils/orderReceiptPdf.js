@@ -1,5 +1,8 @@
 // A one-page A4 receipt for a medicine order.
 import PDFDocument from "pdfkit";
+import Pharmacy from "../models/Pharmacy.js";
+import MedicalStoreProfile from "../models/MedicalStoreProfile.js";
+import User from "../models/User.js";
 
 const BLUE = "#4f46e5";
 const INK = "#0f172a";
@@ -173,3 +176,14 @@ export const renderOrderReceiptPdf = ({ order, pharmacy, store, customer }) =>
     );
     doc.end();
   });
+
+// Loads what the receipt needs for one order and renders it. Used for downloads and email.
+export const buildOrderReceipt = async (order, customer) => {
+  const pharmacy = await Pharmacy.findById(order.pharmacy).select("name address city phone owner").lean();
+  const store = pharmacy?.owner
+    ? await MedicalStoreProfile.findOne({ user: pharmacy.owner }).select("gstNumber drugLicenseNumber").lean()
+    : null;
+  const buyer = customer ?? await User.findById(order.customer).select("fullName mobile").lean();
+  const content = await renderOrderReceiptPdf({ order, pharmacy, store, customer: buyer });
+  return { filename: `Receipt-${String(order._id).slice(-8).toUpperCase()}.pdf`, content };
+};

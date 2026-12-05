@@ -37,6 +37,11 @@ Other hosts work too: `Backend/Dockerfile` runs anywhere Docker runs.
 ## 5. Uptime and errors
 - UptimeRobot (free): add an HTTP monitor for `https://api.healthsaathi.in/api/health` every 5 minutes, alerting your phone.
 - Server errors and crashes are emailed to `ALERT_EMAIL` and listed in Admin → Errors.
+- Admins get a daily summary email at 9 PM IST (`DAILY_SUMMARY_HOUR`, `off` to stop) and an email when a partner signs up.
+- Render's free plan sleeps after 15 idle minutes, which stops timed reminders. The `Keep API awake`
+  GitHub Action visits `/api/health` every 10 minutes (set the `API_URL` repository variable if the API
+  is not at `https://healthsaathi-api.onrender.com`). GitHub pauses scheduled actions after 60 days
+  without commits; re-enable it from the Actions tab if that happens.
 
 ## 6. Backups (Atlas free tier has none)
 1. GitHub → Settings → Secrets → Actions: add `MONGODB_URI` and `BACKUP_PASSPHRASE` (long and random; keep a copy offline).

@@ -67,14 +67,8 @@ export const readPrescriptionInput = (input) => {
   return { prescription: { diagnosis, items, ...(followUpOn && { followUpOn }) } };
 };
 
-// Renders the PDF for a completed appointment's e-prescription and saves it as a
-// Prescription the patient owns (so it can be attached to a medicine order).
-// Does nothing when the file already exists. Returns the Prescription id or null.
-export const ensurePrescriptionFile = async (appointmentId) => {
-  const appointment = await Appointment.findById(appointmentId);
-  if (!appointment?.ePrescription?.issuedAt) return null;
-  if (appointment.ePrescription.file) return appointment.ePrescription.file;
-
+// Renders the e-prescription PDF of a completed appointment: { filename, content }.
+export const buildPrescriptionPdf = async (appointment) => {
   const [doctor, account, profile] = await Promise.all([
     DoctorProfile.findById(appointment.doctor).lean(),
     User.findById(appointment.patient).select("fullName mobile").lean(),
@@ -87,8 +81,19 @@ export const ensurePrescriptionFile = async (appointmentId) => {
     fullName: appointment.patientName || account?.fullName,
     mobile: (appointment.member && profile?.mobile) || account?.mobile,
   };
-  const buffer = await renderPrescriptionPdf({ appointment, doctor, patient: patient ?? {}, profile });
-  const fileName = `Prescription-${String(appointment._id).slice(-8).toUpperCase()}.pdf`;
+  const content = await renderPrescriptionPdf({ appointment, doctor, patient, profile });
+  return { filename: `Prescription-${String(appointment._id).slice(-8).toUpperCase()}.pdf`, content };
+};
+
+// Renders the PDF for a completed appointment's e-prescription and saves it as a
+// Prescription the patient owns (so it can be attached to a medicine order).
+// Does nothing when the file already exists. Returns the Prescription id or null.
+export const ensurePrescriptionFile = async (appointmentId) => {
+  const appointment = await Appointment.findById(appointmentId);
+  if (!appointment?.ePrescription?.issuedAt) return null;
+  if (appointment.ePrescription.file) return appointment.ePrescription.file;
+
+  const { filename: fileName, content: buffer } = await buildPrescriptionPdf(appointment);
   const fileId = await saveFile(buffer, { fileName, mimeType: "application/pdf", ownerId: appointment.patient });
   const prescription = await Prescription.create({
     patient: appointment.patient,

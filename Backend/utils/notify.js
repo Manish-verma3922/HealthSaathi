@@ -9,6 +9,8 @@ import { emitToUsers } from "./realtime.js";
 import { sendWebPush } from "./webPush.js";
 import { sendMobilePush } from "./mobilePush.js";
 import { orderTotal } from "./deliveryCharges.js";
+import { buildOrderReceipt } from "./orderReceiptPdf.js";
+import { buildPrescriptionPdf } from "./ePrescription.js";
 
 const PICKUP_RADIUS_KM = Number(process.env.DELIVERY_PICKUP_RADIUS_KM || 10);
 const shortId = (id) => String(id).slice(-6).toUpperCase();
@@ -23,7 +25,10 @@ export const inBackground = (promise) => {
 // Saves an in-app notification for each user, pushes it live to their open tabs and to
 // browsers that allowed push alerts and, when `email` is true, also emails them.
 // Never throws: a notification problem must not undo the action that caused it.
-export const notify = async (userIds, { type, title, body = "", link = "", email = false }) => {
+// `attachments` (files for the email, e.g. a PDF) may be a list or a function that builds it,
+// so a PDF is only made when an email will really be sent.
+// `emailNote` is an extra line for the email only (e.g. "the PDF is attached").
+export const notify = async (userIds, { type, title, body = "", link = "", email = false, attachments, emailNote = "" }) => {
   const ids = [...new Set((Array.isArray(userIds) ? userIds : [userIds]).filter(Boolean).map((id) => String(idOf(id))))];
   if (!ids.length) return;
   try {
@@ -33,13 +38,19 @@ export const notify = async (userIds, { type, title, body = "", link = "", email
     inBackground(sendMobilePush(ids, { title, body, link, type }));
     if (email) {
       const users = await User.find({ _id: { $in: ids }, isActive: true }).select("email fullName").lean();
+      const files = typeof attachments === "function" && users.length
+        ? await (async () => attachments())().catch((error) => {
+          console.error(`Attachment for "${type}" failed:`, error.message);
+          return undefined;
+        })
+        : attachments;
       await Promise.all(users.map((user) => {
         const { html, text } = renderEmail({
           heading: title,
-          paragraphs: [`Hi ${user.fullName},`, body].filter(Boolean),
+          paragraphs: [`Hi ${user.fullName},`, body, files?.length ? emailNote : ""].filter(Boolean),
           button: link ? { label: "Open Health Saathi", url: `${clientUrl()}${link}` } : undefined,
         });
-        return sendEmail({ to: user.email, subject: title, html, text });
+        return sendEmail({ to: user.email, subject: title, html, text, attachments: files });
       }));
     }
   } catch (error) {
@@ -153,6 +164,8 @@ export const notifyOrderDelivered = async (order) => {
     body: "Your medicines have been delivered. Get well soon!",
     link: "/my-orders",
     email: true,
+    emailNote: "Your bill (PDF receipt) is attached to this email.",
+    attachments: async () => [await buildOrderReceipt(order.toObject?.() ?? order)],
   });
   await notify(await storeOwnerOf(order.pharmacy), {
     type: "order.delivered",
@@ -205,6 +218,10 @@ export const notifyAppointmentUpdate = async (appointment, doctorName) => {
     body: message[1].trim(),
     link: "/my-appointments",
     email: appointment.status !== "completed" || Boolean(appointment.ePrescription?.issuedAt),
+    attachments: appointment.status === "completed" && appointment.ePrescription?.issuedAt
+      ? async () => [await buildPrescriptionPdf(appointment.toObject?.() ?? appointment)]
+      : undefined,
+    emailNote: "Your prescription (PDF) is attached to this email.",
   });
 };
 
@@ -228,6 +245,28 @@ export const notifyAppointmentRescheduled = async (appointment, patientName, pre
 };
 
 // ---------- Accounts ----------
+
+const PARTNER_NAMES = {
+  doctor: "doctor",
+  medical_store: "medical store",
+  delivery_boy: "delivery partner",
+  lab_partner: "lab",
+  ambulance_provider: "ambulance provider",
+};
+
+// Tells every admin (in the app and by email) that a partner signed up and waits for approval.
+export const notifyAdminsNewPartner = async (user) => {
+  const kind = PARTNER_NAMES[user.role];
+  if (!kind) return;
+  const admins = await User.find({ role: "admin", isActive: true }).select("_id").lean();
+  await notify(admins.map((admin) => admin._id), {
+    type: "admin.partner_signup",
+    title: `New ${kind} signed up: ${user.fullName}`,
+    body: `${user.fullName} (${user.email}, ${user.mobile}) registered as a ${kind}. Check their licence and approve or reject the account.`,
+    link: "/admin",
+    email: true,
+  });
+};
 
 export const notifyAccountVerified = async (userId, what) => {
   await notify(userId, {

@@ -36,11 +36,17 @@ const smtp = () => {
   return transporter;
 };
 
-const sendWithBrevo = async ({ to, subject, html, text }) => {
+// attachments: [{ filename, content: Buffer }] (e.g. a PDF receipt), sent the way each service expects.
+const base64Files = (attachments = []) => attachments.map((file) => ({ name: file.filename, content: Buffer.from(file.content).toString("base64") }));
+
+const sendWithBrevo = async ({ to, subject, html, text, attachments }) => {
   const response = await fetch("https://api.brevo.com/v3/smtp/email", {
     method: "POST",
     headers: { "api-key": process.env.BREVO_API_KEY, "Content-Type": "application/json", Accept: "application/json" },
-    body: JSON.stringify({ sender: parseFrom(), to: [{ email: to }], subject, htmlContent: html, textContent: text }),
+    body: JSON.stringify({
+      sender: parseFrom(), to: [{ email: to }], subject, htmlContent: html, textContent: text,
+      ...(attachments?.length && { attachment: base64Files(attachments) }),
+    }),
     signal: AbortSignal.timeout(10_000),
   });
   if (!response.ok) {
@@ -49,12 +55,12 @@ const sendWithBrevo = async ({ to, subject, html, text }) => {
   }
 };
 
-const sendWithSmtp = async ({ to, subject, html, text }) => {
+const sendWithSmtp = async ({ to, subject, html, text, attachments }) => {
   const from = parseFrom();
-  await smtp().sendMail({ from: `"${from.name}" <${from.email}>`, to, subject, html, text });
+  await smtp().sendMail({ from: `"${from.name}" <${from.email}>`, to, subject, html, text, attachments });
 };
 
-const sendWithResend = async ({ to, subject, html, text }) => {
+const sendWithResend = async ({ to, subject, html, text, attachments }) => {
   const response = await fetch(`${apiUrl()}/emails`, {
     method: "POST",
     headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
@@ -64,6 +70,7 @@ const sendWithResend = async ({ to, subject, html, text }) => {
       subject,
       html,
       text,
+      ...(attachments?.length && { attachments: base64Files(attachments).map((file) => ({ filename: file.name, content: file.content })) }),
     }),
     signal: AbortSignal.timeout(10_000),
   });
@@ -100,7 +107,7 @@ ${footer ? `<tr><td style="padding-top:24px;font-size:12px;color:#64748b">${esca
 
 // Sends one email. Never throws: failures are logged so a slow or down email
 // provider cannot break the request that triggered the email.
-export const sendEmail = async ({ to, subject, html, text }) => {
+export const sendEmail = async ({ to, subject, html, text, attachments }) => {
   const via = provider();
   if (!via) {
     if (process.env.NODE_ENV === "test") return false;
@@ -117,7 +124,7 @@ ${text}
     return false;
   }
   try {
-    await senders[via]({ to, subject, html, text });
+    await senders[via]({ to, subject, html, text, attachments });
     return true;
   } catch (error) {
     console.error(`Email to ${to} failed (${via}):`, error.message);
