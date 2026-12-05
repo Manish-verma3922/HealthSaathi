@@ -28,7 +28,7 @@ describe("Saathi AI", () => {
     const orb = await screen.findByLabelText("Open Saathi AI assistant");
     await fireEvent(orb, "accessibilityTap");
     await waitFor(() => expect(app.getPathname()).toBe("/patient/ai-assistant"));
-    expect(await screen.findByText("Namaste! How can I help?")).toBeTruthy();
+    expect(await screen.findByText("Aaj aapko kya takleef hai?")).toBeTruthy();
     expect(screen.queryByLabelText("Open Saathi AI assistant")).toBeNull();
   });
 

@@ -45,7 +45,7 @@ describe("patient screens", () => {
     ["/patient/ambulance", { "GET /ambulance/bookings": { bookings: [] } }, "SOS"],
     ["/patient/ambulance/b1", { "GET /ambulance/bookings/b1": { booking: ambulanceBooking } }, "7731"],
     ["/patient/ambulance/history", { "GET /ambulance/bookings": { bookings: [ambulanceBooking] } }, "Emergency SOS"],
-    ["/patient/ai-assistant", { "GET /ai-assistant/sessions": { sessions: [] } }, "Namaste! How can I help?"],
+    ["/patient/ai-assistant", { "GET /ai-assistant/sessions": { sessions: [] } }, "Aaj aapko kya takleef hai?"],
     ["/patient/family", {}, "No family members yet"],
     ["/patient/notifications", {}, "Order accepted"],
     ["/patient/account", {}, "My orders"],

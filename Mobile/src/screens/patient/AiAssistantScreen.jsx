@@ -1,230 +1,319 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, FlatList, KeyboardAvoidingView, Linking, Platform, StyleSheet, TextInput, View } from "react-native";
-import Animated, { FadeInUp } from "react-native-reanimated";
-import { LinearGradient } from "expo-linear-gradient";
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { useEffect, useRef, useState } from "react";
+import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, StyleSheet, TextInput, View } from "react-native";
+import Animated, { FadeIn } from "react-native-reanimated";
+import { useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Bot, Phone, RotateCcw, Send, Stethoscope } from "lucide-react-native";
-import { AppText, Badge, Button, HeaderIconButton, Notice, PressableScale, ScreenHeader } from "@/components/ui";
+import { ArrowUp, Baby, Check, Flame, GraduationCap, History, Pill, ShieldCheck, SquarePen, Thermometer } from "lucide-react-native";
+import { AppText, HeaderIconButton, Notice, PressableScale, ScreenHeader } from "@/components/ui";
 import SaathiOrb from "@/components/ai/SaathiOrb";
 import VoiceSearchButton from "@/components/search/VoiceSearchButton";
-import { api } from "@/api/client";
 import { useAuth } from "@/context/useAuth";
+import { aiApi } from "@/ai-assistant/api";
+import { TRIAGE } from "@/ai-assistant/triage";
+import { useChatHistory } from "@/ai-assistant/useChatHistory";
+import ChatMessage, { BotAvatar } from "@/ai-assistant/components/ChatMessage";
+import HistorySheet from "@/ai-assistant/components/HistorySheet";
+import PatientDetails from "@/ai-assistant/components/PatientDetails";
 import { fonts, gradients, palette, radius } from "@/theme";
 
-// Symptom chat with the backend's own assistant (works without any paid AI key).
-// Signed-in users' chats live in their account; a guest's chat is remembered on this phone.
-const GUEST_KEY = "healthSaathi.aiGuest";
-const SUGGESTIONS = ["I have fever and headache since 2 days", "Mujhe pet mein dard hai", "What is a normal blood pressure?", "Cough and sore throat"];
+// Same starters as the website's assistant.
+const SUGGESTIONS = [
+  { icon: Thermometer, tint: palette.rose[600], bg: palette.rose[50], title: "Bukhar aur badan dard", text: "Mujhe 2 din se bukhar aur badan dard hai" },
+  { icon: Flame, tint: palette.amber[500], bg: palette.amber[50], title: "Khane ke baad jalan", text: "Khana khane ke baad seene mein jalan hoti hai" },
+  { icon: Pill, tint: palette.indigo[600], bg: palette.indigo[50], title: "Dawa ki jaankari", text: "Dolo 650 kis kaam aati hai aur iske side effects kya hain?" },
+  { icon: Baby, tint: palette.teal[600], bg: palette.emerald[50], title: "Bacche ko loose motion", text: "Mere 5 saal ke bacche ko loose motion ho rahe hain" },
+];
 
-const TRIAGE = {
-  emergency: { label: "Emergency — call 108 / 112", tone: "danger" },
-  see_doctor_today: { label: "See a doctor today", tone: "warning" },
-  see_doctor_soon: { label: "See a doctor soon", tone: "info" },
-  self_care: { label: "Self-care may help", tone: "success" },
-};
+// What the assistant can help with, shown on the empty screen.
+const ABILITIES = ["Lakshan se andaza", "Dawa aur dose", "Gharelu dekhbhaal", "Kab doctor/hospital jaayein"];
 
+const modeLabel = (status) => (status?.mode === "ai" ? "Claude" : status?.mode === "local" ? "Local AI" : status?.model ? "Trained" : "Basic");
+
+// Saathi AI: the website's assistant on the phone — chat history, who-is-it-for details, tap-to-answer
+// questions, a full assessment card (urgency, likely cause, medicines, tests, doctors) and feedback.
 const AiAssistantScreen = () => {
-  const router = useRouter();
   const { q } = useLocalSearchParams();
-  const askedRef = useRef(false);
-  const { token } = useAuth();
+  const { token, user } = useAuth();
   const insets = useSafeAreaInsets();
+  const history = useChatHistory(token);
   const listRef = useRef(null);
+  const askedRef = useRef(false);
+  const [status, setStatus] = useState(null);
   const [session, setSession] = useState(null);
-  const [guestToken, setGuestToken] = useState(null);
+  const [details, setDetails] = useState({ forSelf: true });
   const [text, setText] = useState("");
-  const [sending, setSending] = useState(false);
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [historyOpen, setHistoryOpen] = useState(false);
+  // The answer that just arrived is typed out; older ones show at once.
+  const [animateId, setAnimateId] = useState(null);
 
-  const options = useCallback((guest = guestToken) => ({
-    token: token ?? undefined,
-    ...(!token && guest ? { headers: { "x-ai-guest-token": guest } } : {}),
-  }), [token, guestToken]);
+  const messages = session?.messages ?? [];
+  const guestToken = session ? history.guestTokenFor(session._id) : null;
 
-  const startNew = useCallback(async () => {
-    setError("");
-    try {
-      const result = await api.post("/ai-assistant/sessions", {}, { token: token ?? undefined });
-      setSession(result.session);
-      if (!token) {
-        setGuestToken(result.guestToken);
-        await AsyncStorage.setItem(GUEST_KEY, JSON.stringify({ id: result.session._id, guestToken: result.guestToken }));
-      }
-      return result.session;
-    } catch (err) {
-      setError(err.message);
-      return null;
-    }
-  }, [token]);
-
-  // Resume the latest conversation (account) or the one saved on this phone (guest).
   useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      try {
-        if (token) {
-          const { sessions } = await api.get("/ai-assistant/sessions", { token });
-          if (sessions?.[0]) {
-            const { session: latest } = await api.get(`/ai-assistant/sessions/${sessions[0]._id}`, { token });
-            if (!cancelled) setSession(latest);
-            return;
-          }
-        } else {
-          const saved = JSON.parse((await AsyncStorage.getItem(GUEST_KEY)) || "null");
-          if (saved?.id) {
-            const { session: resumed } = await api.get(`/ai-assistant/sessions/${saved.id}`, { headers: { "x-ai-guest-token": saved.guestToken } });
-            if (!cancelled) {
-              setGuestToken(saved.guestToken);
-              setSession(resumed);
-            }
-            return;
-          }
-        }
-      } catch {
-        // Start fresh below.
-      }
-      if (!cancelled) setSession({ messages: [] });
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [token]);
+    aiApi.status().then(setStatus).catch(() => setStatus(null));
+  }, []);
 
-  const send = async (value = text) => {
-    const message = value.trim();
-    if (!message || sending) return;
-    setSending(true);
+  const newChat = () => {
+    setSession(null);
+    setDetails({ forSelf: true });
     setError("");
-    setText("");
+    setHistoryOpen(false);
+  };
+
+  const openChat = async (id) => {
+    setError("");
+    setHistoryOpen(false);
     try {
-      let current = session?._id ? session : await startNew();
-      if (!current) throw new Error("Could not start a conversation.");
-      // Show the user's message right away.
-      setSession((prev) => ({ ...current, messages: [...(prev?.messages ?? []), { _id: `local-${Date.now()}`, role: "user", text: message }] }));
-      const guest = !token ? (await AsyncStorage.getItem(GUEST_KEY).then((raw) => JSON.parse(raw || "null")?.guestToken)) : null;
-      const result = await api.post(`/ai-assistant/sessions/${current._id}/messages`, { text: message }, options(guest ?? guestToken));
-      setSession((prev) => ({
-        ...prev,
-        lastTriage: result.lastTriage,
-        messages: [...(prev?.messages ?? []).filter((item) => !String(item._id).startsWith("local-")), result.userMessage, result.assistantMessage],
-      }));
-    } catch (err) {
-      setError(err.message);
-      setText(message);
-    } finally {
-      setSending(false);
+      const { session: loaded } = await aiApi.getSession(id, token, history.guestTokenFor(id));
+      setAnimateId(null);
+      setSession(loaded);
+    } catch (requestError) {
+      if (requestError.status === 404) history.remove(id);
+      setError(requestError.message);
     }
   };
 
-  // A question tapped on the home screen (?q=…) is sent as soon as the chat is ready.
+  const renameChat = async (id, title) => {
+    try {
+      await aiApi.rename(id, title, token, history.guestTokenFor(id));
+      history.upsert({ id, title, updatedAt: history.items.find((item) => item.id === id)?.updatedAt });
+      if (session?._id === id) setSession((current) => ({ ...current, title }));
+    } catch (requestError) {
+      setError(requestError.message);
+    }
+  };
+
+  const deleteChat = async (id) => {
+    try {
+      await aiApi.remove(id, token, history.guestTokenFor(id));
+    } catch (requestError) {
+      if (requestError.status !== 404) {
+        setError(requestError.message);
+        return;
+      }
+    }
+    history.remove(id);
+    if (session?._id === id) newChat();
+  };
+
+  const send = async (value = text) => {
+    const message = String(value).trim();
+    if (!message || busy) return;
+    setError("");
+    setBusy(true);
+    setText("");
+    let current = session;
+    let currentGuestToken = guestToken;
+    const pending = { _id: "pending", role: "user", text: message };
+    try {
+      if (!current) {
+        const created = await aiApi.createSession(details, token);
+        current = { ...created.session, messages: created.session.messages ?? [] };
+        currentGuestToken = created.guestToken || null;
+        history.upsert({ id: current._id, title: message.slice(0, 80), ...(currentGuestToken && { guestToken: currentGuestToken }) });
+      }
+      setSession({ ...current, messages: [...current.messages, pending] });
+      const result = await aiApi.send(current._id, message, token, currentGuestToken);
+      const title = current.messages.length ? current.title : message.slice(0, 80);
+      setAnimateId(result.assistantMessage._id);
+      setSession({ ...current, title, lastTriage: result.lastTriage, messages: [...current.messages, result.userMessage, result.assistantMessage] });
+      history.upsert({ id: current._id, title, lastTriage: result.lastTriage });
+    } catch (requestError) {
+      setError(requestError.message);
+      setText(message);
+      if (current) setSession({ ...current, messages: current.messages.filter((m) => m._id !== pending._id) });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  // A question tapped on the home screen (?q=…) is sent once the conversation list is ready.
   useEffect(() => {
-    if (session === null || !q || askedRef.current) return;
+    if (!q || askedRef.current || !history.loaded) return;
     askedRef.current = true;
     send(String(q));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- send once per opened screen
-  }, [session, q]);
+  }, [q, history.loaded]);
 
-  const messages = session?.messages ?? [];
-  const triage = TRIAGE[session?.lastTriage];
+  const regenerate = async () => {
+    if (!session || busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      const result = await aiApi.regenerate(session._id, token, guestToken);
+      setAnimateId(result.assistantMessage._id);
+      setSession((current) => ({ ...current, lastTriage: result.lastTriage, messages: [...current.messages.slice(0, -1), result.assistantMessage] }));
+    } catch (requestError) {
+      setError(requestError.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const giveFeedback = async (messageId, helpful, comment = "") => {
+    try {
+      const { feedback } = await aiApi.feedback(session._id, messageId, { helpful, comment }, token, guestToken);
+      setSession((current) => ({ ...current, messages: current.messages.map((m) => (m._id === messageId ? { ...m, feedback } : m)) }));
+    } catch (requestError) {
+      setError(requestError.message);
+    }
+  };
+
+  const triage = session?.lastTriage && TRIAGE[session.lastTriage];
+  const TriageIcon = triage?.icon;
+  const firstName = user?.fullName?.split(" ")[0];
+
+  const welcome = (
+    <View style={styles.welcome}>
+      <SaathiOrb size={84} />
+      <AppText variant="h2" align="center" style={styles.mt14}>Namaste{firstName ? `, ${firstName}` : ""}! 🙏</AppText>
+      <AppText variant="bodyStrong" align="center" color={palette.slate[700]}>Aaj aapko kya takleef hai?</AppText>
+      <View style={styles.abilities}>
+        {ABILITIES.map((item) => (
+          <View key={item} style={styles.ability}>
+            <Check size={12} color={palette.emerald[500]} />
+            <AppText variant="caption" color={palette.slate[600]}>{item}</AppText>
+          </View>
+        ))}
+      </View>
+      <PatientDetails value={details} onChange={setDetails} signedIn={Boolean(token)} />
+      <AppText variant="eyebrow" color={palette.slate[400]} style={styles.pickLabel}>Ya inme se chuniye</AppText>
+      <View style={styles.suggestions}>
+        {SUGGESTIONS.map((item) => (
+          <PressableScale key={item.title} disabled={busy} onPress={() => send(item.text)} style={styles.suggestion} accessibilityLabel={item.title}>
+            <View style={[styles.suggestionIcon, { backgroundColor: item.bg }]}><item.icon size={19} color={item.tint} /></View>
+            <View style={styles.flex}>
+              <AppText variant="label">{item.title}</AppText>
+              <AppText variant="caption" color={palette.slate[500]} numberOfLines={1}>{item.text}</AppText>
+            </View>
+          </PressableScale>
+        ))}
+      </View>
+      {status?.learnedConditions > 0 ? (
+        <View style={styles.learned}>
+          <GraduationCap size={14} color={palette.violet[600]} />
+          <AppText variant="caption" color={palette.violet[600]}>Health Saathi doctors ke {status.casesLearned} consultations se seekha hua</AppText>
+        </View>
+      ) : null}
+    </View>
+  );
 
   return (
-    <View style={styles.flex}>
+    <View style={styles.screen}>
       <ScreenHeader
         title="Saathi AI"
-        subtitle="Your health assistant · Hindi or English"
+        subtitle={`${modeLabel(status)} · Aapka health saathi · 24×7`}
         gradient={gradients.emerald}
-        right={<HeaderIconButton icon={RotateCcw} label="New conversation" onPress={() => { setSession({ messages: [] }); AsyncStorage.removeItem(GUEST_KEY).catch(() => {}); }} />}
+        right={(
+          <View style={styles.headerActions}>
+            <HeaderIconButton icon={History} label="Chat history" onPress={() => setHistoryOpen(true)} />
+            <HeaderIconButton icon={SquarePen} label="New chat" onPress={newChat} />
+          </View>
+        )}
       />
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         {triage ? (
-          <View style={styles.triage}>
-            <Badge label={triage.label} tone={triage.tone} />
-            {session.lastTriage === "emergency" ? (
-              <Button title="Call 108" icon={Phone} size="sm" fullWidth={false} gradient={gradients.red} onPress={() => Linking.openURL("tel:108")} />
-            ) : (
-              <Button title="Find a doctor" icon={Stethoscope} size="sm" variant="secondary" fullWidth={false} onPress={() => router.push("/patient/doctors")} />
-            )}
-          </View>
+          <Animated.View entering={FadeIn.duration(300)} style={[styles.triage, { backgroundColor: triage.bar }]}>
+            <TriageIcon size={16} color={triage.text} />
+            <AppText variant="label" color={triage.text} style={styles.flex}>{triage.label}</AppText>
+          </Animated.View>
         ) : null}
-        {session === null ? <ActivityIndicator style={styles.loading} color={palette.emerald[600]} /> : (
-          <FlatList
-            ref={listRef}
-            data={messages}
-            keyExtractor={(item, index) => String(item._id ?? index)}
-            contentContainerStyle={styles.list}
-            onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: true })}
-            ListEmptyComponent={(
-              <View style={styles.welcome}>
-                <SaathiOrb size={88} style={styles.orb} />
-                <AppText variant="h3" align="center">Namaste! How can I help?</AppText>
-                <AppText variant="small" color={palette.slate[500]} align="center">I can guide you on symptoms and what to do next. I&apos;m not a doctor — in an emergency, call 108.</AppText>
-                <View style={styles.suggestions}>
-                  {SUGGESTIONS.map((item) => (
-                    <PressableScale key={item} onPress={() => send(item)} style={styles.suggestion}>
-                      <AppText variant="small" color={palette.emerald[700]}>{item}</AppText>
-                    </PressableScale>
-                  ))}
-                </View>
+        <FlatList
+          ref={listRef}
+          data={messages}
+          keyExtractor={(item, index) => String(item._id ?? index)}
+          contentContainerStyle={styles.list}
+          keyboardShouldPersistTaps="handled"
+          onContentSizeChange={() => { if (messages.length) listRef.current?.scrollToEnd({ animated: true }); }}
+          ListEmptyComponent={welcome}
+          renderItem={({ item, index }) => (
+            <ChatMessage
+              message={item}
+              isLast={index === messages.length - 1}
+              animate={item._id === animateId}
+              onFeedback={giveFeedback}
+              onRegenerate={regenerate}
+              onQuickReply={send}
+              busy={busy}
+            />
+          )}
+          ListFooterComponent={busy ? (
+            <View style={styles.thinking} accessibilityLabel="Assistant is thinking">
+              <BotAvatar />
+              <View style={styles.thinkingBubble}>
+                <ActivityIndicator size="small" color={palette.indigo[400]} />
+                <AppText variant="small" color={palette.slate[500]}>Soch raha hoon…</AppText>
               </View>
-            )}
-            renderItem={({ item }) => {
-              const own = item.role === "user";
-              return (
-                <Animated.View entering={FadeInUp.duration(250)} style={[styles.bubbleRow, own && styles.bubbleRowOwn]}>
-                  {!own ? <LinearGradient colors={[palette.indigo[500], palette.cyan[500], palette.emerald[500]]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.avatar}><Bot size={15} color={palette.white} /></LinearGradient> : null}
-                  <View style={[styles.bubble, own ? styles.bubbleOwn : styles.bubbleBot]}>
-                    <AppText variant="body" color={own ? palette.white : palette.slate[800]}>{item.text}</AppText>
-                  </View>
-                </Animated.View>
-              );
-            }}
-            ListFooterComponent={sending ? <ActivityIndicator style={styles.typing} color={palette.emerald[600]} /> : null}
-          />
-        )}
+            </View>
+          ) : null}
+        />
         <Notice tone="error" style={styles.notice}>{error}</Notice>
-        <View style={[styles.composer, { paddingBottom: Math.max(insets.bottom, 10) }]}>
-          <TextInput
-            value={text}
-            onChangeText={setText}
-            placeholder="Type your symptoms…"
-            placeholderTextColor={palette.slate[400]}
-            multiline
-            style={styles.input}
-            accessibilityLabel="Message to assistant"
-          />
-          <VoiceSearchButton onResult={(spoken) => setText((current) => (current ? `${current} ${spoken}` : spoken))} />
-          <PressableScale onPress={() => send()} disabled={sending || !text.trim()} accessibilityLabel="Send" style={[styles.send, !text.trim() && styles.sendOff]}>
-            <Send size={18} color={palette.white} />
-          </PressableScale>
+        <View style={[styles.composerWrap, { paddingBottom: Math.max(insets.bottom, 10) }]}>
+          <View style={styles.composer}>
+            <TextInput
+              value={text}
+              onChangeText={setText}
+              placeholder="Apni takleef likhiye — kab se, kitni, aur kya kya ho raha hai…"
+              placeholderTextColor={palette.slate[400]}
+              multiline
+              maxLength={2000}
+              style={styles.input}
+              accessibilityLabel="Message to assistant"
+            />
+            <VoiceSearchButton onResult={(spoken) => setText((current) => (current ? `${current} ${spoken}` : spoken))} />
+            <PressableScale onPress={() => send()} disabled={busy || !text.trim()} accessibilityLabel="Send" style={[styles.send, (busy || !text.trim()) && styles.sendOff]}>
+              {busy ? <ActivityIndicator size="small" color={palette.white} /> : <ArrowUp size={19} color={palette.white} />}
+            </PressableScale>
+          </View>
+          <View style={styles.disclaimer}>
+            <ShieldCheck size={12} color={palette.slate[400]} />
+            <AppText variant="caption" color={palette.slate[400]} style={styles.flexShrink}>AI galti kar sakta hai aur doctor ki jagah nahi le sakta. Emergency mein 112 call karein.</AppText>
+          </View>
         </View>
       </KeyboardAvoidingView>
+
+      <HistorySheet
+        visible={historyOpen}
+        onClose={() => setHistoryOpen(false)}
+        items={history.items}
+        activeId={session?._id}
+        onNew={newChat}
+        onOpen={openChat}
+        onRename={renameChat}
+        onDelete={deleteChat}
+        signedIn={Boolean(user)}
+      />
     </View>
   );
 };
 
 const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: palette.slate[50] },
   flex: { flex: 1 },
-  loading: { marginTop: 40 },
-  triage: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10, paddingHorizontal: 16, paddingVertical: 10, backgroundColor: palette.white, borderBottomWidth: 1, borderBottomColor: palette.slate[100] },
-  list: { padding: 16, gap: 10, flexGrow: 1 },
-  welcome: { alignItems: "center", gap: 10, paddingTop: 30 },
-  orb: { marginBottom: 8 },
-  suggestions: { gap: 8, alignSelf: "stretch", marginTop: 10 },
-  suggestion: { padding: 12, borderRadius: radius.lg, backgroundColor: palette.emerald[50], borderWidth: 1, borderColor: "#a7f3d0" },
-  bubbleRow: { flexDirection: "row", alignItems: "flex-end", gap: 8 },
-  bubbleRowOwn: { justifyContent: "flex-end" },
-  avatar: { width: 28, height: 28, borderRadius: 14, backgroundColor: palette.emerald[50], alignItems: "center", justifyContent: "center" },
-  bubble: { maxWidth: "80%", paddingHorizontal: 14, paddingVertical: 10, borderRadius: 20 },
-  bubbleOwn: { backgroundColor: palette.emerald[600], borderBottomRightRadius: 6 },
-  bubbleBot: { backgroundColor: palette.white, borderBottomLeftRadius: 6, borderWidth: 1, borderColor: palette.slate[100] },
-  typing: { marginTop: 8, alignSelf: "flex-start", marginLeft: 36 },
+  flexShrink: { flexShrink: 1 },
+  mt14: { marginTop: 14 },
+  headerActions: { flexDirection: "row", gap: 6 },
+  triage: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 16, paddingVertical: 9 },
+  list: { padding: 16, gap: 18, flexGrow: 1 },
+  welcome: { alignItems: "center", gap: 6, paddingTop: 10 },
+  abilities: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 6, marginTop: 8, marginBottom: 14 },
+  ability: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 10, paddingVertical: 5, borderRadius: radius.full, backgroundColor: palette.white, borderWidth: 1, borderColor: palette.slate[200] },
+  pickLabel: { alignSelf: "flex-start", marginTop: 16 },
+  suggestions: { alignSelf: "stretch", gap: 8, marginTop: 4 },
+  suggestion: { flexDirection: "row", alignItems: "center", gap: 12, padding: 12, borderRadius: radius.lg, backgroundColor: palette.white, borderWidth: 1, borderColor: palette.slate[200] },
+  suggestionIcon: { width: 40, height: 40, borderRadius: 12, alignItems: "center", justifyContent: "center" },
+  learned: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 16 },
+  thinking: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 18 },
+  thinkingBubble: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 22, borderTopLeftRadius: 6, backgroundColor: palette.white, borderWidth: 1, borderColor: palette.slate[200] },
   notice: { marginHorizontal: 16 },
-  composer: { flexDirection: "row", alignItems: "flex-end", gap: 8, paddingHorizontal: 12, paddingTop: 10, backgroundColor: palette.white, borderTopWidth: 1, borderTopColor: palette.slate[100] },
-  input: { flex: 1, maxHeight: 120, minHeight: 44, paddingHorizontal: 14, paddingTop: 11, paddingBottom: 11, borderRadius: 22, backgroundColor: palette.slate[50], fontFamily: fonts.medium, fontSize: 15, color: palette.slate[900] },
-  send: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", backgroundColor: palette.emerald[600] },
-  sendOff: { opacity: 0.5 },
+  composerWrap: { paddingHorizontal: 12, paddingTop: 10, backgroundColor: palette.white, borderTopWidth: 1, borderTopColor: palette.slate[100], gap: 6 },
+  composer: { flexDirection: "row", alignItems: "flex-end", gap: 6, padding: 6, paddingLeft: 14, borderRadius: 26, borderWidth: 1, borderColor: palette.slate[200], backgroundColor: palette.slate[50] },
+  input: { flex: 1, maxHeight: 130, minHeight: 40, paddingTop: 10, paddingBottom: 10, fontFamily: fonts.medium, fontSize: 15, color: palette.slate[900] },
+  send: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", backgroundColor: palette.indigo[600] },
+  sendOff: { backgroundColor: palette.slate[300] },
+  disclaimer: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 5 },
 });
 
 export default AiAssistantScreen;
