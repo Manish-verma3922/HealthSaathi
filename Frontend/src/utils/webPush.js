@@ -40,3 +40,14 @@ export const refreshPushSubscription = async (token) => {
   const subscription = await registration?.pushManager.getSubscription();
   if (subscription) await api.post("/notifications/push/subscribe", subscription.toJSON(), { token }).catch(() => {});
 };
+
+// On sign-out: stop this browser getting the signed-out person's notifications.
+// The server forgets the subscription and the browser drops it, so a dead endpoint is never reused.
+export const disablePushOnSignOut = async (token) => {
+  if (!isPushSupported()) return;
+  const registration = await navigator.serviceWorker.getRegistration("/sw.js");
+  const subscription = await registration?.pushManager.getSubscription();
+  if (!subscription) return;
+  if (token) await api.post("/notifications/push/unsubscribe", { endpoint: subscription.endpoint }, { token }).catch(() => {});
+  await subscription.unsubscribe().catch(() => {});
+};
