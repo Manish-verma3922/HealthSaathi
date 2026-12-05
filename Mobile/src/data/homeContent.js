@@ -1,4 +1,4 @@
-import { Activity, AlarmClock, Bot, Building2, CalendarCheck, Droplet, FileHeart, FlaskConical, HeartHandshake, HeartPulse, Pill, ScrollText, Siren, Stethoscope, Syringe, Truck, Users, Video, Wallet } from "lucide-react-native";
+import { Activity, AlarmClock, Bell, Bot, Building2, CalendarCheck, CalendarDays, ClipboardList, Droplet, FileHeart, FileText, FlaskConical, Handshake, HeartHandshake, HeartPulse, HelpCircle, Info, Mail, Package, Pill, RotateCcw, ScrollText, ShieldCheck, ShoppingBag, Siren, Stethoscope, Syringe, Truck, Users, Video, Wallet } from "lucide-react-native";
 import { gradients } from "@/theme";
 
 // Same copy as the website's hero slider (Frontend/src/components/home/HomeHero.jsx).
@@ -50,26 +50,6 @@ export const heroSlides = [
   },
 ];
 
-// Same six services as the website's "Our services" section.
-export const serviceHighlights = [
-  { title: "Online consultation", description: "Video, voice or chat with a doctor.", icon: Video, href: "/patient/doctors", gradient: gradients.blue },
-  { title: "Clinic appointments", description: "Pick a free slot in real consulting hours.", icon: CalendarCheck, href: "/patient/doctors", gradient: gradients.indigo },
-  { title: "Medicine delivery", description: "Licensed pharmacies, live rider tracking.", icon: Truck, href: "/patient/medicines", gradient: gradients.teal },
-  { title: "Lab tests at home", description: "Home sample collection, reports on phone.", icon: FlaskConical, href: "/patient/lab-tests", gradient: gradients.violet },
-  { title: "Ambulance", description: "One-tap SOS to the nearest ambulance.", icon: Siren, href: "/patient/ambulance", gradient: gradients.rose },
-  { title: "AI health assistant", description: "Describe symptoms in Hindi or English.", icon: Bot, href: "/patient/ai-assistant", gradient: gradients.emerald },
-  { title: "Home nursing & physio", description: "Nurse, injection, physio at your home.", icon: HeartHandshake, href: "/patient/home-care", gradient: gradients.rose },
-  { title: "Medicine reminders", description: "A notification for every dose.", icon: AlarmClock, href: "/patient/reminders", gradient: gradients.violet },
-  { title: "Send prescription", description: "Pharmacist makes your cart.", icon: ScrollText, href: "/patient/rx-requests", gradient: gradients.teal },
-  { title: "BP & sugar tracker", description: "Note readings, see the trend.", icon: Activity, href: "/patient/vitals", gradient: gradients.rose },
-  { title: "Child vaccinations", description: "Schedule with due-date alerts.", icon: Syringe, href: "/patient/vaccinations", gradient: gradients.emerald },
-  { title: "Wallet & refer", description: "Cashback, coupons, refer & earn.", icon: Wallet, href: "/patient/wallet", gradient: gradients.indigo },
-  { title: "Health records & ABHA", description: "Reports, prescriptions, ABHA in one place.", icon: FileHeart, href: "/patient/health-records", gradient: gradients.rose },
-  { title: "Blood donors", description: "Find or become a donor near you.", icon: Droplet, href: "/patient/blood", gradient: gradients.red },
-  { title: "Diabetes & BP care plans", description: "Follow-ups, tests and medicine discounts.", icon: HeartPulse, href: "/patient/care-plans", gradient: gradients.teal },
-  { title: "Ayushman hospitals", description: "Hospitals that accept the Ayushman card.", icon: Building2, href: "/patient/ayushman-hospitals", gradient: gradients.amber },
-];
-
 export const searchModes = [
   { key: "medicines", label: "Medicines", icon: Pill, placeholder: "Search medicines, e.g. Paracetamol", href: "/patient/medicines" },
   { key: "doctors", label: "Doctors", icon: Stethoscope, placeholder: "Search doctors or specialties", href: "/patient/doctors" },
@@ -81,3 +61,76 @@ export const trustPoints = [
   { label: "Licensed pharmacies", icon: Pill },
   { label: "Trusted care", icon: HeartHandshake },
 ];
+
+// Website pages opened inside the app (help, policies, about…).
+export const webPage = (path, title) => `/patient/web?path=${encodeURIComponent(path)}&title=${encodeURIComponent(title)}`;
+
+// Every patient feature, grouped. Home shows the popular ones; "All services" shows them all.
+// Keep this in step with the website's pages so nothing is missing from the app.
+export const serviceGroups = [
+  {
+    title: "Consult & care",
+    items: [
+      { key: "consult", title: "Online consultation", short: "Consult", icon: Video, href: "/patient/doctors", gradient: gradients.blue },
+      { key: "clinic", title: "Clinic appointments", short: "Clinic visit", icon: CalendarCheck, href: "/patient/doctors", gradient: gradients.indigo },
+      { key: "appointments", title: "My appointments", short: "My visits", icon: CalendarDays, href: "/patient/appointments", gradient: gradients.blue },
+      { key: "ai", title: "Saathi AI assistant", short: "Ask AI", icon: Bot, href: "/patient/ai-assistant", gradient: gradients.emerald },
+      { key: "homecare", title: "Home nursing & physio", short: "Home care", icon: HeartHandshake, href: "/patient/home-care", gradient: gradients.rose },
+    ],
+  },
+  {
+    title: "Medicines",
+    items: [
+      { key: "medicines", title: "Order medicines", short: "Medicines", icon: Pill, href: "/patient/medicines", gradient: gradients.teal },
+      { key: "rx", title: "Send prescription", short: "Upload Rx", icon: ScrollText, href: "/patient/rx-requests", gradient: gradients.teal },
+      { key: "orders", title: "My orders & tracking", short: "My orders", icon: Package, href: "/patient/orders", gradient: gradients.indigo },
+      { key: "reminders", title: "Medicine reminders", short: "Reminders", icon: AlarmClock, href: "/patient/reminders", gradient: gradients.violet },
+      { key: "cart", title: "My cart", short: "Cart", icon: ShoppingBag, href: "/patient/cart", gradient: gradients.amber },
+    ],
+  },
+  {
+    title: "Tests & emergency",
+    items: [
+      { key: "labs", title: "Lab tests at home", short: "Lab tests", icon: FlaskConical, href: "/patient/lab-tests", gradient: gradients.violet },
+      { key: "labBookings", title: "Lab bookings & reports", short: "Reports", icon: ClipboardList, href: "/patient/lab-bookings", gradient: gradients.violet },
+      { key: "ambulance", title: "Ambulance SOS", short: "Ambulance", icon: Siren, href: "/patient/ambulance", gradient: gradients.red },
+      { key: "trips", title: "Ambulance trips", short: "Trips", icon: Truck, href: "/patient/ambulance/history", gradient: gradients.rose },
+      { key: "blood", title: "Blood donors", short: "Blood", icon: Droplet, href: "/patient/blood", gradient: gradients.red },
+    ],
+  },
+  {
+    title: "My health",
+    items: [
+      { key: "records", title: "Health records & ABHA", short: "Records", icon: FileHeart, href: "/patient/health-records", gradient: gradients.rose },
+      { key: "vitals", title: "BP & sugar tracker", short: "BP & sugar", icon: Activity, href: "/patient/vitals", gradient: gradients.rose },
+      { key: "vaccines", title: "Child vaccinations", short: "Vaccines", icon: Syringe, href: "/patient/vaccinations", gradient: gradients.emerald },
+      { key: "carePlans", title: "Diabetes & BP care plans", short: "Care plans", icon: HeartPulse, href: "/patient/care-plans", gradient: gradients.teal },
+      { key: "family", title: "My family", short: "Family", icon: Users, href: "/patient/family", gradient: gradients.indigo },
+    ],
+  },
+  {
+    title: "Money & more",
+    items: [
+      { key: "wallet", title: "Wallet & refer", short: "Wallet", icon: Wallet, href: "/patient/wallet", gradient: gradients.indigo },
+      { key: "ayushman", title: "Ayushman hospitals", short: "Ayushman", icon: Building2, href: "/patient/ayushman-hospitals", gradient: gradients.amber },
+      { key: "notifications", title: "Notifications", short: "Alerts", icon: Bell, href: "/patient/notifications", gradient: gradients.blue },
+    ],
+  },
+  {
+    title: "Help & about",
+    items: [
+      { key: "help", title: "Help centre", short: "Help", icon: HelpCircle, href: webPage("/help", "Help centre"), gradient: gradients.blue },
+      { key: "contact", title: "Contact us", short: "Contact", icon: Mail, href: webPage("/contact", "Contact us"), gradient: gradients.teal },
+      { key: "about", title: "About Health Saathi", short: "About", icon: Info, href: webPage("/about", "About Health Saathi"), gradient: gradients.indigo },
+      { key: "partners", title: "Partner with us", short: "Partners", icon: Handshake, href: webPage("/partners", "Partner with us"), gradient: gradients.emerald },
+      { key: "privacy", title: "Privacy policy", short: "Privacy", icon: ShieldCheck, href: webPage("/privacy", "Privacy policy"), gradient: gradients.violet },
+      { key: "terms", title: "Terms of service", short: "Terms", icon: FileText, href: webPage("/terms", "Terms of Service"), gradient: gradients.violet },
+      { key: "refund", title: "Refund policy", short: "Refunds", icon: RotateCcw, href: webPage("/refund-policy", "Refund policy"), gradient: gradients.amber },
+      { key: "shipping", title: "Shipping policy", short: "Shipping", icon: Truck, href: webPage("/shipping-policy", "Shipping policy"), gradient: gradients.amber },
+    ],
+  },
+];
+
+const allServices = serviceGroups.flatMap((group) => group.items);
+// The eight shortcuts on the home screen (the last tile opens "All services").
+export const popularServices = ["consult", "medicines", "labs", "ambulance", "rx", "records", "homecare"].map((key) => allServices.find((item) => item.key === key));

@@ -4,7 +4,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import {
   Activity, AlarmClock, Building2, Droplet, FileHeart, HeartHandshake, HeartPulse, ScrollText, Syringe, Wallet,
-  Bell, Bot, CalendarDays, ChevronRight, ClipboardList, FileText, Globe, HelpCircle, LogIn, LogOut, Mail, Package,
+  Bell, Bot, CalendarDays, ChevronRight, ClipboardList, LayoutGrid, LogIn, LogOut, Mail, Package,
   Phone, Settings, ShieldCheck, Siren, UserPlus, Users,
 } from "lucide-react-native";
 import { AppText, Button, HeroHeader, PressableScale, Sheet } from "@/components/ui";
@@ -15,6 +15,7 @@ import { useRealtimeEvent } from "@/realtime/useRealtime";
 import { gradients, palette, radius, roleThemes, shadows } from "@/theme";
 import { initials } from "@/utils/format";
 import { AccountTools, LanguageRow } from "@/components/account/AccountTools";
+import { serviceGroups } from "@/data/homeContent";
 
 // Website pages opened in-app for settings that are rarely changed on a phone.
 const PARTNER_SETTINGS = {
@@ -50,7 +51,7 @@ const patientGroups = [
       { icon: Activity, label: "BP & sugar tracker", href: "/patient/vitals" },
       { icon: Syringe, label: "Vaccinations", href: "/patient/vaccinations" },
       { icon: Users, label: "My family", href: "/patient/family" },
-      { icon: Bot, label: "AI health assistant", href: "/patient/ai-assistant" },
+      { icon: Bot, label: "Saathi AI assistant", href: "/patient/ai-assistant" },
     ],
   },
   {
@@ -104,10 +105,7 @@ const AccountScreen = () => {
           <Button title="Create an account" variant="secondary" icon={UserPlus} onPress={() => router.push("/register")} />
         </Sheet>
         <LanguageRow />
-        <MenuGroup title="Support" tint="slate" items={[
-          { icon: HelpCircle, label: "Help centre", href: webHref("patient", "/help", "Help centre") },
-          { icon: FileText, label: "Terms & privacy", href: webHref("patient", "/terms", "Terms of Service") },
-        ]} />
+        <MenuGroup title="Help & about" tint="slate" items={supportItems("patient")} />
       </ScrollView>
     );
   }
@@ -125,6 +123,7 @@ const AccountScreen = () => {
 
   const isPatient = user.role === "patient";
   const accountItems = [
+    ...(isPatient ? [{ icon: LayoutGrid, label: "All services", href: "/patient/services" }] : []),
     { icon: Bell, label: "Notifications", href: `/${section}/notifications`, badge: unread },
     ...(isPatient ? [{ icon: Wallet, label: "Wallet & refer", href: "/patient/wallet" }] : []),
     ...(settings ? [{ icon: Settings, label: settings.label, href: webHref(section, settings.path, settings.label) }] : []),
@@ -163,10 +162,7 @@ const AccountScreen = () => {
       <MenuGroup title={isPatient ? "Account" : "Work & account"} tint="indigo" items={accountItems} />
       <LanguageRow />
       <AccountTools />
-      <MenuGroup title="Support" tint="slate" items={[
-        { icon: HelpCircle, label: "Help centre", href: webHref(section, "/help", "Help centre") },
-        { icon: Globe, label: "Terms & privacy", href: webHref(section, "/terms", "Terms of Service") },
-      ]} />
+      <MenuGroup title="Help & about" tint="slate" items={supportItems(section)} />
 
       <Animated.View entering={FadeInDown.delay(260).duration(500)} style={styles.logout}>
         <Button title="Sign out" variant="secondary" icon={LogOut} onPress={confirmLogout} />
@@ -176,6 +172,12 @@ const AccountScreen = () => {
 };
 
 const webHref = (section, path, title) => `/${section}/web?path=${encodeURIComponent(path)}&title=${encodeURIComponent(title)}`;
+
+// Help centre, contact, about, partner sign-up and every policy page from the website.
+const supportItems = (section) => serviceGroups.find((group) => group.title === "Help & about").items.map((item) => {
+  const path = decodeURIComponent(item.href.match(/path=([^&]+)/)[1]);
+  return { icon: item.icon, label: item.title, href: webHref(section, path, item.title) };
+});
 
 const QuickActions = () => {
   const router = useRouter();

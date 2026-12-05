@@ -3,10 +3,12 @@ import { ActivityIndicator, FlatList, KeyboardAvoidingView, Linking, Platform, S
 import Animated, { FadeInUp } from "react-native-reanimated";
 import { LinearGradient } from "expo-linear-gradient";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Bot, Phone, RotateCcw, Send, Stethoscope } from "lucide-react-native";
 import { AppText, Badge, Button, HeaderIconButton, Notice, PressableScale, ScreenHeader } from "@/components/ui";
+import SaathiOrb from "@/components/ai/SaathiOrb";
+import VoiceSearchButton from "@/components/search/VoiceSearchButton";
 import { api } from "@/api/client";
 import { useAuth } from "@/context/useAuth";
 import { fonts, gradients, palette, radius } from "@/theme";
@@ -25,6 +27,8 @@ const TRIAGE = {
 
 const AiAssistantScreen = () => {
   const router = useRouter();
+  const { q } = useLocalSearchParams();
+  const askedRef = useRef(false);
   const { token } = useAuth();
   const insets = useSafeAreaInsets();
   const listRef = useRef(null);
@@ -114,14 +118,22 @@ const AiAssistantScreen = () => {
     }
   };
 
+  // A question tapped on the home screen (?q=…) is sent as soon as the chat is ready.
+  useEffect(() => {
+    if (session === null || !q || askedRef.current) return;
+    askedRef.current = true;
+    send(String(q));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- send once per opened screen
+  }, [session, q]);
+
   const messages = session?.messages ?? [];
   const triage = TRIAGE[session?.lastTriage];
 
   return (
     <View style={styles.flex}>
       <ScreenHeader
-        title="AI health assistant"
-        subtitle="Describe symptoms in Hindi or English"
+        title="Saathi AI"
+        subtitle="Your health assistant · Hindi or English"
         gradient={gradients.emerald}
         right={<HeaderIconButton icon={RotateCcw} label="New conversation" onPress={() => { setSession({ messages: [] }); AsyncStorage.removeItem(GUEST_KEY).catch(() => {}); }} />}
       />
@@ -145,9 +157,7 @@ const AiAssistantScreen = () => {
             onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: true })}
             ListEmptyComponent={(
               <View style={styles.welcome}>
-                <LinearGradient colors={gradients.emerald} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.botIcon}>
-                  <Bot size={34} color={palette.white} />
-                </LinearGradient>
+                <SaathiOrb size={88} style={styles.orb} />
                 <AppText variant="h3" align="center">Namaste! How can I help?</AppText>
                 <AppText variant="small" color={palette.slate[500]} align="center">I can guide you on symptoms and what to do next. I&apos;m not a doctor — in an emergency, call 108.</AppText>
                 <View style={styles.suggestions}>
@@ -163,7 +173,7 @@ const AiAssistantScreen = () => {
               const own = item.role === "user";
               return (
                 <Animated.View entering={FadeInUp.duration(250)} style={[styles.bubbleRow, own && styles.bubbleRowOwn]}>
-                  {!own ? <View style={styles.avatar}><Bot size={16} color={palette.emerald[700]} /></View> : null}
+                  {!own ? <LinearGradient colors={[palette.indigo[500], palette.cyan[500], palette.emerald[500]]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.avatar}><Bot size={15} color={palette.white} /></LinearGradient> : null}
                   <View style={[styles.bubble, own ? styles.bubbleOwn : styles.bubbleBot]}>
                     <AppText variant="body" color={own ? palette.white : palette.slate[800]}>{item.text}</AppText>
                   </View>
@@ -184,6 +194,7 @@ const AiAssistantScreen = () => {
             style={styles.input}
             accessibilityLabel="Message to assistant"
           />
+          <VoiceSearchButton onResult={(spoken) => setText((current) => (current ? `${current} ${spoken}` : spoken))} />
           <PressableScale onPress={() => send()} disabled={sending || !text.trim()} accessibilityLabel="Send" style={[styles.send, !text.trim() && styles.sendOff]}>
             <Send size={18} color={palette.white} />
           </PressableScale>
@@ -199,7 +210,7 @@ const styles = StyleSheet.create({
   triage: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10, paddingHorizontal: 16, paddingVertical: 10, backgroundColor: palette.white, borderBottomWidth: 1, borderBottomColor: palette.slate[100] },
   list: { padding: 16, gap: 10, flexGrow: 1 },
   welcome: { alignItems: "center", gap: 10, paddingTop: 30 },
-  botIcon: { width: 72, height: 72, borderRadius: 24, alignItems: "center", justifyContent: "center" },
+  orb: { marginBottom: 8 },
   suggestions: { gap: 8, alignSelf: "stretch", marginTop: 10 },
   suggestion: { padding: 12, borderRadius: radius.lg, backgroundColor: palette.emerald[50], borderWidth: 1, borderColor: "#a7f3d0" },
   bubbleRow: { flexDirection: "row", alignItems: "flex-end", gap: 8 },
