@@ -15,6 +15,7 @@ const ROLE_LABELS = {
   delivery_boy: "Riders",
   lab_partner: "Labs",
   ambulance_provider: "Ambulance",
+  home_care_provider: "Home care",
   admin: "Admins",
 };
 

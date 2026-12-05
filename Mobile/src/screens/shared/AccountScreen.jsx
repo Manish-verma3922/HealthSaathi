@@ -3,7 +3,7 @@ import Animated, { FadeInDown } from "react-native-reanimated";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import {
-  Activity, AlarmClock, HeartHandshake, ScrollText, Syringe, Wallet,
+  Activity, AlarmClock, Building2, Droplet, FileHeart, HeartHandshake, HeartPulse, ScrollText, Syringe, Wallet,
   Bell, Bot, CalendarDays, ChevronRight, ClipboardList, FileText, Globe, HelpCircle, LogIn, LogOut, Mail, Package,
   Phone, Settings, ShieldCheck, Siren, UserPlus, Users,
 } from "lucide-react-native";
@@ -23,6 +23,7 @@ const PARTNER_SETTINGS = {
   delivery_boy: { path: "/profile", label: "Profile & vehicle details" },
   lab_partner: { path: "/lab/dashboard", label: "Lab tests, prices & hours" },
   ambulance_provider: { path: "/ambulance-partner", label: "Vehicles & documents" },
+  home_care_provider: { path: "/profile", label: "Profile & certificate" },
   admin: { path: "/admin", label: "Full admin panel" },
 };
 
@@ -44,11 +45,21 @@ const patientGroups = [
     title: "My health",
     tint: "emerald",
     items: [
+      { icon: FileHeart, label: "Health records & ABHA", href: "/patient/health-records" },
       { icon: AlarmClock, label: "Medicine reminders", href: "/patient/reminders" },
       { icon: Activity, label: "BP & sugar tracker", href: "/patient/vitals" },
       { icon: Syringe, label: "Vaccinations", href: "/patient/vaccinations" },
       { icon: Users, label: "My family", href: "/patient/family" },
       { icon: Bot, label: "AI health assistant", href: "/patient/ai-assistant" },
+    ],
+  },
+  {
+    title: "Community care",
+    tint: "rose",
+    items: [
+      { icon: Droplet, label: "Blood donors", href: "/patient/blood" },
+      { icon: HeartPulse, label: "Diabetes & BP care plans", href: "/patient/care-plans" },
+      { icon: Building2, label: "Ayushman hospitals", href: "/patient/ayushman-hospitals" },
     ],
   },
 ];
@@ -66,6 +77,7 @@ const TINTS = {
   blue: { bg: palette.blue[50], fg: palette.blue[600] },
   emerald: { bg: palette.emerald[50], fg: palette.emerald[600] },
   slate: { bg: palette.slate[100], fg: palette.slate[600] },
+  rose: { bg: palette.rose[50], fg: palette.rose[600] },
 };
 
 // Profile tab for every role; guests get sign-in / sign-up instead.

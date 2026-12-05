@@ -1,6 +1,7 @@
 import {
   Bike,
   FlaskConical,
+  HeartHandshake,
   House,
   LayoutDashboard,
   Pill,
@@ -23,6 +24,7 @@ export const ROLE_HOME = {
   delivery_boy: "/delivery",
   lab_partner: "/lab",
   ambulance_provider: "/ambulance",
+  home_care_provider: "/homecare",
   admin: "/admin",
 };
 
@@ -60,6 +62,11 @@ export const ROLE_TABS = {
   ],
   ambulance_provider: [
     { name: "index", title: "Trips", icon: Siren },
+    { name: "earnings", title: "Earnings", icon: Wallet },
+    { name: "account", title: "Profile", icon: UserRound },
+  ],
+  home_care_provider: [
+    { name: "index", title: "Visits", icon: HeartHandshake },
     { name: "earnings", title: "Earnings", icon: Wallet },
     { name: "account", title: "Profile", icon: UserRound },
   ],

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Alert, FlatList, RefreshControl, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
-import { CalendarDays, ClipboardList, CreditCard, Download, Home, Phone, User, XCircle } from "lucide-react-native";
+import { CalendarDays, ClipboardList, CreditCard, Download, Home, Phone, Receipt, User, XCircle } from "lucide-react-native";
 import { AppText, Badge, Button, Card, EmptyState, ErrorState, LoadingState, Notice, ScreenHeader } from "@/components/ui";
 import { api } from "@/api/client";
 import { useAuth } from "@/context/useAuth";
@@ -11,6 +11,8 @@ import { useRealtimeEvent } from "@/realtime/useRealtime";
 import { fonts, gradients, palette } from "@/theme";
 import { formatDateTime, rupees } from "@/utils/format";
 import { openProtectedFile } from "@/utils/files";
+import { labHasReceipt } from "@/utils/receipts";
+import ReviewCard from "@/components/patient/ReviewCard";
 
 const CANCELLABLE = ["payment_pending", "pending", "confirmed", "rescheduled", "collector_assigned", "sample_rejected"];
 
@@ -88,7 +90,11 @@ const LabBookingsScreen = () => {
                   ])}
                 />
               ) : null}
+              {labHasReceipt(item) ? (
+                <Button title="Receipt" icon={Receipt} size="sm" variant="secondary" fullWidth={false} loading={busy === `receipt-${item._id}`} onPress={() => run(`receipt-${item._id}`, () => openProtectedFile(`/lab-bookings/${item._id}/receipt`, token, `lab-receipt-${item._id}.pdf`))} />
+              ) : null}
             </View>
+            {item.hasReport && item.lab?._id ? <ReviewCard targetType="lab" target={item.lab._id} title={`How was ${item.lab.labName}?`} /> : null}
           </Card>
         )}
         ListEmptyComponent={

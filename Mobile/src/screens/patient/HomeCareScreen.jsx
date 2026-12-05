@@ -1,10 +1,13 @@
 import { useState } from "react";
 import { Alert, Linking, Modal, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { HeartHandshake, MapPin, Phone, X } from "lucide-react-native";
+import { HeartHandshake, MapPin, Phone, Receipt, X } from "lucide-react-native";
 import { AppText, Badge, Button, Card, DateTimeField, EmptyState, LoadingState, Notice, PressableScale, QuantityStepper, ScreenHeader, SectionTitle, TextField } from "@/components/ui";
 import { LocationSheet } from "@/components/patient/LocationBar";
 import PersonChips from "@/components/patient/PersonChips";
+import ReviewCard from "@/components/patient/ReviewCard";
+import { openProtectedFile } from "@/utils/files";
+import { homeCareHasReceipt } from "@/utils/receipts";
 import { api } from "@/api/client";
 import { useAuth } from "@/context/useAuth";
 import { useLocation } from "@/context/LocationContext";
@@ -92,6 +95,10 @@ const HomeCareScreen = () => {
               </PressableScale>
             ) : null}
             {["requested", "confirmed", "assigned"].includes(booking.status) ? <Button title="Cancel booking" variant="ghost" size="sm" onPress={() => cancel(booking)} /> : null}
+            {homeCareHasReceipt(booking) ? (
+              <Button title="Download receipt" icon={Receipt} variant="secondary" size="sm" onPress={() => openProtectedFile(`/home-care/bookings/${booking._id}/receipt`, token, `home-care-receipt-${booking._id}.pdf`).catch((err) => Alert.alert("Could not open the receipt", err.message))} />
+            ) : null}
+            {booking.status === "completed" ? <ReviewCard targetType="home_care" target={booking.service} title={`How was your ${booking.serviceName}?`} /> : null}
           </Card>
         ))}
       </ScrollView>

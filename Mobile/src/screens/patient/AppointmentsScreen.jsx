@@ -2,9 +2,10 @@ import { PatientTokenBadge } from "@/components/clinic/ClinicQueue";
 import { useState } from "react";
 import { Alert, FlatList, RefreshControl, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
-import { Building2, CalendarDays, CreditCard, FileText, MessageCircle, Video, XCircle } from "lucide-react-native";
+import { Building2, CalendarDays, CreditCard, FileText, MessageCircle, Receipt, Video, XCircle } from "lucide-react-native";
 import { AppText, Badge, Button, Card, EmptyState, ErrorState, LoadingState, Notice, ScreenHeader, SegmentedTabs } from "@/components/ui";
 import DoctorAvatar from "@/components/patient/DoctorAvatar";
+import ReviewCard from "@/components/patient/ReviewCard";
 import { api } from "@/api/client";
 import { useAuth } from "@/context/useAuth";
 import { useApi } from "@/hooks/useApi";
@@ -13,6 +14,7 @@ import { useRealtimeEvent } from "@/realtime/useRealtime";
 import { gradients, palette } from "@/theme";
 import { formatDateTime, rupees } from "@/utils/format";
 import { openProtectedFile } from "@/utils/files";
+import { appointmentHasReceipt } from "@/utils/receipts";
 
 const OPEN = ["payment_pending", "requested", "confirmed"];
 
@@ -100,10 +102,16 @@ const AppointmentsScreen = () => {
                 {item.ePrescription?.file ? (
                   <Button title="Prescription" icon={FileText} size="sm" variant="secondary" fullWidth={false} loading={busy === `rx-${item._id}`} onPress={() => run(`rx-${item._id}`, () => openProtectedFile(`/prescriptions/${item.ePrescription.file}/file`, token, `prescription-${item._id}.pdf`))} />
                 ) : null}
+                {appointmentHasReceipt(item) ? (
+                  <Button title="Receipt" icon={Receipt} size="sm" variant="secondary" fullWidth={false} loading={busy === `receipt-${item._id}`} onPress={() => run(`receipt-${item._id}`, () => openProtectedFile(`/appointments/${item._id}/receipt`, token, `consultation-receipt-${item._id}.pdf`))} />
+                ) : null}
                 {OPEN.includes(item.status) ? (
                   <Button title="Cancel" icon={XCircle} size="sm" variant="secondary" fullWidth={false} loading={busy === `cancel-${item._id}`} onPress={() => cancel(item)} />
                 ) : null}
               </View>
+              {item.status === "completed" && item.doctor?._id ? (
+                <ReviewCard targetType="doctor" target={item.doctor._id} title={`How was your consultation with ${item.doctor.name}?`} />
+              ) : null}
             </Card>
           );
         }}

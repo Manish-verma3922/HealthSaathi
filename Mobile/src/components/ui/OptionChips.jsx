@@ -5,19 +5,22 @@ import AppText from "./AppText";
 import PressableScale from "./PressableScale";
 
 // Tap-to-choose replacement for the website's <select> fields (gender, vehicle type…).
-const OptionChips = ({ label, options, value, onChange, error }) => (
+// With `multiple`, `value` is an array and each tap adds or removes that option.
+const OptionChips = ({ label, options, value, onChange, error, multiple = false }) => (
   <View>
     {label ? <AppText variant="label" color={palette.slate[700]} style={styles.label}>{label}</AppText> : null}
-    <View style={styles.row} accessibilityRole="radiogroup">
+    <View style={styles.row} accessibilityRole={multiple ? undefined : "radiogroup"}>
       {options.map((option) => {
-        const selected = option.value === value;
+        const selected = multiple ? (value ?? []).includes(option.value) : option.value === value;
         return (
           <PressableScale
             key={option.value}
             haptic="selection"
-            onPress={() => onChange(option.value)}
-            accessibilityRole="radio"
-            accessibilityState={{ selected }}
+            onPress={() => onChange(multiple
+              ? (selected ? value.filter((item) => item !== option.value) : [...(value ?? []), option.value])
+              : option.value)}
+            accessibilityRole={multiple ? "checkbox" : "radio"}
+            accessibilityState={multiple ? { checked: selected } : { selected }}
             style={[styles.chip, selected && styles.chipSelected]}
           >
             {selected ? (

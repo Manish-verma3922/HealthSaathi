@@ -1,7 +1,8 @@
 import { FlatList, RefreshControl, StyleSheet, View } from "react-native";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { ChevronRight, Package } from "lucide-react-native";
 import { AppText, Badge, Card, EmptyState, ErrorState, LoadingState, ScreenHeader } from "@/components/ui";
+import MonthlyRefills from "@/components/patient/MonthlyRefills";
 import { useApi } from "@/hooks/useApi";
 import { useRealtimeEvent } from "@/realtime/useRealtime";
 import { fonts, gradients, palette } from "@/theme";
@@ -9,6 +10,7 @@ import { formatDateTime, rupees } from "@/utils/format";
 
 const OrdersScreen = () => {
   const router = useRouter();
+  const params = useLocalSearchParams();
   const { data, error, loading, refreshing, refresh, reload } = useApi("/orders");
   useRealtimeEvent("notification:new", reload);
   const orders = data?.orders ?? [];
@@ -22,6 +24,7 @@ const OrdersScreen = () => {
         contentContainerStyle={styles.list}
         ItemSeparatorComponent={() => <View style={styles.gap} />}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={palette.indigo[600]} />}
+        ListHeaderComponent={<View style={styles.header}><MonthlyRefills highlighted={params.refill} /></View>}
         renderItem={({ item, index }) => (
           <Card index={index} onPress={() => router.push(`/patient/orders/${item._id}`)} accessibilityLabel={`Order from ${item.pharmacy?.name}`}>
             <View style={styles.row}>
@@ -57,6 +60,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   list: { padding: 16, paddingBottom: 40 },
   gap: { height: 12 },
+  header: { marginBottom: 12 },
   row: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10 },
   total: { fontFamily: fonts.extrabold, fontSize: 17, color: palette.slate[900] },
   more: { flexDirection: "row", alignItems: "center", gap: 2 },

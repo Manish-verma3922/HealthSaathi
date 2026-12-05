@@ -10,7 +10,7 @@ import { gradients, palette, roleThemes } from "@/theme";
 import { formatDate, titleCase } from "@/utils/format";
 import { openProtectedFile } from "@/utils/files";
 
-// Approve / suspend doctors, delivery partners and ambulance providers (same actions as the website).
+// Approve / suspend doctors, delivery partners, ambulance providers and home care partners (same actions as the website).
 const SOURCES = {
   doctors: {
     path: "/admin/doctors",
@@ -37,6 +37,15 @@ const SOURCES = {
     title: (item) => item.providerName || item.user?.fullName,
     details: (item) => [item.providerType && titleCase(item.providerType), item.registrationNumber, item.city].filter(Boolean).join(" · "),
     toggle: (item, value) => [`/admin/ambulance/providers/${item._id}/approval`, { isApproved: value }],
+    approveLabel: "Approve",
+  },
+  homecare: {
+    path: "/admin/home-care/providers",
+    key: "providers",
+    approved: (item) => item.isApproved,
+    title: (item) => item.providerName || item.user?.fullName,
+    details: (item) => [item.qualification, item.experience != null && `${item.experience} yrs`, item.categories?.map((category) => titleCase(category.replace("_", " "))).join(", "), item.city].filter(Boolean).join(" · "),
+    toggle: (item, value) => [`/admin/home-care/providers/${item._id}/approval`, { isApproved: value }],
     approveLabel: "Approve",
   },
 };
@@ -82,7 +91,7 @@ const AdminApprovalsScreen = () => {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={palette.indigo[600]} />}
         ListHeaderComponent={(
           <View style={styles.header}>
-            <SegmentedTabs options={[{ value: "doctors", label: "Doctors" }, { value: "riders", label: "Riders" }, { value: "providers", label: "Ambulance" }]} value={tab} onChange={setTab} gradient={roleThemes.admin.gradient} />
+            <SegmentedTabs options={[{ value: "doctors", label: "Doctors" }, { value: "riders", label: "Riders" }, { value: "providers", label: "Ambulance" }, { value: "homecare", label: "Home care" }]} value={tab} onChange={setTab} gradient={roleThemes.admin.gradient} />
             <SegmentedTabs options={[{ value: "pending", label: "Pending" }, { value: "approved", label: "Approved" }]} value={show} onChange={setShow} gradient={gradients.blue} />
             <Notice tone={message.tone}>{message.text}</Notice>
           </View>

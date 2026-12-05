@@ -7,6 +7,7 @@ export const REGISTER_ROLES = [
   { value: "delivery_boy", title: "Delivery Partner", description: "Deliver medicines with Health Saathi.", emoji: "🚚" },
   { value: "lab_partner", title: "Diagnostic Lab", description: "Take test bookings with home collection.", emoji: "🧪" },
   { value: "ambulance_provider", title: "Ambulance Provider", description: "Receive nearby ambulance requests.", emoji: "🚑" },
+  { value: "home_care_provider", title: "Home Care Partner", description: "Nurse, physio, caregiver or agency doing home visits.", emoji: "🩺" },
 ];
 
 const GENDERS = [
@@ -80,6 +81,40 @@ export const ROLE_FIELDS = {
         ],
       },
       { name: "registrationNumber", label: "Registration number (optional)", autoCapitalize: "characters" },
+      { name: "address", label: "Address", type: "multiline", required: true },
+      city, state, pincode,
+    ],
+  },
+  home_care_provider: {
+    title: "Partner details",
+    fields: [
+      { name: "providerName", label: "Your name / agency name", required: true, autoCapitalize: "words" },
+      {
+        name: "providerType",
+        label: "You are",
+        type: "chips",
+        required: true,
+        options: [
+          { value: "individual", label: "Nurse / physio / caregiver" },
+          { value: "agency", label: "Home care agency" },
+        ],
+      },
+      { name: "qualification", label: "Qualification", required: true, placeholder: "e.g. GNM, B.Sc Nursing, BPT" },
+      { name: "experience", label: "Experience (years)", type: "number", required: true },
+      { name: "registrationNumber", label: "Council / agency registration number (optional)", autoCapitalize: "characters" },
+      {
+        name: "categories",
+        label: "Visits you can do",
+        type: "multichips",
+        required: true,
+        options: [
+          { value: "nursing", label: "Nursing" },
+          { value: "physiotherapy", label: "Physiotherapy" },
+          { value: "elder_care", label: "Elder care" },
+          { value: "mother_baby", label: "Mother & baby" },
+          { value: "other", label: "Other" },
+        ],
+      },
       { name: "address", label: "Address", type: "multiline", required: true },
       city, state, pincode,
     ],

@@ -8,7 +8,7 @@ import { LANGUAGES, setLanguage, useLanguage } from "@/i18n/translate";
 import { gradients, palette, radius, textVariants } from "@/theme";
 import { openProtectedFile, pickDocument } from "@/utils/files";
 
-const PARTNER_ROLES = ["doctor", "medical_store", "delivery_boy", "lab_partner", "ambulance_provider"];
+const PARTNER_ROLES = ["doctor", "medical_store", "delivery_boy", "lab_partner", "ambulance_provider", "home_care_provider"];
 
 const Row = ({ icon: Icon, label, value, onPress, tone = palette.indigo[600], accessibilityLabel }) => (
   <PressableScale scaleTo={0.98} onPress={onPress} style={styles.row} accessibilityLabel={accessibilityLabel ?? label}>

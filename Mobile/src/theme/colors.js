@@ -62,5 +62,6 @@ export const roleThemes = {
   delivery_boy: { label: "Delivery Partner", gradient: [palette.amber[500], palette.orange[500]], accent: palette.orange[500] },
   lab_partner: { label: "Diagnostic Lab", gradient: [palette.violet[600], palette.purple[600]], accent: palette.violet[600] },
   ambulance_provider: { label: "Ambulance Provider", gradient: [palette.red[600], palette.rose[500]], accent: palette.red[600] },
+  home_care_provider: { label: "Home Care Partner", gradient: [palette.pink[600], palette.rose[500]], accent: palette.pink[600] },
   admin: { label: "Admin", gradient: [palette.slate[800], palette.indigo[700]], accent: palette.slate[800] },
 };

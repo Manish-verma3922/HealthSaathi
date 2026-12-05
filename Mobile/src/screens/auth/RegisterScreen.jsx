@@ -16,7 +16,7 @@ import { NUMBER_FIELDS, REGISTER_ROLES, ROLE_FIELDS } from "./registerFields";
 const STEPS = ["Role", "Account", "Details", "Confirm"];
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-const PARTNER_ROLES = ["doctor", "medical_store", "delivery_boy", "lab_partner", "ambulance_provider"];
+const PARTNER_ROLES = ["doctor", "medical_store", "delivery_boy", "lab_partner", "ambulance_provider", "home_care_provider"];
 
 const emptyBasics = { fullName: "", email: "", mobile: "", password: "", confirmPassword: "" };
 
@@ -114,7 +114,8 @@ const RegisterScreen = () => {
     setError("");
     setSubmitting(true);
     const fields = ROLE_FIELDS[role].fields.map((field) => field.name);
-    const payloadProfile = Object.fromEntries(fields.map((name) => [name, (profile[name] ?? "").toString().trim()]));
+    // Multi-choice fields (home care categories) stay lists; everything else is trimmed text.
+    const payloadProfile = Object.fromEntries(fields.map((name) => [name, Array.isArray(profile[name]) ? profile[name] : (profile[name] ?? "").toString().trim()]));
     for (const name of NUMBER_FIELDS) {
       if (payloadProfile[name] !== undefined) payloadProfile[name] = Number(payloadProfile[name]);
     }
@@ -352,8 +353,8 @@ const ProfileField = ({ field, value, onChange, error }) => {
   if (field.type === "date") {
     return <DateField label={field.label} value={value} onChange={onChange} error={error} />;
   }
-  if (field.type === "chips") {
-    return <OptionChips label={field.label} options={field.options} value={value} onChange={onChange} error={error} />;
+  if (field.type === "chips" || field.type === "multichips") {
+    return <OptionChips label={field.label} options={field.options} value={value} onChange={onChange} error={error} multiple={field.type === "multichips"} />;
   }
   return (
     <TextField

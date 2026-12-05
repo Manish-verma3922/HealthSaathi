@@ -14,6 +14,7 @@ import { deliveryLabel, formatDateTime, rupees } from "@/utils/format";
 import { openProtectedFile } from "@/utils/files";
 import { ORDER_STEPS, statusLabel } from "@/utils/status";
 import OrderIssueCard from "@/components/patient/OrderIssueCard";
+import { RepeatOrderButton } from "@/components/patient/MonthlyRefills";
 
 const ACTIVE = ["requested", "accepted", "assigned", "picked_up"];
 
@@ -150,7 +151,8 @@ const OrderDetailScreen = () => {
 
         <Notice tone="error">{actionError}</Notice>
         {canCancel ? <Button title="Cancel order" icon={XCircle} variant="secondary" loading={busy === "cancel"} onPress={cancel} /> : null}
-        {order.status === "delivered" ? (
+        {order.status === "delivered" ? <RepeatOrderButton order={order} /> : null}
+        {!["payment_pending", "cancelled"].includes(order.status) ? (
           <Button
             title="Download receipt"
             icon={Download}

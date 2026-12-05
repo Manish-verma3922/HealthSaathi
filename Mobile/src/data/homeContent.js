@@ -1,4 +1,4 @@
-import { Activity, AlarmClock, Bot, CalendarCheck, FlaskConical, HeartHandshake, Pill, ScrollText, Siren, Stethoscope, Syringe, Truck, Users, Video, Wallet } from "lucide-react-native";
+import { Activity, AlarmClock, Bot, Building2, CalendarCheck, Droplet, FileHeart, FlaskConical, HeartHandshake, HeartPulse, Pill, ScrollText, Siren, Stethoscope, Syringe, Truck, Users, Video, Wallet } from "lucide-react-native";
 import { gradients } from "@/theme";
 
 // Same copy as the website's hero slider (Frontend/src/components/home/HomeHero.jsx).
@@ -64,6 +64,10 @@ export const serviceHighlights = [
   { title: "BP & sugar tracker", description: "Note readings, see the trend.", icon: Activity, href: "/patient/vitals", gradient: gradients.rose },
   { title: "Child vaccinations", description: "Schedule with due-date alerts.", icon: Syringe, href: "/patient/vaccinations", gradient: gradients.emerald },
   { title: "Wallet & refer", description: "Cashback, coupons, refer & earn.", icon: Wallet, href: "/patient/wallet", gradient: gradients.indigo },
+  { title: "Health records & ABHA", description: "Reports, prescriptions, ABHA in one place.", icon: FileHeart, href: "/patient/health-records", gradient: gradients.rose },
+  { title: "Blood donors", description: "Find or become a donor near you.", icon: Droplet, href: "/patient/blood", gradient: gradients.red },
+  { title: "Diabetes & BP care plans", description: "Follow-ups, tests and medicine discounts.", icon: HeartPulse, href: "/patient/care-plans", gradient: gradients.teal },
+  { title: "Ayushman hospitals", description: "Hospitals that accept the Ayushman card.", icon: Building2, href: "/patient/ayushman-hospitals", gradient: gradients.amber },
 ];
 
 export const searchModes = [

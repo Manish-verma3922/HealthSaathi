@@ -88,6 +88,9 @@ function RootNavigator({ fontsReady }) {
         <Stack.Protected guard={role === "ambulance_provider"}>
           <Stack.Screen name="ambulance" />
         </Stack.Protected>
+        <Stack.Protected guard={role === "home_care_provider"}>
+          <Stack.Screen name="homecare" />
+        </Stack.Protected>
         <Stack.Protected guard={role === "admin"}>
           <Stack.Screen name="admin" />
         </Stack.Protected>
