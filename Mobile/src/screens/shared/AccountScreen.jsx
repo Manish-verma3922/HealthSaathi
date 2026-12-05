@@ -4,7 +4,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import {
   Activity, AlarmClock, Building2, Droplet, FileHeart, HeartHandshake, HeartPulse, ScrollText, Syringe, Wallet,
-  Bell, Bot, CalendarDays, ChevronRight, ClipboardList, LayoutGrid, LogIn, LogOut, Mail, Package,
+  Bell, Bot, CalendarDays, ChevronRight, ClipboardList, LayoutGrid, LogIn, Pencil, LogOut, Mail, Package,
   Phone, Settings, ShieldCheck, Siren, UserPlus, Users,
 } from "lucide-react-native";
 import { AppText, Button, HeroHeader, PressableScale, Sheet } from "@/components/ui";
@@ -149,6 +149,11 @@ const AccountScreen = () => {
               <AppText variant="caption" color={palette.white}>{theme.label}</AppText>
             </View>
           </View>
+          {isPatient ? (
+            <PressableScale onPress={() => router.push("/patient/profile")} style={styles.editBtn} accessibilityLabel="Edit profile">
+              <Pencil size={16} color={palette.white} />
+            </PressableScale>
+          ) : null}
         </Animated.View>
       </HeroHeader>
 
@@ -234,6 +239,7 @@ const styles = StyleSheet.create({
   avatar: { width: 72, height: 72, borderRadius: 36, alignItems: "center", justifyContent: "center", borderWidth: 3, borderColor: "rgba(255,255,255,0.35)" },
   profileText: { flex: 1, gap: 6 },
   rolePill: { flexDirection: "row", alignItems: "center", alignSelf: "flex-start", gap: 5, paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.full, backgroundColor: "rgba(255,255,255,0.16)" },
+  editBtn: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.16)", borderWidth: 1, borderColor: "rgba(255,255,255,0.25)" },
   infoRow: { flexDirection: "row", alignItems: "center", gap: 12 },
   quick: { flexDirection: "row", justifyContent: "space-between", marginHorizontal: 16, marginTop: 16, paddingVertical: 14, paddingHorizontal: 8, borderRadius: radius.xl, backgroundColor: palette.white, borderWidth: 1, borderColor: palette.slate[100] },
   quickItem: { flex: 1, alignItems: "center", gap: 6 },

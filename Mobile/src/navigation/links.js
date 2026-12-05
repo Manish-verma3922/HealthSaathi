@@ -7,6 +7,7 @@ const patientLinks = [
   [/^\/my-orders/, () => "/patient/orders"],
   [/^\/my-appointments/, () => "/patient/appointments"],
   [/^\/consultation\/([^/]+)/, (m) => `/patient/consultation/${m[1]}`],
+  [/^\/prescriptions\/([^/]+)\/order/, (m) => `/patient/prescription-order/${m[1]}`],
   [/^\/lab-bookings/, () => "/patient/lab-bookings"],
   [/^\/ambulance\/([^/]+)/, (m) => `/patient/ambulance/${m[1]}`],
   [/^\/ambulance/, () => "/patient/ambulance"],

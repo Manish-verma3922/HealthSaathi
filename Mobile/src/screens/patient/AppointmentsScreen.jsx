@@ -2,10 +2,11 @@ import { PatientTokenBadge } from "@/components/clinic/ClinicQueue";
 import { useState } from "react";
 import { Alert, FlatList, RefreshControl, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
-import { Building2, CalendarDays, CreditCard, FileText, MessageCircle, Receipt, Video, XCircle } from "lucide-react-native";
+import { Building2, CalendarClock, CalendarDays, CreditCard, FileText, MessageCircle, Pill, Receipt, Video, XCircle } from "lucide-react-native";
 import { AppText, Badge, Button, Card, EmptyState, ErrorState, LoadingState, Notice, ScreenHeader, SegmentedTabs } from "@/components/ui";
 import DoctorAvatar from "@/components/patient/DoctorAvatar";
 import ReviewCard from "@/components/patient/ReviewCard";
+import RescheduleSheet, { canReschedule } from "@/components/patient/RescheduleSheet";
 import { api } from "@/api/client";
 import { useAuth } from "@/context/useAuth";
 import { useApi } from "@/hooks/useApi";
@@ -25,6 +26,10 @@ const AppointmentsScreen = () => {
   const [tab, setTab] = useState("upcoming");
   const [busy, setBusy] = useState("");
   const [actionError, setActionError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [rescheduling, setRescheduling] = useState(null);
+  // When the screen opened; visits less than an hour away can no longer be moved.
+  const [openedAt] = useState(() => Date.now());
   const { data, error, loading, refreshing, refresh, reload } = useApi("/appointments");
   useRealtimeEvent("notification:new", reload);
 
@@ -70,6 +75,7 @@ const AppointmentsScreen = () => {
               gradient={gradients.blue}
             />
             <Notice tone="error">{actionError}</Notice>
+            <Notice tone="success">{notice}</Notice>
           </View>
         )}
         renderItem={({ item, index }) => {
@@ -105,6 +111,12 @@ const AppointmentsScreen = () => {
                 {appointmentHasReceipt(item) ? (
                   <Button title="Receipt" icon={Receipt} size="sm" variant="secondary" fullWidth={false} loading={busy === `receipt-${item._id}`} onPress={() => run(`receipt-${item._id}`, () => openProtectedFile(`/appointments/${item._id}/receipt`, token, `consultation-receipt-${item._id}.pdf`))} />
                 ) : null}
+                {item.ePrescription?.issuedAt ? (
+                  <Button title="Order medicines" icon={Pill} size="sm" fullWidth={false} gradient={gradients.teal} onPress={() => router.push(`/patient/prescription-order/${item._id}`)} />
+                ) : null}
+                {canReschedule(item, openedAt) ? (
+                  <Button title="Reschedule" icon={CalendarClock} size="sm" variant="secondary" fullWidth={false} onPress={() => { setNotice(""); setRescheduling(item); }} />
+                ) : null}
                 {OPEN.includes(item.status) ? (
                   <Button title="Cancel" icon={XCircle} size="sm" variant="secondary" fullWidth={false} loading={busy === `cancel-${item._id}`} onPress={() => cancel(item)} />
                 ) : null}
@@ -120,6 +132,16 @@ const AppointmentsScreen = () => {
           error ? <ErrorState message={error} onRetry={reload} /> :
           <EmptyState icon={CalendarDays} title={tab === "upcoming" ? "No upcoming appointments" : "No past appointments"} message="Book a clinic visit or an online consultation." action="Find a doctor" onAction={() => router.push("/patient/doctors")} gradient={gradients.blue} />
         }
+      />
+      <RescheduleSheet
+        key={rescheduling?._id ?? "none"}
+        appointment={rescheduling}
+        onClose={() => setRescheduling(null)}
+        onMoved={(result) => {
+          setRescheduling(null);
+          setNotice(result?.message || "Appointment moved. The doctor will confirm the new time.");
+          reload();
+        }}
       />
     </View>
   );

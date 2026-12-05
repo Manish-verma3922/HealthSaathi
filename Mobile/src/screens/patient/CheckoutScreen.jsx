@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import CheckoutSavings from "@/components/checkout/CheckoutSavings";
 import { Alert, ScrollView, StyleSheet, View } from "react-native";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { Banknote, Camera, CheckCircle2, CreditCard, FileUp, Hash, Home, LocateFixed, MapPin, TrainFront } from "lucide-react-native";
 import {
   AppText, Button, Card, DateTimeField, InfoRow, Notice, OptionChips, PressableScale, ScreenHeader, SectionTitle, TextField,
@@ -53,7 +53,12 @@ const CheckoutScreen = () => {
   const address = typedAddress ?? location?.displayName ?? "";
   const [paymentMethod, setPaymentMethod] = useState("cod");
   const [memberId, setMemberId] = useState("");
-  const [prescription, setPrescription] = useState(null);
+  const [uploadedPrescription, setPrescription] = useState(null);
+  // A prescription from a Health Saathi doctor arrives as ?prescription=<id> and is attached automatically.
+  const { prescription: prescriptionParam } = useLocalSearchParams();
+  const { data: savedPrescriptions } = useApi(prescriptionParam ? "/prescriptions" : null);
+  const doctorPrescription = (savedPrescriptions?.prescriptions ?? []).find((item) => item._id === prescriptionParam);
+  const prescription = uploadedPrescription ?? (doctorPrescription && doctorPrescription.usable !== false ? doctorPrescription : null);
   const [uploading, setUploading] = useState(false);
   const [locationOpen, setLocationOpen] = useState(false);
   const [error, setError] = useState("");

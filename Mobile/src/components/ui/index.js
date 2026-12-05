@@ -20,3 +20,6 @@ export { default as Sheet } from "./Sheet";
 export { EmptyState, ErrorState, LoadingState } from "./States";
 export { ChipRow, SegmentedTabs } from "./Tabs";
 export { default as TextField } from "./TextField";
+export { default as BottomSheet } from "./BottomSheet";
+export { default as FilterBar } from "./FilterBar";
+export { default as ToggleRow } from "./ToggleRow";

@@ -1,4 +1,4 @@
-import { Activity, AlarmClock, Bell, Bot, Building2, CalendarCheck, CalendarDays, ClipboardList, Droplet, FileHeart, FileText, FlaskConical, Handshake, HeartHandshake, HeartPulse, HelpCircle, Info, Mail, Package, Pill, RotateCcw, ScrollText, ShieldCheck, ShoppingBag, Siren, Stethoscope, Syringe, Truck, Users, Video, Wallet } from "lucide-react-native";
+import { UserRound, Activity, AlarmClock, Bell, Bot, Building2, CalendarCheck, CalendarDays, ClipboardList, Droplet, FileHeart, FileText, FlaskConical, Handshake, HeartHandshake, HeartPulse, HelpCircle, Info, Mail, Package, Pill, RotateCcw, ScrollText, ShieldCheck, ShoppingBag, Siren, Stethoscope, Syringe, Truck, Users, Video, Wallet } from "lucide-react-native";
 import { gradients } from "@/theme";
 
 // Same copy as the website's hero slider (Frontend/src/components/home/HomeHero.jsx).
@@ -114,6 +114,7 @@ export const serviceGroups = [
       { key: "wallet", title: "Wallet & refer", short: "Wallet", icon: Wallet, href: "/patient/wallet", gradient: gradients.indigo },
       { key: "ayushman", title: "Ayushman hospitals", short: "Ayushman", icon: Building2, href: "/patient/ayushman-hospitals", gradient: gradients.amber },
       { key: "notifications", title: "Notifications", short: "Alerts", icon: Bell, href: "/patient/notifications", gradient: gradients.blue },
+      { key: "profile", title: "Edit profile", short: "Profile", icon: UserRound, href: "/patient/profile", gradient: gradients.indigo },
     ],
   },
   {
