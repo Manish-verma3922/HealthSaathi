@@ -81,7 +81,7 @@ describe("admin panel", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Verify & approve" }));
     const dialog = screen.getByRole("dialog");
     expect(within(dialog).getByRole("button", { name: "Approve store" })).toBeDisabled();
-    fireEvent.click(within(dialog).getByRole("button", { name: "Drop pin" }));
+    fireEvent.click(await within(dialog).findByRole("button", { name: "Drop pin" }));
     fireEvent.click(within(dialog).getByRole("button", { name: "Approve store" }));
 
     expect(await screen.findByText("Store approved in Gorakhpur.")).toBeInTheDocument();
@@ -128,7 +128,7 @@ describe("admin panel", () => {
     fireEvent.click(screen.getByRole("button", { name: "Verify & approve" }));
     const dialog = screen.getByRole("dialog");
     expect(within(dialog).getByRole("button", { name: "Approve lab" })).toBeDisabled();
-    fireEvent.click(within(dialog).getByRole("button", { name: "Drop pin" }));
+    fireEvent.click(await within(dialog).findByRole("button", { name: "Drop pin" }));
     fireEvent.click(within(dialog).getByRole("button", { name: "Approve lab" }));
 
     expect(await screen.findByText("Lab approved in Gorakhpur.")).toBeInTheDocument();

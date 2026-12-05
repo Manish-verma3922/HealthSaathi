@@ -1,10 +1,9 @@
 import { useState } from "react";
-import { createPortal } from "react-dom";
 import { BadgeCheck, CheckCircle2, MapPin, Phone } from "lucide-react";
 import { api } from "../../api/client";
-import PinPicker from "../map/PinPicker";
+import LocationApproveDialog from "./LocationApproveDialog";
 import { EmptyState, Notice, StatusFilter } from "./shared";
-import { formatDate, useAdminData } from "./adminData";
+import { cleanAddressQuery, formatDate, useAdminData } from "./adminData";
 import LicenseLink from "./LicenseLink";
 import { confirmDialog } from "../ui/dialog.js";
 import LoadingSkeleton from "../ui/LoadingSkeleton.jsx";
@@ -12,51 +11,25 @@ import LoadingSkeleton from "../ui/LoadingSkeleton.jsx";
 const hasPin = (lab) => Number.isFinite(lab.latitude) && Number.isFinite(lab.longitude);
 
 const ApproveDialog = ({ lab, token, onDone, onClose }) => {
-  const [pin, setPin] = useState(hasPin(lab) ? { latitude: lab.latitude, longitude: lab.longitude } : null);
   const [labAddress, setLabAddress] = useState(lab.labAddress);
-  const [error, setError] = useState("");
-  const [isSaving, setIsSaving] = useState(false);
-
-  const approve = async () => {
-    setIsSaving(true);
-    setError("");
-    try {
-      const result = await api.post(`/admin/labs/${lab._id}/approve`, { ...pin, labAddress }, { token });
-      onDone(result.message);
-    } catch (requestError) {
-      setError(requestError.message);
-      setIsSaving(false);
-    }
-  };
-
-  return createPortal(
-    <div className="fixed inset-0 z-[60] flex items-start justify-center overflow-y-auto bg-slate-950/40 px-4 py-8" onClick={onClose}>
-      <div role="dialog" aria-modal="true" aria-labelledby="approve-lab-title" onClick={(event) => event.stopPropagation()} className="w-full max-w-2xl rounded-2xl bg-white p-6 shadow-2xl">
-        <h2 id="approve-lab-title" className="text-lg font-bold text-slate-950">
-          {lab.isListed ? "Update lab location" : "Approve"} · {lab.labName}
-        </h2>
-        <p className="mt-1 text-sm text-slate-600">
-          Check the lab registration <strong>{lab.labLicenseNumber}</strong>
-          {lab.nablNumber && <> and NABL certificate <strong>{lab.nablNumber}</strong></>}, then place the pin exactly on the lab.
-          Patients can book it only inside a service area.
-        </p>
-        <label className="mt-4 block text-sm font-medium text-slate-700">
-          Address shown to patients
-          <input value={labAddress} onChange={(event) => setLabAddress(event.target.value)} className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
-        </label>
-        <div className="mt-4">
-          <PinPicker value={pin} onChange={setPin} initialQuery={`${lab.labAddress}, ${lab.city} ${lab.pincode}`} />
-        </div>
-        {error && <p role="alert" className="mt-3 rounded-xl bg-red-50 p-3 text-sm text-red-800">{error}</p>}
-        <div className="mt-5 flex justify-end gap-3">
-          <button type="button" onClick={onClose} className="rounded-xl border border-slate-300 px-5 py-2.5 text-sm font-semibold">Cancel</button>
-          <button type="button" disabled={!pin || isSaving} onClick={approve} className="rounded-xl bg-green-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-green-700 disabled:opacity-50">
-            {isSaving ? "Saving..." : lab.isListed ? "Save location" : "Approve lab"}
-          </button>
-        </div>
-      </div>
-    </div>,
-    document.body,
+  return (
+    <LocationApproveDialog
+      title={`${lab.isListed ? "Update lab location" : "Approve"} · ${lab.labName}`}
+      checklist={<>Registration <strong>{lab.labLicenseNumber}</strong>{lab.nablNumber && <>, NABL <strong>{lab.nablNumber}</strong></>} and the licence document match the lab.</>}
+      addressLabel="Address shown to patients"
+      address={labAddress}
+      onAddressChange={setLabAddress}
+      initialPin={hasPin(lab) ? { latitude: lab.latitude, longitude: lab.longitude } : null}
+      searchQuery={cleanAddressQuery(lab.labAddress, lab.city, lab.state, lab.pincode)}
+      kind="hospital"
+      token={token}
+      approveLabel={lab.isListed ? "Save location" : "Approve lab"}
+      onApprove={async (pin) => {
+        const result = await api.post(`/admin/labs/${lab._id}/approve`, { ...pin, labAddress }, { token });
+        onDone(result.message);
+      }}
+      onClose={onClose}
+    />
   );
 };
 

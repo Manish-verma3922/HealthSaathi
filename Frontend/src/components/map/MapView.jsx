@@ -2,6 +2,7 @@ import { useEffect, useMemo } from "react";
 import { MapContainer, Marker, Polyline, Popup, TileLayer, useMap } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import { iconFor } from "./markerIcons";
+import { KeepSized, TILE_ATTRIBUTION, TILE_URL } from "./MapHelpers";
 
 const isPoint = (marker) => Number.isFinite(marker?.latitude) && Number.isFinite(marker?.longitude);
 
@@ -34,10 +35,8 @@ const MapView = ({ markers = [], route = null, className = "h-80" }) => {
   return (
     <div className={`relative z-0 overflow-hidden rounded-2xl border border-slate-200 ${className}`}>
       <MapContainer center={points[0]} zoom={13} scrollWheelZoom={false} className="h-full w-full">
-        <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-        />
+        <TileLayer attribution={TILE_ATTRIBUTION} url={TILE_URL} maxZoom={19} />
+        <KeepSized />
         {route?.length > 1 && (
           <Polyline positions={route} pathOptions={{ color: "#2563eb", weight: 5, opacity: 0.85 }} />
         )}

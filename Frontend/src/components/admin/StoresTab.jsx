@@ -1,62 +1,34 @@
 import { useState } from "react";
-import { createPortal } from "react-dom";
 import { CheckCircle2, MapPin, Phone } from "lucide-react";
 import { api } from "../../api/client";
-import PinPicker from "../map/PinPicker";
+import LocationApproveDialog from "./LocationApproveDialog";
 import { EmptyState, Notice, StatusFilter } from "./shared";
-import { formatDate, useAdminData } from "./adminData";
+import { cleanAddressQuery, formatDate, useAdminData } from "./adminData";
 import LicenseLink from "./LicenseLink";
 import { confirmDialog } from "../ui/dialog.js";
 import LoadingSkeleton from "../ui/LoadingSkeleton.jsx";
 
 const ApproveDialog = ({ store, token, onDone, onClose }) => {
   const current = store.pharmacy;
-  const [pin, setPin] = useState(
-    Number.isFinite(current?.latitude) ? { latitude: current.latitude, longitude: current.longitude } : null,
-  );
   const [address, setAddress] = useState(current?.address ?? `${store.storeAddress}, ${store.city}`);
-  const [error, setError] = useState("");
-  const [isSaving, setIsSaving] = useState(false);
-
-  const approve = async () => {
-    setIsSaving(true);
-    setError("");
-    try {
-      const result = await api.post(`/admin/stores/${store._id}/approve`, { ...pin, address }, { token });
-      onDone(result.message);
-    } catch (requestError) {
-      setError(requestError.message);
-      setIsSaving(false);
-    }
-  };
-
-  return createPortal(
-    <div className="fixed inset-0 z-[60] flex items-start justify-center overflow-y-auto bg-slate-950/40 px-4 py-8" onClick={onClose}>
-      <div role="dialog" aria-modal="true" aria-labelledby="approve-title" onClick={(event) => event.stopPropagation()} className="w-full max-w-2xl rounded-2xl bg-white p-6 shadow-2xl">
-        <h2 id="approve-title" className="text-lg font-bold text-slate-950">
-          {current ? "Update store location" : "Approve"} · {store.storeName}
-        </h2>
-        <p className="mt-1 text-sm text-slate-600">
-          Check the drug license <strong>{store.drugLicenseNumber}</strong>, then place the pin exactly on the shop.
-          Customers see this store only inside a service area.
-        </p>
-        <label className="mt-4 block text-sm font-medium text-slate-700">
-          Address shown to customers
-          <input value={address} onChange={(event) => setAddress(event.target.value)} className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
-        </label>
-        <div className="mt-4">
-          <PinPicker value={pin} onChange={setPin} initialQuery={`${store.storeAddress}, ${store.city} ${store.pincode}`} />
-        </div>
-        {error && <p role="alert" className="mt-3 rounded-xl bg-red-50 p-3 text-sm text-red-800">{error}</p>}
-        <div className="mt-5 flex justify-end gap-3">
-          <button type="button" onClick={onClose} className="rounded-xl border border-slate-300 px-5 py-2.5 text-sm font-semibold">Cancel</button>
-          <button type="button" disabled={!pin || isSaving} onClick={approve} className="rounded-xl bg-green-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-green-700 disabled:opacity-50">
-            {isSaving ? "Saving..." : current ? "Save location" : "Approve store"}
-          </button>
-        </div>
-      </div>
-    </div>,
-    document.body,
+  return (
+    <LocationApproveDialog
+      title={`${current ? "Update store location" : "Approve"} · ${store.storeName}`}
+      checklist={<>Drug license <strong>{store.drugLicenseNumber}</strong> and the licence document match the shop.</>}
+      addressLabel="Address shown to customers"
+      address={address}
+      onAddressChange={setAddress}
+      initialPin={Number.isFinite(current?.latitude) ? { latitude: current.latitude, longitude: current.longitude } : null}
+      searchQuery={cleanAddressQuery(store.storeAddress, store.city, store.state, store.pincode)}
+      kind="store"
+      token={token}
+      approveLabel={current ? "Save location" : "Approve store"}
+      onApprove={async (pin) => {
+        const result = await api.post(`/admin/stores/${store._id}/approve`, { ...pin, address }, { token });
+        onDone(result.message);
+      }}
+      onClose={onClose}
+    />
   );
 };
 

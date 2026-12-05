@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Ambulance as AmbulanceIcon, ArrowRight, Crosshair, MapPin, ShieldCheck, Siren } from "lucide-react";
 import Navbar from "../components/Navbar";
@@ -13,7 +13,7 @@ import { confirmDialog } from "../components/ui/dialog.js";
 
 const BOOKABLE_TYPES = ["bls", "als", "neonatal", "patient_transport"];
 const inputClass = "mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-red-400 focus:ring-2 focus:ring-red-100";
-const asPoint = (place) => (place ? { latitude: place.latitude, longitude: place.longitude } : null);
+const asPoint = (place) => (Number.isFinite(place?.latitude) && Number.isFinite(place?.longitude) ? { latitude: place.latitude, longitude: place.longitude } : null);
 
 const SosButton = ({ token, onBooked }) => {
   const { detectLocation } = useLocation();
@@ -69,7 +69,10 @@ const BookingForm = ({ token, user, onBooked }) => {
     note: "",
     shareMedicalInfo: true,
   });
-  const [pickup, setPickup] = useState(asPoint(location));
+  // Until the patient moves the pin, follow GPS (it often arrives after the page opens).
+  const [pickedPickup, setPickup] = useState(null);
+  const gpsPoint = useMemo(() => asPoint(location), [location]);
+  const pickup = pickedPickup ?? gpsPoint;
   const [hospital, setHospital] = useState(null);
   const [fare, setFare] = useState(null);
   const [hospitals, setHospitals] = useState(null);

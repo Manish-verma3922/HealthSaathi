@@ -39,7 +39,12 @@ const LabBook = () => {
   const [slots, setSlots] = useState(null);
   const [homeSettings, setHomeSettings] = useState(null);
   const [form, setForm] = useState({ collectionType: "home", scheduledAt: "", address: location?.address ?? "", memberId: "", paymentMethod: "cod", sharedWithDoctors: true, patientNote: "" });
-  const [pin, setPin] = useState(location ? { latitude: location.latitude, longitude: location.longitude } : null);
+  // Until the patient moves the pin, follow GPS (it often arrives after the page opens).
+  const [pickedPin, setPin] = useState(null);
+  const pin = useMemo(
+    () => pickedPin ?? (Number.isFinite(location?.latitude) ? { latitude: location.latitude, longitude: location.longitude } : null),
+    [pickedPin, location],
+  );
   const [error, setError] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const set = (key, value) => setForm((current) => ({ ...current, [key]: value }));

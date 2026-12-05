@@ -73,13 +73,41 @@ export const reverseGeocode = async ({ latitude, longitude }) => {
   return place;
 };
 
+const lookup = async (params) => {
+  const results = await request("/search", { countrycodes: "in", limit: "5", ...params });
+  return Array.isArray(results) ? results.map(toPlace) : [];
+};
+
+// "271001, gonda , uttar pradesh, gonda 271001" → ["271001", "gonda", "uttar pradesh"]
+const addressParts = (query) => {
+  const parts = query.split(/[,\n]+|\s(?=\d{6}\b)/).map((part) => part.trim().replace(/\s+/g, " ")).filter(Boolean);
+  return parts.filter((part, index) => parts.findIndex((other) => other.toLowerCase() === part.toLowerCase()) === index);
+};
+
 // Pincode, area or city text → up to five places in India.
+// Registration addresses are often messy, so when the full text finds nothing it
+// retries with the cleaned text, then the pincode alone, then the last two parts (city, state).
 export const searchPlaces = async (query) => {
   const key = `s:${query.toLowerCase()}`;
   const cached = fromCache(key);
   if (cached !== undefined) return cached;
-  const results = await request("/search", { q: query, countrycodes: "in", limit: "5" });
-  const places = Array.isArray(results) ? results.map(toPlace) : [];
+
+  const parts = addressParts(query);
+  const words = parts.filter((part) => !/^\d{6}$/.test(part));
+  const pincode = query.match(/\b\d{6}\b/)?.[0];
+  const attempts = [
+    { q: query },
+    parts.join(", ") !== query && { q: parts.join(", ") },
+    pincode && { postalcode: pincode },
+    words.length > 1 && { q: words.slice(-2).join(", ") },
+    words.length === 1 && pincode && { q: words[0] },
+  ].filter(Boolean);
+
+  let places = [];
+  for (const params of attempts) {
+    places = await lookup(params);
+    if (places.length) break;
+  }
   toCache(key, places);
   return places;
 };
