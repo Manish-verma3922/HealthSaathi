@@ -133,7 +133,7 @@ const LocationApproveDialog = ({
         <div className="mt-5 flex items-center justify-end gap-3">
           {!pin && <span className="mr-auto text-xs text-slate-500">Place the pin to enable approval.</span>}
           <button type="button" onClick={onClose} className="rounded-xl border border-slate-300 px-5 py-2.5 text-sm font-semibold">Cancel</button>
-          <button type="button" disabled={!pin || blocked || isSaving} onClick={approve} className="rounded-xl bg-green-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-green-700 disabled:opacity-50">
+          <button type="button" disabled={!pin || blocked || isSaving} onClick={approve} className="rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-50">
             {isSaving ? "Saving..." : approveLabel}
           </button>
         </div>

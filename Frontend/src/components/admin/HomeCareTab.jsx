@@ -31,7 +31,7 @@ const BookingCard = ({ booking, token, onDone }) => {
           <p className="text-sm text-slate-600">{formatDate(booking.scheduledAt)} · {booking.patientName || booking.patient?.fullName}</p>
           <p className="text-sm text-slate-500">{booking.address}</p>
           {booking.notes && <p className="mt-1 text-sm text-slate-700">“{booking.notes}”</p>}
-          <a href={`tel:${booking.patient?.mobile}`} className="mt-1 inline-flex items-center gap-1 text-sm text-blue-700"><Phone size={13} /> {booking.patient?.mobile}</a>
+          <a href={`tel:${booking.patient?.mobile}`} className="mt-1 inline-flex items-center gap-1 text-sm text-violet-700"><Phone size={13} /> {booking.patient?.mobile}</a>
           {booking.caregiver?.name && <p className="text-sm text-emerald-800">Caregiver: {booking.caregiver.name} · {booking.caregiver.phone}</p>}
         </div>
         <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold capitalize text-slate-700">{booking.status}</span>
@@ -45,7 +45,7 @@ const BookingCard = ({ booking, token, onDone }) => {
             </>
           )}
           {NEXT[booking.status].map((status) => (
-            <button key={status} type="button" onClick={() => act(status)} className={`rounded-xl px-3 py-1.5 text-sm font-semibold ${status === "cancelled" ? "border border-red-200 text-red-700" : "bg-blue-700 text-white"}`}>{LABELS[status]}</button>
+            <button key={status} type="button" onClick={() => act(status)} className={`rounded-xl px-3 py-1.5 text-sm font-semibold ${status === "cancelled" ? "border border-red-200 text-red-700" : "bg-violet-600 text-white hover:bg-violet-700"}`}>{LABELS[status]}</button>
           ))}
         </div>
       )}
@@ -102,7 +102,7 @@ const HomeCareTab = ({ token }) => {
                 <span className={service.isActive ? "text-slate-900" : "text-slate-400 line-through"}>{service.name}</span>
                 <span className="flex items-center gap-2">
                   ₹<input type="number" min="0" defaultValue={service.price} aria-label={`Price of ${service.name}`} onBlur={(e) => Number(e.target.value) !== service.price && updateService(service, { price: Number(e.target.value) })} className="w-24 rounded-lg border border-slate-300 px-2 py-1" />
-                  <button type="button" onClick={() => updateService(service, { isActive: !service.isActive })} className="text-xs font-semibold text-blue-700">{service.isActive ? "Hide" : "Show"}</button>
+                  <button type="button" onClick={() => updateService(service, { isActive: !service.isActive })} className="text-xs font-semibold text-violet-700">{service.isActive ? "Hide" : "Show"}</button>
                 </span>
               </li>
             ))}

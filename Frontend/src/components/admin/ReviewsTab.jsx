@@ -4,6 +4,7 @@ import StarRating from "../reviews/StarRating";
 import { formatDate, useAdminData } from "./adminData";
 import { confirmDialog } from "../ui/dialog.js";
 import LoadingSkeleton from "../ui/LoadingSkeleton.jsx";
+import { EmptyState, Intro, Notice } from "./shared";
 
 const TARGET_NAMES = { doctor: "Doctor", pharmacy: "Pharmacy", medicine: "Medicine" };
 
@@ -24,17 +25,16 @@ const ReviewsTab = ({ token }) => {
 
   return (
     <div>
-      <h2 className="text-xl font-bold text-slate-950">Reviews</h2>
-      <p className="mt-1 text-sm text-slate-600">Only patients with a completed consultation or delivered order can review. Hidden reviews do not count towards ratings.</p>
-      {(error || actionError) && <p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-800">{error || actionError}</p>}
+      <Intro>Only patients with a completed consultation or delivered order can review. Hidden reviews do not count towards ratings.</Intro>
+      <Notice error={error || actionError} />
       {!data ? (
         <LoadingSkeleton label="Loading reviews…" />
       ) : data.reviews.length === 0 ? (
-        <p className="mt-6 rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500">No reviews yet.</p>
+        <EmptyState>No reviews yet.</EmptyState>
       ) : (
         <ul className="mt-4 space-y-3">
           {data.reviews.map((review) => (
-            <li key={review._id} className={`rounded-2xl border bg-white p-4 shadow-sm ${review.isHidden ? "border-amber-200 opacity-70" : "border-slate-200"}`}>
+            <li key={review._id} className={`rounded-2xl border bg-white p-4 shadow-sm transition hover:shadow-md ${review.isHidden ? "border-amber-200 opacity-70" : "border-slate-200"}`}>
               <div className="flex flex-wrap items-center gap-3">
                 <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700">{TARGET_NAMES[review.targetType]}</span>
                 <span className="font-semibold text-slate-900">{review.targetName}</span>

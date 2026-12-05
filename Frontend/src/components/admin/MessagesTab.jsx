@@ -3,6 +3,8 @@ import { Mail, Phone } from "lucide-react";
 import { api } from "../../api/client";
 import { formatDate, useAdminData } from "./adminData";
 import LoadingSkeleton from "../ui/LoadingSkeleton.jsx";
+import { EmptyState, Notice, StatusFilter } from "./shared";
+import { btn, cardClass } from "./styles";
 
 const TOPICS = {
   general: "General",
@@ -41,7 +43,7 @@ const Message = ({ item, token, onChanged }) => {
 
   const [label, tone] = STATUS[item.status];
   return (
-    <li className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+    <li className={cardClass}>
       <div className="flex flex-wrap items-center gap-2">
         <span className="font-mono text-sm font-bold text-slate-900">{item.reference}</span>
         <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700">{TOPICS[item.topic]}</span>
@@ -58,7 +60,7 @@ const Message = ({ item, token, onChanged }) => {
       {item.reply && (
         <p className="mt-3 whitespace-pre-line rounded-xl bg-green-50 p-3 text-sm leading-6 text-green-900"><strong>Your reply ({formatDate(item.repliedAt)}):</strong> {item.reply}</p>
       )}
-      {error && <p role="alert" className="mt-2 text-sm text-red-700">{error}</p>}
+      <Notice error={error} />
       <div className="mt-4 space-y-2">
         <textarea
           rows={2}
@@ -67,15 +69,15 @@ const Message = ({ item, token, onChanged }) => {
           onChange={(event) => setReply(event.target.value)}
           placeholder="Write a reply — it is emailed to the sender and marks the message resolved"
           aria-label={`Reply to ${item.reference}`}
-          className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+          className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-violet-400 focus:outline-none focus:ring-2 focus:ring-violet-100"
         />
         <div className="flex flex-wrap gap-2">
-          <button type="button" disabled={busy || reply.trim().length < 2} onClick={() => update({ reply })} className="rounded-xl bg-blue-700 px-4 py-2 text-sm font-bold text-white disabled:opacity-50">Send reply</button>
+          <button type="button" disabled={busy || reply.trim().length < 2} onClick={() => update({ reply })} className={btn.primary}>Send reply</button>
           {item.status !== "in_progress" && (
-            <button type="button" disabled={busy} onClick={() => update({ status: "in_progress" })} className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold">Mark in progress</button>
+            <button type="button" disabled={busy} onClick={() => update({ status: "in_progress" })} className={btn.secondary}>Mark in progress</button>
           )}
           {item.status !== "resolved" && (
-            <button type="button" disabled={busy} onClick={() => update({ status: "resolved" })} className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold">Mark resolved</button>
+            <button type="button" disabled={busy} onClick={() => update({ status: "resolved" })} className={btn.secondary}>Mark resolved</button>
           )}
         </div>
       </div>
@@ -90,24 +92,16 @@ const MessagesTab = ({ token }) => {
 
   return (
     <div>
-      <h2 className="text-xl font-bold text-slate-950">Contact messages</h2>
-      <div className="mt-4 flex flex-wrap gap-2">
-        {[["open", "Open"], ["in_progress", "In progress"], ["resolved", "Resolved"], ["", "All"]].map(([value, label]) => (
-          <button
-            key={label}
-            type="button"
-            onClick={() => setStatus(value)}
-            className={`rounded-xl px-4 py-2 text-sm font-semibold ${status === value ? "bg-blue-700 text-white" : "bg-white text-slate-700 ring-1 ring-slate-200"}`}
-          >
-            {label}{value && data?.counts ? ` (${data.counts[value]})` : ""}
-          </button>
-        ))}
-      </div>
-      {error && <p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-800">{error}</p>}
+      <StatusFilter
+        value={status}
+        onChange={setStatus}
+        options={[["open", "Open", data?.counts?.open], ["in_progress", "In progress", data?.counts?.in_progress], ["resolved", "Resolved"], ["", "All"]]}
+      />
+      <Notice error={error} />
       {!data ? (
         <LoadingSkeleton label="Loading messages…" />
       ) : data.messages.length === 0 ? (
-        <p className="mt-6 rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500">No messages here.</p>
+        <EmptyState>No messages here.</EmptyState>
       ) : (
         <ul className="mt-4 space-y-3">
           {data.messages.map((item) => <Message key={item._id} item={item} token={token} onChanged={refresh} />)}

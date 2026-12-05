@@ -61,7 +61,7 @@ const LabsTab = ({ token }) => {
       ) : (
         <ul className="mt-4 space-y-3">
           {data.labs.map((lab) => (
-            <li key={lab._id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <li key={lab._id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <p className="font-bold text-slate-950">
@@ -82,7 +82,7 @@ const LabsTab = ({ token }) => {
                   <p className="mt-1 text-sm text-slate-600">Pathologist: {lab.pathologistName}</p>
                   <p className="mt-1 flex flex-wrap items-center gap-x-3 text-sm text-slate-500">
                     <span>{lab.user?.fullName} · {lab.user?.email}</span>
-                    <a href={`tel:${lab.user?.mobile}`} className="inline-flex items-center gap-1 text-blue-700"><Phone size={13} /> {lab.user?.mobile}</a>
+                    <a href={`tel:${lab.user?.mobile}`} className="inline-flex items-center gap-1 text-violet-700"><Phone size={13} /> {lab.user?.mobile}</a>
                     <span>Registered {formatDate(lab.createdAt)}</span>
                   </p>
                   <LicenseLink profile={lab} token={token} />
@@ -94,7 +94,7 @@ const LabsTab = ({ token }) => {
                   )}
                 </div>
                 <div className="flex gap-2">
-                  <button type="button" onClick={() => setApproving(lab)} className="rounded-xl bg-green-600 px-4 py-2 text-sm font-semibold text-white hover:bg-green-700">
+                  <button type="button" onClick={() => setApproving(lab)} className="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700">
                     {lab.isListed ? "Edit location" : "Verify & approve"}
                   </button>
                   {lab.isListed && (

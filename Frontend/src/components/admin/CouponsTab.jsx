@@ -57,7 +57,7 @@ const CouponsTab = ({ token }) => {
           <label className="text-sm font-medium text-slate-700 sm:col-span-3">Description (shown to customers)<input value={form.description} onChange={(e) => set("description", e.target.value)} maxLength={200} placeholder="₹50 off your first order" className={inputClass} /></label>
           <label className="flex items-center gap-2 self-end pb-2 text-sm font-medium text-slate-700"><input type="checkbox" checked={form.firstOrderOnly} onChange={(e) => set("firstOrderOnly", e.target.checked)} /> First order only</label>
         </div>
-        <button type="submit" className="mt-4 rounded-xl bg-blue-700 px-5 py-2 text-sm font-bold text-white">Create coupon</button>
+        <button type="submit" className="mt-4 rounded-xl bg-violet-600 px-5 py-2 text-sm font-bold text-white">Create coupon</button>
       </form>
       <Notice error={notice.error || error} message={notice.message} />
       {!data ? <LoadingSkeleton label="Loading coupons..." /> : data.coupons.length === 0 ? <EmptyState>No coupons yet.</EmptyState> : (
@@ -68,7 +68,7 @@ const CouponsTab = ({ token }) => {
                 <p className="font-mono font-bold text-slate-950">{coupon.code} <span className="font-sans text-sm font-normal text-slate-600">· {coupon.type === "flat" ? `₹${coupon.value} off` : `${coupon.value}% off${coupon.maxDiscount ? ` up to ₹${coupon.maxDiscount}` : ""}`}{coupon.minOrder ? ` · min ₹${coupon.minOrder}` : ""}{coupon.firstOrderOnly ? " · first order" : ""}</span></p>
                 <p className="text-xs text-slate-500">{coupon.description} · used {coupon.usedCount}{coupon.usageLimit ? `/${coupon.usageLimit}` : ""} times · ₹{coupon.totalDiscount} given{coupon.validUntil ? ` · until ${formatDate(coupon.validUntil)}` : ""}</p>
               </div>
-              <button type="button" onClick={() => toggle(coupon)} className={`rounded-xl px-3 py-1.5 text-sm font-semibold ${coupon.isActive ? "border border-red-200 text-red-700" : "bg-green-600 text-white"}`}>{coupon.isActive ? "Switch off" : "Switch on"}</button>
+              <button type="button" onClick={() => toggle(coupon)} className={`rounded-xl px-3 py-1.5 text-sm font-semibold ${coupon.isActive ? "border border-red-200 text-red-700" : "bg-emerald-600 text-white"}`}>{coupon.isActive ? "Switch off" : "Switch on"}</button>
             </li>
           ))}
         </ul>

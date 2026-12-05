@@ -29,7 +29,7 @@ const AreaForm = ({ area, blockMode, token, onSaved, onCancel }) => {
   };
 
   return (
-    <form onSubmit={save} className="mt-4 rounded-2xl border border-blue-200 bg-white p-5 shadow-sm">
+    <form onSubmit={save} className="mt-4 rounded-2xl border border-violet-200 bg-white p-5 shadow-sm">
       <h3 className="font-bold text-slate-950">{area ? `Edit ${area.name}` : isBlocked ? "Block an area" : "New service area"}</h3>
       <div className="mt-3 grid gap-3 sm:grid-cols-3">
         <label className="text-sm font-medium text-slate-700">City / area name
@@ -39,7 +39,7 @@ const AreaForm = ({ area, blockMode, token, onSaved, onCancel }) => {
           <input value={state} onChange={(event) => setState(event.target.value)} className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
         </label>
         <label className="text-sm font-medium text-slate-700">{isBlocked ? "Blocked radius" : "Delivery radius"}: {radiusKm} km
-          <input type="range" min="1" max="50" value={radiusKm} onChange={(event) => setRadiusKm(event.target.value)} className="mt-3 w-full accent-blue-600" />
+          <input type="range" min="1" max="50" value={radiusKm} onChange={(event) => setRadiusKm(event.target.value)} className="mt-3 w-full accent-violet-600" />
         </label>
       </div>
       <label className="mt-3 flex items-center gap-2 text-sm font-medium text-slate-700">
@@ -50,7 +50,7 @@ const AreaForm = ({ area, blockMode, token, onSaved, onCancel }) => {
       <PinPicker value={centre} onChange={setCentre} radiusKm={Number(radiusKm)} kind="you" initialQuery={name} className="h-80" />
       {error && <p role="alert" className="mt-3 text-sm text-red-700">{error}</p>}
       <div className="mt-4 flex gap-3">
-        <button type="submit" disabled={!centre} className="rounded-xl bg-blue-700 px-5 py-2 text-sm font-bold text-white hover:bg-blue-800 disabled:opacity-50">Save area</button>
+        <button type="submit" disabled={!centre} className="rounded-xl bg-violet-600 px-5 py-2 text-sm font-bold text-white hover:bg-violet-700 disabled:opacity-50">Save area</button>
         <button type="button" onClick={onCancel} className="rounded-xl border border-slate-300 px-5 py-2 text-sm font-semibold">Cancel</button>
       </div>
     </form>
@@ -90,7 +90,7 @@ const AreasTab = ({ token }) => {
           <button type="button" onClick={() => open(null, true)} className="inline-flex items-center gap-2 rounded-xl border border-red-300 px-4 py-2 text-sm font-bold text-red-700 hover:bg-red-50">
             <Ban size={16} /> Block an area
           </button>
-          <button type="button" onClick={() => open(null)} className="inline-flex items-center gap-2 rounded-xl bg-blue-700 px-4 py-2 text-sm font-bold text-white hover:bg-blue-800">
+          <button type="button" onClick={() => open(null)} className="inline-flex items-center gap-2 rounded-xl bg-violet-600 px-4 py-2 text-sm font-bold text-white hover:bg-violet-700">
             <Plus size={16} /> Add area
           </button>
         </div>

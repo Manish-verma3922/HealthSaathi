@@ -30,7 +30,7 @@ const IssueCard = ({ order, token, onDone }) => {
   };
 
   return (
-    <li className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+    <li className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <p className="font-bold text-slate-950">{ISSUE_LABELS[issue.type] ?? issue.type}</p>
@@ -46,8 +46,8 @@ const IssueCard = ({ order, token, onDone }) => {
       </p>
       <p className="mt-1 flex flex-wrap items-center gap-x-3 text-sm text-slate-500">
         <span>{order.customer?.fullName} · {order.customer?.email}</span>
-        <a href={`tel:${order.customer?.mobile}`} className="inline-flex items-center gap-1 text-blue-700"><Phone size={13} /> {order.customer?.mobile}</a>
-        {order.pharmacy?.phone && <a href={`tel:${order.pharmacy.phone}`} className="inline-flex items-center gap-1 text-blue-700"><Phone size={13} /> Pharmacy</a>}
+        <a href={`tel:${order.customer?.mobile}`} className="inline-flex items-center gap-1 text-violet-700"><Phone size={13} /> {order.customer?.mobile}</a>
+        {order.pharmacy?.phone && <a href={`tel:${order.pharmacy.phone}`} className="inline-flex items-center gap-1 text-violet-700"><Phone size={13} /> Pharmacy</a>}
       </p>
 
       {issue.status === "open" ? (
@@ -61,10 +61,10 @@ const IssueCard = ({ order, token, onDone }) => {
             <input value={note} onChange={(event) => setNote(event.target.value)} maxLength={500} placeholder="e.g. Replacement sent with the next delivery" className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
           </label>
           <div className="flex flex-wrap gap-2 sm:col-span-2">
-            <button type="button" disabled={isBusy} onClick={() => act("refund")} className="rounded-xl bg-green-600 px-4 py-2 text-sm font-semibold text-white hover:bg-green-700 disabled:opacity-60">
+            <button type="button" disabled={isBusy} onClick={() => act("refund")} className="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60">
               Refund ₹{amount || 0}
             </button>
-            <button type="button" disabled={isBusy || note.trim().length < 3} onClick={() => act("resolve")} className="rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50">
+            <button type="button" disabled={isBusy || note.trim().length < 3} onClick={() => act("resolve")} className="rounded-xl bg-violet-600 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-700 disabled:opacity-50">
               Mark resolved
             </button>
             <button type="button" disabled={isBusy || note.trim().length < 3} onClick={() => act("reject")} className="rounded-xl border border-red-200 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50">

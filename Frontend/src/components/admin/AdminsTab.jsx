@@ -6,7 +6,7 @@ import { formatDate, useAdminData } from "./adminData";
 import { confirmDialog } from "../ui/dialog.js";
 import LoadingSkeleton from "../ui/LoadingSkeleton.jsx";
 
-const inputClass = "mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100";
+const inputClass = "mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-100";
 const emptyForm = { fullName: "", email: "", mobile: "", password: "" };
 
 // Shows a freshly issued access code once, with a copy button.
@@ -107,7 +107,7 @@ const AdminsTab = ({ token }) => {
           <label className="text-sm font-semibold text-slate-700">Mobile<input required pattern="\+?[0-9]{8,15}" className={inputClass} {...field("mobile")} /></label>
           <label className="text-sm font-semibold text-slate-700">Password (min 8)<input required type="password" minLength={8} autoComplete="new-password" className={inputClass} {...field("password")} /></label>
         </div>
-        <button type="submit" disabled={busy} className="mt-4 rounded-xl bg-blue-700 px-5 py-2.5 text-sm font-bold text-white hover:bg-blue-800 disabled:opacity-60">
+        <button type="submit" disabled={busy} className="mt-4 rounded-xl bg-violet-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-violet-700 disabled:opacity-60">
           Approve & create admin
         </button>
       </form>
@@ -119,7 +119,7 @@ const AdminsTab = ({ token }) => {
         ) : (
           <ul className="mt-4 space-y-3">
             {data.admins.map((admin) => (
-              <li key={admin._id} className="flex flex-wrap items-start justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <li key={admin._id} className="flex flex-wrap items-start justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md">
                 <div className="min-w-0">
                   <p className="flex items-center gap-2 font-bold text-slate-950">
                     {admin.fullName}
@@ -134,7 +134,7 @@ const AdminsTab = ({ token }) => {
                     {admin.isActive ? (
                       <button type="button" disabled={busy} onClick={() => setActive(admin, false)} className="rounded-xl border border-red-200 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50">Block</button>
                     ) : (
-                      <button type="button" disabled={busy} onClick={() => setActive(admin, true)} className="rounded-xl bg-green-600 px-4 py-2 text-sm font-semibold text-white hover:bg-green-700">Unblock</button>
+                      <button type="button" disabled={busy} onClick={() => setActive(admin, true)} className="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700">Unblock</button>
                     )}
                   </div>
                 )}

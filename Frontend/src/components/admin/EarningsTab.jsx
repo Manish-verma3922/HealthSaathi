@@ -2,14 +2,17 @@ import { useState } from "react";
 import { api } from "../../api/client";
 import { PERIODS, formatMoney } from "../earnings/earningsText";
 import { useAdminData } from "./adminData";
+import { Notice, Toolbar } from "./shared";
+import { btn } from "./styles";
+import LoadingSkeleton from "../ui/LoadingSkeleton.jsx";
 
 const ROLE_NAMES = { doctor: "Doctor", medical_store: "Medical store", delivery_boy: "Delivery partner", lab_partner: "Diagnostic lab", ambulance_provider: "Ambulance provider" };
 
-const Card = ({ label, value, hint }) => (
-  <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-    <p className="text-sm text-slate-500">{label}</p>
-    <p className="mt-1 text-2xl font-black text-slate-950">{value}</p>
-    {hint && <p className="mt-1 text-xs text-slate-500">{hint}</p>}
+const Card = ({ label, value, hint, highlight = false }) => (
+  <div className={`rounded-2xl p-5 shadow-sm ${highlight ? "bg-gradient-to-br from-violet-600 to-indigo-600 text-white" : "border border-slate-200 bg-white"}`}>
+    <p className={`text-sm ${highlight ? "text-white/80" : "text-slate-500"}`}>{label}</p>
+    <p className={`mt-1 text-2xl font-black ${highlight ? "text-white" : "text-slate-950"}`}>{value}</p>
+    {hint && <p className={`mt-1 text-xs ${highlight ? "text-white/75" : "text-slate-500"}`}>{hint}</p>}
   </div>
 );
 
@@ -57,14 +60,14 @@ const EarningsTab = ({ token }) => {
 
   return (
     <div>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-xl font-bold text-slate-950">Earnings & payouts</h2>
-        <select aria-label="Period" value={period} onChange={(event) => setPeriod(event.target.value)} className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold">
+      <Toolbar>
+        <p className="text-sm text-slate-600">Platform income for the period, and what each partner is owed.</p>
+        <select aria-label="Period" value={period} onChange={(event) => setPeriod(event.target.value)} className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold shadow-sm">
           {PERIODS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
         </select>
-      </div>
-      {error && <p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-800">{error}</p>}
-      {message && <p role="status" className="mt-4 rounded-xl bg-green-50 p-3 text-sm text-green-900">{message}</p>}
+      </Toolbar>
+      <Notice error={error} message={message} />
+      {!data && !error && <LoadingSkeleton label="Loading earnings..." variant="cards" rows={4} />}
       {data && (
         <>
           <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -73,7 +76,7 @@ const EarningsTab = ({ token }) => {
             <Card label="Delivery payouts" value={formatMoney(data.deliveries.cost)} hint={`${data.deliveries.count} deliveries × ${formatMoney(data.rates.riderPayPerDelivery)}`} />
             {data.labBookings && <Card label="Lab tests" value={formatMoney(data.labBookings.gross)} hint={`${data.labBookings.count} reports · ${formatMoney(data.labBookings.commission)} commission`} />}
             {data.ambulanceTrips && <Card label="Ambulance fares" value={formatMoney(data.ambulanceTrips.gross)} hint={`${data.ambulanceTrips.count} trips · ${formatMoney(data.ambulanceTrips.commission)} commission`} />}
-            <Card label="Platform net income" value={formatMoney(data.platformNet)} hint="All commissions and delivery fees minus delivery pay" />
+            <Card highlight label="Platform net income" value={formatMoney(data.platformNet)} hint="All commissions and delivery fees minus delivery pay" />
             {data.cashWithRiders > 0 && <Card label="Cash with riders" value={formatMoney(data.cashWithRiders)} hint="Collected on cash orders, not handed over yet" />}
           </div>
 
@@ -113,8 +116,8 @@ const EarningsTab = ({ token }) => {
                           UTR / reference
                           <input maxLength={100} value={reference} onChange={(event) => setReference(event.target.value)} className="mt-1 block w-48 rounded-lg border border-slate-300 px-3 py-2 font-normal" />
                         </label>
-                        <button type="submit" className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-bold text-white hover:bg-blue-800">{formKind === "cash" ? "Save cash received" : "Save payout"}</button>
-                        <button type="button" onClick={() => setPayingId("")} className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold">Cancel</button>
+                        <button type="submit" className={btn.primary}>{formKind === "cash" ? "Save cash received" : "Save payout"}</button>
+                        <button type="button" onClick={() => setPayingId("")} className={btn.secondary}>Cancel</button>
                         {formError && <p role="alert" className="w-full text-sm text-red-700">{formError}</p>}
                       </form>
                     )}

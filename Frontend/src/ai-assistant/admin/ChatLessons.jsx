@@ -2,6 +2,7 @@ import { useState } from "react";
 import { CheckCircle2, MessagesSquare, XCircle } from "lucide-react";
 import { useAdminData } from "../../components/admin/adminData";
 import { aiApi } from "../api";
+import { StatusFilter } from "../../components/admin/shared";
 
 const STATUS = {
   learning: ["Waiting", "bg-slate-100 text-slate-700 ring-slate-200", "Not used yet: needs a 👍 from the patient or your approval."],
@@ -71,13 +72,7 @@ const ChatLessons = ({ token, onChanged }) => {
           taps 👍 or you approve it.
         </p>
       </div>
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Filter chat lessons">
-        {[...Object.entries(STATUS).map(([id, [label]]) => [id, label]), ["", "All"]].map(([id, label]) => (
-          <button key={id || "all"} type="button" aria-pressed={filter === id} onClick={() => setFilter(id)} className={`rounded-xl px-3 py-1.5 text-sm font-semibold ${filter === id ? "bg-slate-900 text-white" : "bg-white text-slate-700 ring-1 ring-slate-200"}`}>
-            {label}
-          </button>
-        ))}
-      </div>
+      <StatusFilter label="Filter chat lessons" value={filter} onChange={setFilter} options={[...Object.entries(STATUS).map(([id, [label]]) => [id, label]), ["", "All"]]} />
       {lessonsData.error && <p role="alert" className="text-sm text-rose-800">{lessonsData.error}</p>}
       {lessonsData.data && !lessons.length ? (
         <p className="rounded-xl border border-dashed border-slate-300 bg-white p-4 text-center text-sm text-slate-500">Nothing here yet.</p>

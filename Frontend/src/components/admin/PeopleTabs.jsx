@@ -27,7 +27,7 @@ const useAction = (token, refresh) => {
 const ContactLine = ({ user }) => (
   <p className="mt-1 flex flex-wrap items-center gap-x-3 text-sm text-slate-500">
     <span>{user?.email}</span>
-    <a href={`tel:${user?.mobile}`} className="inline-flex items-center gap-1 text-blue-700"><Phone size={13} /> {user?.mobile}</a>
+    <a href={`tel:${user?.mobile}`} className="inline-flex items-center gap-1 text-violet-700"><Phone size={13} /> {user?.mobile}</a>
     <span>Joined {formatDate(user?.createdAt)}</span>
   </p>
 );
@@ -48,7 +48,7 @@ export const DoctorsTab = ({ token }) => {
       ) : (
         <ul className="mt-4 space-y-3">
           {data.doctors.map((doctor) => (
-            <li key={doctor._id} className="flex flex-wrap items-start justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <li key={doctor._id} className="flex flex-wrap items-start justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md">
               <div>
                 <p className="font-bold text-slate-950">{doctor.name} · {doctor.specialization}</p>
                 <p className="text-sm text-slate-600">
@@ -70,7 +70,7 @@ export const DoctorsTab = ({ token }) => {
               {doctor.isListed ? (
                 <button type="button" onClick={() => setListing(doctor, false)} className="rounded-xl border border-red-200 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50">Unlist</button>
               ) : (
-                <button type="button" onClick={() => setListing(doctor, true)} className="rounded-xl bg-green-600 px-4 py-2 text-sm font-semibold text-white hover:bg-green-700">Verify & list</button>
+                <button type="button" onClick={() => setListing(doctor, true)} className="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700">Verify & list</button>
               )}
             </li>
           ))}
@@ -96,7 +96,7 @@ export const RidersTab = ({ token }) => {
       ) : (
         <ul className="mt-4 space-y-3">
           {data.riders.map((rider) => (
-            <li key={rider._id} className="flex flex-wrap items-start justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <li key={rider._id} className="flex flex-wrap items-start justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md">
               <div>
                 <p className="font-bold text-slate-950">
                   {rider.user?.fullName}
@@ -112,7 +112,7 @@ export const RidersTab = ({ token }) => {
               {rider.isApproved ? (
                 <button type="button" onClick={() => setApproval(rider, false)} className="rounded-xl border border-red-200 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50">Suspend</button>
               ) : (
-                <button type="button" onClick={() => setApproval(rider, true)} className="rounded-xl bg-green-600 px-4 py-2 text-sm font-semibold text-white hover:bg-green-700">Approve</button>
+                <button type="button" onClick={() => setApproval(rider, true)} className="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700">Approve</button>
               )}
             </li>
           ))}
@@ -172,7 +172,7 @@ export const UsersTab = ({ token, currentUserId }) => {
                 <button
                   type="button"
                   onClick={() => setActive(user, !user.isActive)}
-                  className={`shrink-0 rounded-xl px-3 py-1.5 text-sm font-semibold ${user.isActive ? "border border-red-200 text-red-700 hover:bg-red-50" : "bg-green-600 text-white hover:bg-green-700"}`}
+                  className={`shrink-0 rounded-xl px-3 py-1.5 text-sm font-semibold ${user.isActive ? "border border-red-200 text-red-700 hover:bg-red-50" : "bg-emerald-600 text-white hover:bg-emerald-700"}`}
                 >
                   {user.isActive ? "Block" : "Unblock"}
                 </button>

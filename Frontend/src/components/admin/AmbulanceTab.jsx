@@ -42,12 +42,12 @@ const Providers = ({ token, onNotice }) => {
                 <p className="text-slate-600">{provider.address}, {provider.city} {provider.pincode}{provider.registrationNumber && ` · Reg. ${provider.registrationNumber}`}</p>
                 <LicenseLink profile={provider} token={token} />
                 <p className="text-slate-500">
-                  {provider.user?.fullName} · <a href={`tel:${provider.user?.mobile}`} className="text-blue-700"><Phone size={12} className="inline" /> {provider.user?.mobile}</a>
+                  {provider.user?.fullName} · <a href={`tel:${provider.user?.mobile}`} className="text-violet-700"><Phone size={12} className="inline" /> {provider.user?.mobile}</a>
                   {" · "}{provider.vehicles.approved}/{provider.vehicles.total} ambulances verified
                   {provider.cancelledTrips > 0 && <span className="text-red-700"> · {provider.cancelledTrips} trips dropped</span>}
                 </p>
               </div>
-              <button type="button" onClick={() => setApproval(provider, !provider.isApproved)} className={`rounded-xl px-4 py-2 text-sm font-semibold ${provider.isApproved ? "border border-red-200 text-red-700" : "bg-green-600 text-white"}`}>
+              <button type="button" onClick={() => setApproval(provider, !provider.isApproved)} className={`rounded-xl px-4 py-2 text-sm font-semibold ${provider.isApproved ? "border border-red-200 text-red-700" : "bg-emerald-600 text-white"}`}>
                 {provider.isApproved ? "Suspend" : "Approve provider"}
               </button>
             </li>
@@ -98,7 +98,7 @@ const Vehicles = ({ token, onNotice }) => {
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {vehicle.status !== "approved" && (
-                    <button type="button" disabled={vehicle.missingDocuments.length > 0} onClick={() => review(vehicle, "approved")} className="rounded-xl bg-green-600 px-3 py-2 font-semibold text-white disabled:opacity-40">Approve</button>
+                    <button type="button" disabled={vehicle.missingDocuments.length > 0} onClick={() => review(vehicle, "approved")} className="rounded-xl bg-emerald-600 px-3 py-2 font-semibold text-white disabled:opacity-40">Approve</button>
                   )}
                   {vehicle.status === "pending" && <button type="button" onClick={() => review(vehicle, "rejected")} className="rounded-xl border border-red-200 px-3 py-2 font-semibold text-red-700">Reject</button>}
                   {vehicle.status === "approved" && <button type="button" onClick={() => review(vehicle, "suspended")} className="rounded-xl border border-red-200 px-3 py-2 font-semibold text-red-700">Suspend</button>}
@@ -153,7 +153,7 @@ const Trips = ({ token, onNotice }) => {
                     {booking.destination?.name && ` → ${booking.destination.name}`}
                   </p>
                   <p className="text-xs text-slate-500">
-                    {formatDate(booking.createdAt)} · Patient <a href={`tel:${booking.contactMobile}`} className="text-blue-700">{booking.contactMobile}</a> · Fare {rupees(booking.fare?.final ?? booking.fare?.estimate)}
+                    {formatDate(booking.createdAt)} · Patient <a href={`tel:${booking.contactMobile}`} className="text-violet-700">{booking.contactMobile}</a> · Fare {rupees(booking.fare?.final ?? booking.fare?.estimate)}
                   </p>
                 </div>
                 {booking.openAlerts > 0 && (
