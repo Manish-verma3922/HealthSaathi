@@ -29,6 +29,7 @@ import {
   LifeBuoy,
   Droplet,
   Building2,
+  House,
 } from "lucide-react";
 import { Link, NavLink } from "react-router-dom";
 import { useCart } from "../context/useCart.js";
@@ -181,7 +182,7 @@ const Navbar = () => {
   // Patients and visitors shop for care; doctors, stores, riders and admins see their work areas.
   const isShopper = role === "guest" || role === "patient";
   const shopperLinks = [
-    { to: "/", label: "Home", end: true, wideOnly: true },
+    { to: "/", label: "Home", end: true, icon: House },
     { to: "/doctors", label: "Doctors" },
     { to: "/medicines", label: "Medicines" },
     { to: "/lab-tests", label: "Lab Tests" },
@@ -226,7 +227,7 @@ const Navbar = () => {
   };
   const mainLinks = isShopper
     ? shopperLinks
-    : [{ to: "/", label: "Home", end: true }, ...(partnerLinks[role] ?? []), { to: "/profile", label: "Profile", icon: User }];
+    : [{ to: "/", label: "Home", end: true, icon: House }, ...(partnerLinks[role] ?? []), { to: "/profile", label: "Profile", icon: User }];
 
   const profileGroups = profileMenus[role] ?? [{ title: "Account", items: [{ name: "My profile", icon: User, href: "/profile" }] }];
   const isWideMenu = profileGroups.length > 1;
@@ -327,13 +328,13 @@ const Navbar = () => {
         ================================================= */}
 
         <div className="hidden min-w-0 items-center gap-0.5 xl:flex 2xl:gap-1">
-          {mainLinks.filter((link) => !link.menuOnly).map(({ to, label, end, wideOnly }) => (
+          {mainLinks.filter((link) => !link.menuOnly).map(({ to, label, end }) => (
             <NavLink
               key={to}
               to={to}
               end={end}
               className={({ isActive }) =>
-                `${navLinkClass} ${wideOnly ? "hidden! 2xl:inline-flex!" : ""} ${isActive ? "bg-gradient-to-r from-indigo-600 to-blue-600 text-white! shadow-md shadow-indigo-600/25" : ""}`
+                `${navLinkClass} ${isActive ? "bg-gradient-to-r from-indigo-600 to-blue-600 text-white! shadow-md shadow-indigo-600/25" : ""}`
               }
             >
               {label}
