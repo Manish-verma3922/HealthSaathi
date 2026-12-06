@@ -1,6 +1,6 @@
 // Health Saathi service worker: shows push notifications (reminders, order and
 // consultation updates) even when the site is closed, and opens the right page on click.
-// It also lets the site be installed as an app and shows a friendly page when offline.
+// It also shows a friendly page when offline. (The site is not offered as an installable app.)
 const OFFLINE_CACHE = "hs-offline-v1";
 const OFFLINE_URL = "/offline.html";
 

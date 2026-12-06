@@ -7,7 +7,6 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../../context/useAuth";
-import InstallAppButton from "../pwa/InstallAppButton";
 
 const linkClass = "inline-block transition duration-300 hover:translate-x-1 hover:text-cyan-300";
 
@@ -81,7 +80,6 @@ const SiteFooter = () => {
           <MapPin size={15} className="mt-0.5 shrink-0" />
           Pilot area previews: Gorakhpur and Lucknow
         </p>
-        <InstallAppButton className="mt-5" />
       </div>
 
       <div>
