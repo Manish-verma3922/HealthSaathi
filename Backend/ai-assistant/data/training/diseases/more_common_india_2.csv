@@ -1,0 +1,149 @@
+disease,symptoms,precautions,specialist,triage
+Hearing loss,"kam sunai dena, oonchi awaaz mein TV, baat dobara poochna, hearing loss, behrapan","ENT doctor se sunne ki jaanch (audiometry) karwayein, Tez awaaz aur earphone kam karein, Achanak ek kaan se sunna band ho to 1-2 din ke andar dikhayein",ENT,see_doctor_soon
+Hearing loss,"achanak ek kaan se sunna band, kaan mein seeti, kaan band lagna, sudden deafness",,,
+Tinnitus,"kaan mein seeti, kaan mein awaaz, kaan mein bhinbhinahat, tinnitus, ringing in ears","Tez awaaz se bachein, Chai coffee kam karein, Raat ko halki awaaz (pankha) chala kar soyein, ENT ko dikhayein",ENT,see_doctor_soon
+Tinnitus,"kaan mein ghanti bajna, raat ko kaan mein awaaz, neend na aana, kam sunna",,,
+Meniere's disease,"achanak tez chakkar, kaan mein seeti, kaan bhaari lagna, kam sunna, ulti, vertigo","Namak kam khayein, Chakkar aaye to turant baith ya lait jaayein, ENT ko dikhayein",ENT,see_doctor_soon
+Meniere's disease,"ghanton tak chakkar, ek kaan mein bhaaripan, ghoomta hua lagna, meniere",,,
+Nasal polyps,"naak hamesha band, sungh na pana, khushboo na aana, naak se paani, nasal polyps","Bhaap lein, Saline spray karein, ENT ko dikhayein",ENT,see_doctor_soon
+Nasal polyps,"munh se saans lena, kharrate, chehre par bhaaripan, naak mein maans badhna",,,
+Deviated nasal septum,"naak ki haddi tedhi, ek taraf se naak band, baar baar sinus, deviated septum","Bhaap aur saline spray se aaram milta hai, Decongestant spray 5 din se zyada na lein, ENT ko dikhayein",ENT,see_doctor_soon
+Deviated nasal septum,"ek nathune se saans na aana, kharrate, naak se khoon, sir dard",,,
+Obstructive sleep apnea,"tez kharrate, sote samay saans rukna, din mein neend aana, sleep apnea","Wazan kam karein, Sone se pehle sharab na piyein, Karvat lekar soyein, Doctor se sleep study karwayein, Neend aate hue gaadi na chalayein",Pulmonologist,see_doctor_soon
+Obstructive sleep apnea,"subah sir dard, neend se ghabra kar uthna, thakan, motapa aur kharrate, snoring",,,
+Bell's palsy,"chehra ek taraf tedha, munh tedha, aankh band na hona, chehre ka laqwa, bell's palsy","Usi din doctor ko dikhayein (pehle 3 din mein dawa zyada asar karti hai), Aankh band na ho to raat ko patti lagayein aur drops daalein, Haath pair mein bhi kamzori ya bolne mein dikkat ho to turant hospital jaayein, ye stroke ho sakta hai",Neurologist,see_doctor_today
+Bell's palsy,"ek taraf chehra latakna, munh se paani girna, muskurane mein dikkat, facial paralysis",,,
+Stroke,"achanak ek taraf kamzori, haath pair sunn, bolne mein dikkat, munh tedha, stroke, lakwa","Turant 108 bulayein aur aise hospital jaayein jahan CT scan ho, Pehle 4 ghante bahut keemti hain, Mareez ko kuch khilayein pilayein nahi, Ek karvat par litayein",Neurologist,see_doctor_today
+Stroke,"achanak dhundhla dikhna, chakkar, santulan bigadna, tez sir dard, zubaan ladkhadana, paralysis",,,
+Trigeminal neuralgia,"chehre par bijli jaisa dard, gaal mein jhatke wala dard, brush karte samay chehre mein dard, trigeminal neuralgia","Neurologist ko dikhayein, Thandi hawa se chehra dhakein, Dawa khud se band na karein",Neurologist,see_doctor_soon
+Trigeminal neuralgia,"jabde mein tez chubhta dard, chhoone se chehre mein dard, facial pain",,,
+Peripheral neuropathy,"pair mein jalan, pair sunn hona, talwe mein jhunjhuni, neuropathy, burning feet","Sugar control rakhein, Roz pair dekhein aur chappal pehnein, Sharab chhodein, B12 check karwayein",Neurologist,see_doctor_soon
+Peripheral neuropathy,"haath pair mein chuntiyan chalna, pair mein sui chubhna, chalne mein santulan bigadna, numbness",,,
+Carpal tunnel syndrome,"haath ki ungliyon mein jhunjhuni, raat ko haath sunn, kalai dard, carpal tunnel","Kalai seedhi rakhne wali patti raat ko pehnein, Mobile aur keyboard par break lein, Doctor ko dikhayein",Orthopedic,see_doctor_soon
+Carpal tunnel syndrome,"angootha aur ungliyan sunn, cheez haath se girna, haath mein kamzori, hand numbness",,,
+Restless legs syndrome,"raat ko pair hilane ka mann, pair mein bechaini, pair mein reng jaisa lagna, restless legs","Chai coffee kam karein, Sone se pehle pair ki maalish aur stretching karein, Iron check karwayein",Neurologist,see_doctor_soon
+Restless legs syndrome,"letne par pair mein ajeeb ehsaas, neend na aana, pair chalane se aaram",,,
+High cholesterol,"cholesterol badha hua, lipid report kharab, high cholesterol","Tala, ghee, makhan aur packet wala khana kam karein, Roz 30 minute chalein, Saal mein ek baar lipid test karwayein, Doctor ne dawa di ho to roz lein",Cardiologist,see_doctor_soon
+High cholesterol,"aankh ke paas peeli gaanth, motapa, cholesterol, triglycerides high",,,
+Deep vein thrombosis (DVT),"ek pair mein sujan, pindli mein dard, pair laal aur garam, DVT","Usi din doctor ko dikhayein, Pair ki maalish na karein, Achanak saans phoole ya seene mein dard ho to turant hospital jaayein",Cardiologist,see_doctor_today
+Deep vein thrombosis (DVT),"lambe safar ke baad pair suja, operation ke baad pair mein sujan, pair bhaari, leg swelling",,,
+Rheumatic heart disease,"saans phoolna, dil ki dhadkan tez, thakan, bachpan mein jodon ka dard, rheumatic heart","Bachche ka gala kharab ho to poora antibiotic course karwayein, Doctor ka di hui penicillin injection samay par lagwayein, Cardiologist ko dikhayein",Cardiologist,see_doctor_soon
+Rheumatic heart disease,"dil mein awaaz (murmur), pair mein sujan, letne par saans phoolna",,,
+Thalassemia,"bachche mein khoon ki kami, baar baar khoon chadhana, peela rang, thalassemia","Doctor ke kahe anusar khoon chadhwayein, Bina doctor ke iron ki goli na lein, Shaadi se pehle thalassemia test karwayein",Hematologist,see_doctor_soon
+Thalassemia,"pet bada (tilli badhna), wazan na badhna, chehre ki haddi ubhri, kamzori, anemia",,,
+Sickle cell disease,"haddiyon mein tez dard ke daure, khoon ki kami, aankh peeli, sickle cell","Khoob paani piyein, Bahut thand aur zyada mehnat se bachein, Tez dard, bukhar ya saans mein dikkat ho to turant hospital jaayein",Hematologist,see_doctor_soon
+Sickle cell disease,"haath pair mein sujan bachche mein, baar baar infection, pet dard, peeliya",,,
+Low platelet count (thrombocytopenia),"platelet kam, sharir par laal chhote dhabbe, neel padna, masoodon se khoon, low platelets","Usi din doctor ko dikhayein, Aspirin, ibuprofen jaisi dawa na lein, Chot se bachein, Kahin se bhi khoon behne lage to turant hospital jaayein",Hematologist,see_doctor_today
+Low platelet count (thrombocytopenia),"naak se khoon, kaala potty, periods mein zyada khoon, petechiae",,,
+Kidney infection (pyelonephritis),"kamar ke ek taraf dard, tez bukhar, kaanpna, peshab mein jalan, kidney infection","Usi din doctor ko dikhayein, Khoob paani piyein, Antibiotic poora course lein",Nephrologist,see_doctor_today
+Kidney infection (pyelonephritis),"peshab mein jalan ke saath bukhar aur ulti, kamar mein dard, cloudy urine",,,
+Nephrotic syndrome,"aankh ke neeche sujan, chehre par sujan, peshab mein jhaag, pair mein sujan, nephrotic syndrome","Namak kam khayein, Kidney doctor ko dikhayein, Dawa beech mein band na karein",Nephrologist,see_doctor_soon
+Nephrotic syndrome,"bachche ke poore sharir mein sujan, pet mein paani, wazan badhna, foamy urine",,,
+Hydrocele,"andkosh mein sujan, andkosh bada, dard nahi par bhaaripan, hydrocele","Surgeon ko dikhayein, Tight underwear pehnein, Achanak tez dard ho to turant hospital jaayein",Urologist,see_doctor_soon
+Hydrocele,"fote mein paani, andkosh mein bhaaripan, scrotal swelling",,,
+Testicular torsion,"andkosh mein achanak tez dard, andkosh suja, ulti, testicular torsion","Turant hospital jaayein, 6 ghante ke andar operation se andkosh bachaya ja sakta hai",Urologist,see_doctor_today
+Testicular torsion,"ladke ko andkosh mein tez dard aur pet dard, ek andkosh upar chadha, scrotal pain",,,
+Erectile dysfunction,"ling mein tanav na aana, sambandh mein dikkat, kamzori, erectile dysfunction","Sugar, BP aur cholesterol check karwayein, Tambaku aur sharab chhodein, Roz vyayam karein, Bina doctor ke goli ya 'taakat ki dawa' na lein",Urologist,see_doctor_soon
+Erectile dysfunction,"tanav jaldi khatam, sex mein dikkat, impotence",,,
+Male infertility,"bachcha na hona, shukranu kam, sperm count kam, male infertility","Semen test karwayein, Tambaku, sharab aur garam paani se nahana kam karein, Wazan sahi rakhein",Urologist,see_doctor_soon
+Male infertility,"shaadi ke 1 saal baad bhi pregnancy nahi, andkosh mein dard, infertility",,,
+Female infertility,"pregnancy na hona, bachcha nahi ho raha, garbh na theharna, infertility","Gynecologist ko dikhayein, Wazan sahi rakhein, Periods ki date likhein, 35 saal ke baad 6 mahine mein hi dikhayein",Gynecologist,see_doctor_soon
+Female infertility,"1 saal se koshish par pregnancy nahi, periods irregular, baar baar garbhpaat, female infertility",,,
+Postpartum depression,"delivery ke baad udaasi, delivery ke baad rona, bachche se lagav na hona, postpartum depression","Ghar walon se madad maangein, Neend poori karein, Doctor ya counsellor se baat karein, Khud ko ya bachche ko nuksaan ke vichar aayein to turant madad lein (Tele-MANAS 14416)",Psychiatrist,see_doctor_soon
+Postpartum depression,"delivery ke baad neend na aana, chinta, chidchidapan, nirasha, baby blues",,,
+Bedwetting (enuresis),"bistar geela karna, raat ko peshab nikalna, bachcha bistar par peshab karta hai, bedwetting","Bachche ko daantein nahi, Sone se pehle peshab karwayein, Shaam ke baad kam paani dein, 7 saal ke baad bhi ho to doctor ko dikhayein",Pediatrician,self_care
+Bedwetting (enuresis),"neend mein peshab, raat ko kapde geele, enuresis",,,
+Neonatal jaundice,"nawjaat ko peeliya, bachche ki aankh peeli, bachche ki skin peeli, newborn jaundice","Bachche ko baar baar maa ka doodh pilayein, Pehle 24 ghante mein peeliya, haath pair tak peeliya, ya bachcha susti mein ho to turant doctor ko dikhayein",Pediatrician,see_doctor_soon
+Neonatal jaundice,"janam ke baad bachcha peela, doodh kam peena, susti, neonatal jaundice",,,
+Gastritis,"pet mein jalan, upar pet dard, khaali pet dard, gastritis, acidity","Samay par khayein, Teekha, tala, chai aur sharab kam karein, Dard ki goli khaali pet na lein, Kaala potty ya khoon ki ulti ho to turant hospital jaayein",Gastroenterologist,self_care
+Gastritis,"khatte dakaar, ji machlana, pet bhara lagna, bhookh kam, stomach burning",,,
+Anal fissure,"potty mein tez dard, potty mein khoon ki boond, gudaa mein chubhan, fissure","Fiber aur paani zyada lein, Potty ke baad gungune paani mein 10 minute baithein (sitz bath), Zor na lagayein, Doctor ko dikhayein",General Surgeon,see_doctor_soon
+Anal fissure,"potty ke baad ghanton dard, kabz, gudaa mein jalan, anal pain",,,
+Fistula-in-ano,"gudaa ke paas chhed se mawaad, bhagandar, gudaa ke paas phunsi baar baar, fistula","Surgeon ko dikhayein, Ye dawa se poori theek nahi hoti, Safai rakhein, Gungune paani ka sitz bath lein",General Surgeon,see_doctor_soon
+Fistula-in-ano,"gudaa ke paas dard aur sujan, kapde par mawaad, gudaa mein khujli",,,
+Pilonidal sinus,"kamar ke neeche hips ke beech phoda, tailbone ke paas mawaad, pilonidal sinus","Surgeon ko dikhayein, Jagah saaf aur sukhi rakhein, Baal hatayein, Lambe samay baithne se bachein",General Surgeon,see_doctor_soon
+Pilonidal sinus,"baithne par tailbone par dard, wahan sujan aur badboo, chhed",,,
+Umbilical hernia,"naabhi mein ubhaar, khaansne par naabhi phoolna, naabhi ka hernia, umbilical hernia","Surgeon ko dikhayein, Bhaari na uthayein, Ubhaar sakht, laal, dard wala ho ya ulti ho to turant hospital jaayein",General Surgeon,see_doctor_soon
+Umbilical hernia,"naabhi ke paas gaanth, letne par ubhaar chala jaana, pet mein khinchav",,,
+Acute pancreatitis,"upar pet mein tez dard peeth tak, baar baar ulti, sharab ke baad pet dard, pancreatitis","Turant hospital jaayein, Kuch khayein piyein nahi jab tak doctor na kahein, Sharab poori tarah band karein",Gastroenterologist,see_doctor_today
+Acute pancreatitis,"aage jhukne par dard kam, pet phoolna, bukhar, tez dhadkan, severe abdominal pain",,,
+Liver cirrhosis,"pet mein paani, pet phoolna, pair mein sujan, peeliya, sharab, cirrhosis","Sharab poori tarah band karein, Namak kam khayein, Bina doctor ke koi dawa ya jadi-booti na lein, Khoon ki ulti, kaala potty ya behoshi ho to turant hospital jaayein",Gastroenterologist,see_doctor_soon
+Liver cirrhosis,"khoon ki ulti, kaala potty, bhram, kamzori, wazan ghatna, liver kharab",,,
+Obsessive compulsive disorder (OCD),"baar baar haath dhona, baar baar taala check karna, ek hi vichar baar baar, OCD","Psychiatrist ya counsellor se baat karein, Ye ilaaj se theek hota hai, Kharab vichar ka matlab aap bure insaan nahi",Psychiatrist,see_doctor_soon
+Obsessive compulsive disorder (OCD),"gande vichar rokna mushkil, cheezein ek tarah se rakhna, ginti karna, chinta",,,
+ADHD,"bachcha ek jagah nahi baithta, dhyaan na lagna, bahut chanchal, ADHD","Bachche ko daantne ke bajaye chhote chhote kaam dein, Routine banayein, Child psychiatrist ya pediatrician ko dikhayein",Psychiatrist,see_doctor_soon
+ADHD,"padhai mein mann na lagna, baat poori na sunna, cheezein bhoolna, jaldbaazi, hyperactive",,,
+Autism,"bachcha aankh se aankh nahi milata, der se bolna, naam pukarne par na dekhna, autism","Jaldi pediatrician ya child psychiatrist ko dikhayein, Speech aur behaviour therapy se bahut fayda hota hai",Pediatrician,see_doctor_soon
+Autism,"ek hi kaam baar baar karna, akele khelna, badlav se pareshan, bolna nahi seekha",,,
+Alcohol use disorder,"sharab ki lat, roz sharab peena, sharab chhod nahi pa rahe, alcohol addiction","Achanak bahut zyada peene wala sharab ekdum band na kare, doctor ki nigrani mein chhode, Nasha mukti kendra ya psychiatrist se madad lein, Kaanpna, bhram ya daura aaye to turant hospital jaayein",Psychiatrist,see_doctor_soon
+Alcohol use disorder,"sharab na mile to haath kaanpna, paseena, bechaini, neend na aana, alcohol withdrawal",,,
+Tobacco addiction,"gutkha ki aadat, cigarette chhod nahi pa raha, tambaku ki lat, smoking addiction","Chhodne ki ek tareekh tay karein, Nicotine gum ya patch madad karte hain, Quitline 1800-112-356 par call karein, Munh mein safed ya laal dhabba ya chhala jo 2 hafte mein na bhare to doctor ko dikhayein",Psychiatrist,self_care
+Tobacco addiction,"bidi peena, khaini, tambaku chhodne par chidchidapan, nicotine craving",,,
+Post-traumatic stress disorder (PTSD),"haadse ke baad bure sapne, purani baat baar baar yaad aana, darr, PTSD","Psychiatrist ya counsellor se baat karein, Bharose wale logon se baat karein, Nasha na karein",Psychiatrist,see_doctor_soon
+Post-traumatic stress disorder (PTSD),"chaunk jaana, neend na aana, us jagah se bachna, ghabrahat, flashbacks",,,
+Oral cancer,"munh mein na bharne wala chhala, munh mein safed dhabba, munh kam khulna, gutkha, oral cancer","Munh mein 2 hafte se zyada chhala ya safed-laal dhabba ho to doctor ko dikhayein, Gutkha, tambaku aur sharab chhodein",Oncologist,see_doctor_soon
+Oral cancer,"gaal mein gaanth, jeebh par ghaav, nigalne mein dikkat, gardan mein gaanth, mouth cancer",,,
+Cervical cancer,"sambandh ke baad khoon, periods ke beech khoon, menopause ke baad khoon, cervical cancer","30 saal ke baad har 3-5 saal mein Pap ya VIA test karwayein, 9-14 saal ki ladkiyon ko HPV vaccine lagwayein, Neeche ke lakshan hon to gynecologist ko dikhayein",Gynecologist,see_doctor_soon
+Cervical cancer,"badbudaar paani, pet ke neeche dard, kamar dard, wazan ghatna",,,
+Colorectal cancer,"potty mein khoon, potty ki aadat badalna, wazan ghatna, colon cancer","Potty mein khoon ko hamesha piles na samjhein, Doctor ko dikhayein, 45-50 saal ke baad jaanch ke baare mein poochein",Gastroenterologist,see_doctor_soon
+Colorectal cancer,"lambe samay kabz aur dast baari baari, khoon ki kami, pet dard, potty patli",,,
+Stomach cancer,"bhookh na lagna, thoda khate hi pet bhar jaana, wazan ghatna, pet dard, stomach cancer","Lambe samay ki badhazmi ke saath wazan ghate to jaldi doctor ko dikhayein, Endoscopy karwayein",Gastroenterologist,see_doctor_soon
+Stomach cancer,"kaala potty, khoon ki ulti, khoon ki kami, nigalne mein dikkat",,,
+Prostate cancer,"peshab mein khoon, peshab ki dhaar kamzor, kamar ki haddi mein dard, prostate cancer","50 saal ke baad peshab ki dikkat ho to urologist ko dikhayein, PSA test ke baare mein poochein",Urologist,see_doctor_soon
+Prostate cancer,"budhape mein raat ko baar baar peshab, wazan ghatna, haddi dard",,,
+Thyroid nodule,"gale mein gaanth, nigalne par gaanth hilna, thyroid gaanth, thyroid nodule","Doctor se ultrasound aur thyroid test karwayein, Awaaz badle ya gaanth tezi se badhe to jaldi dikhayein",Endocrinologist,see_doctor_soon
+Thyroid nodule,"gale mein sujan, awaaz bhaari, nigalne mein dikkat",,,
+Slip disc (herniated disc),"slip disc, kamar se pair tak dard, khaansne par kamar dard badhna, herniated disc","Halka chalte rahein, Bhaari na uthayein, Doctor ki batayi exercise karein, Pair mein kamzori ya peshab-potty par kaabu na rahe to turant hospital jaayein",Orthopedic,see_doctor_soon
+Slip disc (herniated disc),"gardan se haath tak dard, haath mein jhunjhuni, kamar mein tez dard, nas dabna",,,
+Fracture,"haddi tootna, chot ke baad tez dard aur sujan, haath ya pair tedha, fracture","Toote hisse ko hilayein nahi, Lakdi ya gatte se sahara dekar baandhein, Barf ka sek karein, Turant hospital jaakar X-ray karwayein, Haddi bahar dikhe to saaf kapde se dhak kar turant jaayein",Orthopedic,see_doctor_today
+Fracture,"gire ke baad chal na paana, chot par neel aur dard, haddi chatakna, broken bone",,,
+Knee ligament injury,"khel mein ghutne mein chot, ghutna khiskna, ghutne mein sujan, ligament injury, ACL","Aaram, barf, patti aur pair upar rakhein (RICE), Orthopedic ko dikhayein",Orthopedic,see_doctor_soon
+Knee ligament injury,"ghutna kamzor lagna, ghutne mein 'pop' awaaz, seedhi utarne mein dikkat",,,
+Ankylosing spondylitis,"subah kamar akadna, aaram se kamar dard badhna, kamar jakad jaana, ankylosing spondylitis","Roz exercise aur stretching karein, Seedha baithein, Rheumatologist ya orthopedic ko dikhayein",Orthopedic,see_doctor_soon
+Ankylosing spondylitis,"jawani mein kamar dard, chalne se dard kam, edi mein dard, aankh laal",,,
+Shoulder dislocation,"kandha utarna, kandha khisak gaya, haath hil nahi raha, dislocation","Kandha khud se ya pehelwan se na baithwayein, Haath ko sahara dekar turant hospital jaayein",Orthopedic,see_doctor_today
+Shoulder dislocation,"chot ke baad kandha chapta dikhna, tez dard, haath sunn",,,
+Cellulitis,"skin laal garam aur suji, pair mein laali failna, bukhar, cellulitis","Usi din doctor ko dikhayein, Laali ke kinare pen se nishaan lagayein, Hissa upar rakhein, Laali tezi se faile ya tez bukhar ho to turant hospital jaayein",Dermatologist,see_doctor_today
+Cellulitis,"ghaav ke aas paas laali aur dard, skin chamakdaar suji, kaanpna, skin infection",,,
+Diabetic foot ulcer,"sugar ke mareez ka pair mein ghaav, ghaav na bharna, pair mein mawaad, diabetic foot","Usi din doctor ko dikhayein, Ghaav par ghar ke nuskhe na lagayein, Pair par wazan na daalein, Sugar control karein, Roz pair dekhein",General Surgeon,see_doctor_today
+Diabetic foot ulcer,"sugar mein pair kaala padna, pair mein badboo, pair sunn aur chhala, foot ulcer",,,
+Ingrown toenail,"nakhun maans mein ghusna, angoothe mein dard aur sujan, nakhun ke kinare laali, ingrown toenail","Gungune namak paani mein pair bhigoyein, Nakhun seedha kaatein, Dheele joote pehnein, Mawaad ho ya sugar ke mareez hon to doctor ko dikhayein",Dermatologist,self_care
+Ingrown toenail,"pair ke angoothe mein mawaad, joota pehenne mein dard",,,
+Corns and calluses,"talwe mein sakht gaanth, gokhru, pair mein kaanta jaisa, corn","Aaram wale joote pehnein, Gungune paani mein bhigo kar pumice se ghisein, Blade se khud na kaatein, Sugar ke mareez doctor ko dikhayein",Dermatologist,self_care
+Corns and calluses,"talwe ki skin sakht, chalne mein chubhan, callus",,,
+Cracked heels,"edi phatna, bewaayi, edi mein daraar, cracked heels","Raat ko pair dho kar moti cream ya vaseline lagayein aur moze pehnein, Nange pair kam chalein, Khoon ya mawaad ho to doctor ko dikhayein",Dermatologist,self_care
+Cracked heels,"edi sukhi aur sakht, daraar se khoon, chalne mein dard",,,
+Nail fungus,"nakhun peela, nakhun mota, nakhun tootna, nail fungus","Pair saaf aur sukhe rakhein, Nakhun chhote rakhein, Doosron ka nail cutter na lein, Skin doctor ko dikhayein",Dermatologist,see_doctor_soon
+Nail fungus,"nakhun ka rang badalna, nakhun ke neeche safed, nakhun bhurbhura",,,
+Seborrheic dermatitis,"naak ke kinare papdi, bhauhon mein rusi, chehre par laal chikni papdi, seborrheic dermatitis","Anti-dandruff (ketoconazole) shampoo hafte mein 2 baar lagayein, Chehra halke cleanser se dhoyein, 2-3 hafte mein theek na ho to doctor ko dikhayein",Dermatologist,self_care
+Seborrheic dermatitis,"sir aur chehre par peeli papdi, kaan ke peeche papdi, khujli",,,
+Lichen planus,"baingani chapti phunsiyan, kalai par khujli wale daane, lichen planus","Skin doctor ko dikhayein, Khujlayein nahi, Munh mein safed jaal ho to tambaku chhodein",Dermatologist,see_doctor_soon
+Lichen planus,"munh mein safed jaali, munh mein jalan, nakhun mein dhaariyan",,,
+Keloid,"ghaav par ubhra nishaan, nishaan badhta jaana, keloid","Kaan chhidwane ya tattoo se pehle sochein, Skin doctor se injection ya silicone sheet ke baare mein poochein",Dermatologist,self_care
+Keloid,"chot ke nishaan mein khujli, kaan ke chhed par gaanth, raised scar",,,
+Excessive sweating (hyperhidrosis),"zyada paseena, haath mein paseena, talwe mein paseena, hyperhidrosis","Cotton ke kapde pehnein, Raat ko aluminium chloride wala antiperspirant lagayein, Doctor ko dikhayein agar raat ko bheeg jaate hain ya wazan bhi ghat raha ho",Dermatologist,self_care
+Excessive sweating (hyperhidrosis),"bagal mein bahut paseena, bina garmi paseena, excessive sweating",,,
+Body odor,"sharir se badboo, paseene ki badboo, bagal se badboo, body odour","Roz nahayein aur bagal sukhi rakhein, Cotton ke kapde pehnein, Antiperspirant lagayein, Achanak gandh badal jaaye to doctor ko dikhayein",Dermatologist,self_care
+Body odor,"pair se badboo, moze se badboo, smelly feet",,,
+Molluscum contagiosum,"bachche ko chamakdaar chhote daane, beech mein gaddha wale daane, molluscum","Daane khujlayein ya phodein nahi, Towel alag rakhein, 6-12 mahine mein khud theek ho jaate hain, Zyada hon to skin doctor ko dikhayein",Dermatologist,self_care
+Molluscum contagiosum,"moti jaise chhote daane, daane failna, halki khujli",,,
+Scorpion sting,"bichhu ne kaata, bichhu ka dank, tez jalan wala dard, scorpion sting","Turant hospital jaayein, khaas kar bachchon ko, Dank wali jagah par barf lagayein, Haath pair hilne na dein, Bichhu ka zeher bachchon mein dil par asar karta hai",General Physician,see_doctor_today
+Scorpion sting,"bichhu ke baad paseena, ulti, dhadkan tez, thande haath pair",,,
+Bee or wasp sting,"madhumakkhi ne kaata, tatayya ka dank, sujan aur jalan, bee sting","Dank ko card se khurach kar nikalein, Barf lagayein, Anti-allergy goli le sakte hain, Chehre ya gale mein sujan, saans ki dikkat ya bahut saare dank hon to turant hospital jaayein",General Physician,self_care
+Bee or wasp sting,"keede ka dank, dank par laali aur dard, wasp sting, insect bite",,,
+Pesticide poisoning,"keetnashak pee liya, keetnashak chhidakne ke baad chakkar, zeher kha liya, pesticide poisoning","Turant hospital jaayein aur dawa ki bottle saath le jaayein, Ulti khud na karwayein, Kapde utaar kar skin saabun se dhoyein, 108 par call karein",General Physician,see_doctor_today
+Pesticide poisoning,"munh se jhaag, bahut laar aur paseena, putli chhoti, ulti dast, saans mein dikkat, poisoning",,,
+Hypothermia (cold exposure),"bahut thand lagna, tez kaanpna, sharir thanda, hypothermia","Garam jagah le jaayein, Geele kapde utaar kar kambal odhayein, Garam meetha peene ko dein agar hosh mein hon, Sharab na dein, Bhram ya behoshi ho to turant hospital jaayein",General Physician,see_doctor_today
+Hypothermia (cold exposure),"thand mein bhram, bolne mein ladkhadahat, neend aana, kaanpna band ho jaana",,,
+Altitude sickness,"pahad par sir dard, upar jaakar ulti, saans phoolna, neend na aana, altitude sickness","Upar dheere dheere chadhein, Khoob paani piyein, Sharab na piyein, Lakshan badhein to turant neeche utrein, Bhram ya saans ki tez dikkat ho to emergency hai",General Physician,see_doctor_soon
+Altitude sickness,"pahad par chakkar, thakan, bhookh na lagna, mountain sickness",,,
+Scrub typhus,"tez bukhar, kaala papdi wala nishaan (eschar), sir dard, khet mein kaam, scrub typhus","Usi din doctor ko dikhayein, Ye sahi antibiotic se jaldi theek hota hai, Khet ya ghaas mein poore kapde pehnein",General Physician,see_doctor_today
+Scrub typhus,"bukhar ke saath gilti (lymph node), badan dard, daane, khansi",,,
+Kala-azar,"lambe samay bukhar, tilli badhna, pet bada, skin kaali padna, kala azar","Doctor ko dikhayein, Sarkari aspataal mein muft jaanch aur ilaaj hota hai, Ghar mein keetnashak chhidkav karwayein",General Physician,see_doctor_soon
+Kala-azar,"wazan ghatna, khoon ki kami, bhookh kam, baar baar bukhar",,,
+Filariasis,"haathipaon, pair mein bahut sujan, pair mota hona, filariasis","Saal mein ek baar sarkari program ki dawa (MDA) lein, Machhardani mein soyein, Sooje pair ko roz saabun paani se dhoyein aur sukhayein",General Physician,see_doctor_soon
+Filariasis,"andkosh mein sujan, baar baar bukhar ke saath pair laal, elephantiasis",,,
+Chlamydia,"peshab mein jalan, gupt ang se paani, sambandh ke baad khoon, chlamydia","Doctor ko dikhayein, Saathi ka bhi ilaaj karwayein, Ilaaj poora hone tak sambandh na banayein, Condom ka istemaal karein",Gynecologist,see_doctor_soon
+Chlamydia,"pet ke neeche dard, ling se paani, andkosh mein dard, discharge",,,
+Genital warts,"gupt ang par masse, gupt ang par chhote daane, genital warts","Skin doctor ko dikhayein, Khud se na kaatein ya jalayein, Condom aur HPV vaccine se bachaav hota hai",Dermatologist,see_doctor_soon
+Genital warts,"gudaa ke paas masse, phool gobhi jaise daane, khujli",,,

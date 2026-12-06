@@ -1,0 +1,42 @@
+disease,medicine,dose,how_to_take,duration,prescription,caution
+Bell's palsy,Steroid (jaise Prednisolone),,,,yes,Pehle 3 din mein shuru ho to zyada fayda. Sirf doctor ki salah se.
+Bell's palsy,Lubricant eye drops,1-2 boond din mein 4 baar,Jo aankh band nahi hoti usme daalein; raat ko eye ointment aur patti,Aankh band hone tak,no,Aankh laal ya dard ho to turant aankh ke doctor ko dikhayein.
+Stroke,Clot ghulane ki dawa ya ilaaj,,,,yes,"Sirf hospital mein. Ghar par aspirin ya koi dawa na dein, ye khoon behne wala stroke bhi ho sakta hai."
+Trigeminal neuralgia,Carbamazepine,,,,yes,Neurologist ki salah se hi. Daane ya bukhar aaye to turant doctor ko batayein.
+Peripheral neuropathy,Nas ke dard ki dawa,,,,yes,Chakkar aur neend aa sakti hai.
+Restless legs syndrome,Iron supplement,,,,yes,Pehle khoon mein iron (ferritin) check karwayein.
+High cholesterol,Statin (jaise Atorvastatin/Rosuvastatin),,,,yes,Roz raat ko lein. Maans peshiyon mein tez dard ya peshab gaadha ho to doctor ko batayein.
+Deep vein thrombosis (DVT),Khoon patla karne ki dawa,,,,yes,Sirf doctor ki nigrani mein. Kahin se khoon behe to turant batayein.
+Rheumatic heart disease,Benzathine penicillin injection,,,,yes,Har 3-4 hafte par samay par lagwana zaroori hai.
+Thalassemia,Folic acid,,,,yes,Iron ki goli khud se kabhi na lein.
+Sickle cell disease,Hydroxyurea aur folic acid,,,,yes,Sirf hematologist ki salah se.
+Low platelet count (thrombocytopenia),Paracetamol 500 mg,1 tablet har 6 ghante par bukhar ho to,Khane ke baad,Doctor ke milne tak,no,"Aspirin, ibuprofen, diclofenac bilkul na lein."
+Kidney infection (pyelonephritis),Antibiotic course,,,,yes,Poora course khatam karein. Ulti ke kaaran dawa na ruke to hospital mein drip lagti hai.
+Nephrotic syndrome,Steroid (Prednisolone),,,,yes,Achanak band na karein. Doctor ke kahe anusar dheere dheere kam hota hai.
+Erectile dysfunction,Sildenafil/Tadalafil,,,,yes,Dil ki dawa (nitrate/Sorbitrate) ke saath lena jaanleva ho sakta hai. Sirf doctor ki salah se.
+Postpartum depression,Depression ki dawa,,,,yes,Doodh pilane mein surakshit dawa doctor chunenge.
+Gastritis,Pantoprazole 40 mg,,,,yes,Lambe samay tak bina doctor ke na lein.
+Gastritis,Antacid gel (jaise Digene/Gelusil),2 chammach khane ke 1 ghante baad,Hilaa kar piyein,2-3 din,no,Kidney ke mareez doctor se poochein.
+Anal fissure,Isabgol (Psyllium husk),1-2 chammach raat ko,1 glass paani mein ghol kar turant piyein,2-4 hafte,no,Khoob paani piyein.
+Anal fissure,Lidocaine ya fissure ki cream,,,,yes,Doctor jaanch ke baad tay karenge.
+Acute pancreatitis,Hospital mein drip aur dard ki dawa,,,,yes,Ghar par ilaaj na karein.
+Liver cirrhosis,Paani nikalne ki dawa (diuretic),,,,yes,"Bina doctor ke dard ki goli (ibuprofen, diclofenac) na lein."
+Obsessive compulsive disorder (OCD),OCD ki dawa (SSRI),,,,yes,Asar aane mein 6-8 hafte lagte hain. Khud se band na karein.
+ADHD,ADHD ki dawa,,,,yes,Sirf child psychiatrist ki salah se.
+Alcohol use disorder,Sharab chhudane ki dawa,,,,yes,Sharab chhodne ke pehle hafte doctor ki nigrani zaroori hai.
+Tobacco addiction,Nicotine gum 2 mg,Talab lagne par 1 gum (din mein 15 se zyada nahi),"Chabayein, jhanjhanahat ho to gaal aur masoode ke beech rakhein, phir chabayein","8-12 hafte, dheere dheere kam karein",no,Pregnancy aur haal mein dil ka daura pada ho to doctor se poochein.
+Seborrheic dermatitis,Ketoconazole 2% shampoo,Hafte mein 2 baar,"Geele sir aur chehre ki papdi par lagayein, 3-5 minute rakh kar dho dein",2-4 hafte,no,Aankhon mein na jaane dein.
+Cracked heels,Urea 10% cream ya vaseline,Raat ko,Pair dho kar sukha kar lagayein aur moze pehnein,1-2 hafte,no,
+Nail fungus,Antifungal tablet ya nail lacquer,,,,yes,Ilaaj 3-6 mahine chalta hai. Liver ki bimari ho to doctor ko batayein.
+Cellulitis,Antibiotic course,,,,yes,Sirf doctor tay karenge. Laali faile to turant dikhayein.
+Diabetic foot ulcer,Antibiotic aur ghaav ki dressing,,,,yes,Ghaav par ghar ke nuskhe na lagayein.
+Excessive sweating (hyperhidrosis),Aluminium chloride antiperspirant,Raat ko sone se pehle,"Sukhi skin par lagayein, subah dho dein","Roz shuru mein, phir hafte mein 1-2 baar",no,Kati ya chhili skin par na lagayein.
+Bee or wasp sting,Cetirizine 10 mg,1 tablet,"Ek baar, neend aa sakti hai",1-2 din,no,Chehre ya gale mein sujan ya saans mein dikkat ho to turant hospital jaayein.
+Scorpion sting,Prazosin (hospital mein),,,,yes,Bachchon ko turant hospital le jaayein.
+Pesticide poisoning,Atropine aur hospital ilaaj,,,,yes,"Ghar par koi ilaaj na karein, dawa ki bottle saath le jaayein."
+Scrub typhus,Doxycycline,,,,yes,Sirf doctor ki salah se. Bachchon aur pregnancy mein alag dawa hoti hai.
+Kala-azar,Kala-azar ka ilaaj,,,,yes,Sarkari aspataal mein muft milta hai.
+Filariasis,DEC + Albendazole (MDA),,,,yes,Sarkari program ke samay khana khaakar lein. 2 saal se chhote bachche aur pregnant mahilayein na lein.
+Chlamydia,Antibiotic course,,,,yes,Saathi ka bhi ilaaj zaroori hai.
+Altitude sickness,Acetazolamide,,,,yes,Doctor ki salah se. Sabse achha ilaaj neeche utarna hai.
+Thyroid nodule,"Jaanch (ultrasound, FNAC)",,,,yes,Dawa doctor jaanch ke baad tay karenge.

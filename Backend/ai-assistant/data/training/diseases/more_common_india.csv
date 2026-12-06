@@ -1,0 +1,144 @@
+disease,symptoms,precautions,specialist,triage
+Cataract,"dhundhla dikhna, mootiyabind, raat mein kam dikhna, roshni chubhna, blurred vision","Aankh ke doctor se jaanch karwayein, Mootiyabind ka ilaaj chhota operation hai, Raat mein gaadi chalane se bachein, Dhoop mein kala chashma pehnein",Ophthalmologist,see_doctor_soon
+Cataract,"aankh mein safedi, rang feeke dikhna, chashma baar baar badalna, cloudy vision, glare",,,
+Cataract,"budhape mein kam dikhna, dhundhla dikhna, roshni ke aas paas gol ghere, halos around lights",,,
+Glaucoma,"kinare se kam dikhna, side vision kam hona, kala motia, loss of peripheral vision","40 saal ke baad har saal aankh ka pressure check karwayein, Doctor ki aankh ki dawa roz daalein, Achanak tez aankh dard aur ulti ho to usi din doctor ko dikhayein",Ophthalmologist,see_doctor_soon
+Glaucoma,"aankh mein tez dard, laal aankh, roshni ke aas paas ghere, sir dard, ulti, eye pain",,,
+Glaucoma,"aankh ka pressure, dheere dheere nazar kam hona, dhundhla dikhna, glaucoma",,,
+Stye,"palak par phunsi, gohani, aankh ki palak mein sujan, laal dana, stye","Din mein 3-4 baar gungune kapde se sek karein, Ise dabaakar ya phod kar na nikalein, Aankh ko haath kam lagayein, 1 hafte mein theek na ho to doctor ko dikhayein",Ophthalmologist,self_care
+Stye,"palak mein dard, palak laal, aankh mein kuch chubhna, eyelid swelling",,,
+Dry eye,"aankhon mein sukhapan, aankh mein jalan, aankh mein ret jaisa lagna, dry eyes","Screen par har 20 minute baad 20 second door dekhein, Palkein baar baar jhapkayein, Khoob paani piyein, Doctor ki salah se lubricant eye drops daalein",Ophthalmologist,self_care
+Dry eye,"screen dekhne se aankh thakna, aankh mein khujli, aankh se paani aana, eye strain, burning eyes",,,
+Refractive error (weak eyesight),"door ka dhundhla dikhna, board padhne mein dikkat, kamzor nazar, blurred distance vision","Aankh ki jaanch karwa kar sahi chashma lein, Padhai karte samay achhi roshni rakhein, Bachchon ki nazar saal mein ek baar check karwayein",Ophthalmologist,see_doctor_soon
+Refractive error (weak eyesight),"paas ka padhne mein dikkat, aankh thakna, padhte samay sir dard, chashma, weak eyesight",,,
+Refractive error (weak eyesight),"aankh sikodkar dekhna, TV paas se dekhna, sir dard, blurred vision",,,
+Night blindness (Vitamin A deficiency),"raat mein na dikhna, raatondhi, andhere mein kam dikhna, night blindness","Gajar, papita, aam, hari pattedar sabzi, doodh aur ande khayein, Bachchon ko sarkari Vitamin A ki khuraak dilwayein, Aankh ki jaanch karwayein",Ophthalmologist,see_doctor_soon
+Night blindness (Vitamin A deficiency),"aankhon mein sukhapan, aankh mein safed dhabbe, raat mein kam dikhna, dry eyes",,,
+Tooth decay (dental caries),"daant mein keeda, daant mein chhed, daant mein dard, toothache, cavity","Din mein 2 baar fluoride paste se brush karein, Meetha aur chipakne wala khana kam karein, Har 6 mahine daant ki jaanch karwayein, Dard ke liye paracetamol le sakte hain",Dentist,see_doctor_soon
+Tooth decay (dental caries),"thanda garam lagna, meetha khane par daant mein dard, daant kaala padna, tooth pain",,,
+Tooth decay (dental caries),"daant mein dard, khana daant mein fasna, munh se badboo, cavity",,,
+Gum disease (gingivitis),"masoodon se khoon, brush karte waqt khoon, masoode suje hue, bleeding gums","Din mein 2 baar naram brush se brush karein, Roz floss karein, Gungune namak ke paani se kulla karein, Tambaku aur gutkha chhodein, Dentist se safai (scaling) karwayein",Dentist,see_doctor_soon
+Gum disease (gingivitis),"masoode laal, munh se badboo, masoodon mein dard, daant hilna, swollen gums",,,
+Tooth sensitivity,"thanda paani lagna, daant mein jhanjhanahat, garam thanda lagna, sensitive teeth","Sensitive toothpaste roz istemaal karein, Naram brush se halke haath se brush karein, Bahut thanda, garam aur khatta kam karein, 2-3 hafte mein aaram na mile to dentist ko dikhayein",Dentist,self_care
+Tooth sensitivity,"khatta khane par daant mein dard, daant mein sihran, thandi hawa se daant mein dard",,,
+Dental abscess,"daant mein tez dard, masoode par phoda, gaal mein sujan, munh mein mawaad, tooth abscess","Usi din dentist ko dikhayein, Gungune namak paani se kulla karein, Dard ke liye paracetamol le sakte hain, Chehre ya gale mein sujan badhe ya saans mein dikkat ho to turant hospital jaayein",Dentist,see_doctor_today
+Dental abscess,"daant dard ke saath bukhar, chehra suja hua, chabane mein dard, munh se badboo, swollen face",,,
+Wisdom tooth pain,"akal daad mein dard, peeche ke daant mein dard, jabde mein dard, wisdom tooth pain","Gungune namak paani se kulla karein, Dard ke liye paracetamol le sakte hain, Naram khana khayein, Munh poora na khule ya bukhar ho to dentist ko jaldi dikhayein",Dentist,see_doctor_soon
+Wisdom tooth pain,"munh khulne mein dikkat, peeche masoode mein sujan, kaan tak dard, jaw pain",,,
+Menstrual cramps (dysmenorrhea),"periods mein pet dard, mahvari mein dard, pet ke neeche marod, period pain, menstrual cramps","Pet ke neeche garam paani ki thaili rakhein, Halka vyayam aur chalna madad karta hai, Dard ke liye doctor ki salah se mefenamic acid ya ibuprofen le sakti hain, Dard bahut tez ho ya har mahine badhe to gynecologist ko dikhayein",Gynecologist,self_care
+Menstrual cramps (dysmenorrhea),"periods mein kamar dard, periods ke pehle din dard, jaangh mein dard, ulti jaisa lagna, period cramps",,,
+Irregular periods,"periods time par na aana, mahvari aage peeche, periods miss hona, irregular periods","Wazan sahi rakhein, Tanav kam karein, Periods ki date likhte rahein, Pregnancy ka shak ho to test karein, Gynecologist ko dikhayein",Gynecologist,see_doctor_soon
+Irregular periods,"do mahine periods na aana, kabhi jaldi kabhi der se periods, missed period, late period",,,
+Heavy periods (menorrhagia),"periods mein zyada khoon, bahut bleeding, bade thakke aana, heavy periods, heavy menstrual bleeding","Iron wala khana khayein (gud, chana, palak), Pad kitne badalne pade likhein, Har ghante pad bhigna ya chakkar aaye to usi din doctor ko dikhayein",Gynecologist,see_doctor_soon
+Heavy periods (menorrhagia),"7 din se zyada periods, har ghante pad badalna, kamzori, chakkar, thakan",,,
+Leucorrhea (white discharge),"safed paani, safed pani aana, white discharge, leucorrhea","Safai rakhein aur cotton ke kapde pehnein, Andar ke hisse ko sabun se baar baar na dhoyein, Badboo, khujli, rang badlna ya pet dard ho to gynecologist ko dikhayein",Gynecologist,see_doctor_soon
+Leucorrhea (white discharge),"safed paani ke saath kamzori, kamar dard, vaginal discharge",,,
+Vaginal yeast infection,"yoni mein khujli, dahi jaisa safed paani, jalan, vaginal itching, vaginal discharge","Cotton ke dheele kapde pehnein, Andar ka hissa sukha rakhein, Meetha kam khayein, Doctor ki salah se antifungal cream ya goli lein, Pregnancy mein khud se dawa na lein",Gynecologist,see_doctor_soon
+Vaginal yeast infection,"peshab mein jalan, yoni mein laali, gupt ang mein khujli, white discharge",,,
+Bacterial vaginosis,"machli jaisi badboo, patla safed ya grey paani, yoni se badboo, vaginal discharge","Gynecologist ko dikhayein, Andar douching na karein, Cotton ke kapde pehnein, Doctor ki di hui poori dawa lein",Gynecologist,see_doctor_soon
+Bacterial vaginosis,"badbudaar safed paani, halki khujli, sambandh ke baad badboo, foul smelling discharge",,,
+Uterine fibroids,"periods mein zyada khoon, pet ke neeche bhaari pan, pet ke neeche gaanth, heavy periods, fibroid","Gynecologist se ultrasound karwayein, Iron wala khana khayein, Bahut bleeding ya chakkar ho to jaldi dikhayein",Gynecologist,see_doctor_soon
+Uterine fibroids,"baar baar peshab, kamar dard, lambe periods, pet phoolna, pelvic pain",,,
+Endometriosis,"periods mein bahut tez dard, sambandh mein dard, pet ke neeche lagataar dard, pelvic pain, endometriosis","Gynecologist ko dikhayein, Dard ki diary rakhein, Garam sek aur halka vyayam madad karta hai",Gynecologist,see_doctor_soon
+Endometriosis,"periods mein dard, pregnancy na hona, potty mein dard periods ke time, painful periods",,,
+Menopause symptoms,"garmi ke jhonke, raat ko paseena, periods band hona, chidchidapan, hot flashes, menopause","Calcium aur Vitamin D wala khana lein, Roz vyayam karein, Sote samay kamra thanda rakhein, Menopause ke baad khoon aaye to turant doctor ko dikhayein",Gynecologist,self_care
+Menopause symptoms,"50 saal ke aas paas periods band, neend na aana, mood badalna, yoni mein sukhapan, night sweats",,,
+Morning sickness (pregnancy nausea),"pregnancy mein ulti, subah ji machlana, garbhavastha mein ulti, nausea in pregnancy, morning sickness","Thoda thoda karke baar baar khayein, Subah uthte hi sukha biscuit ya toast khayein, Paani thoda thoda piyein, Din bhar ulti ho aur kuch na ruke to doctor ko dikhayein",Gynecologist,self_care
+Morning sickness (pregnancy nausea),"pregnancy mein khana dekhkar ulti, gandh se ulti, pregnancy mein chakkar, vomiting in pregnancy",,,
+Pre-eclampsia,"pregnancy mein high bp, pregnancy mein tez sir dard, dhundhla dikhna, haath pair mein sujan, pre-eclampsia","Pregnancy mein har checkup par BP naapwayein, Tez sir dard, dhundhla dikhna, chehre ya haath mein achanak sujan, ya pet ke upar dard ho to turant hospital jaayein",Gynecologist,see_doctor_today
+Pre-eclampsia,"pregnancy mein chehre par sujan, pet ke upar dahine dard, ulti, aankh ke aage chamak, high blood pressure in pregnancy",,,
+Gestational diabetes,"pregnancy mein sugar, pregnancy mein zyada pyaas, baar baar peshab, gestational diabetes","Pregnancy mein 24-28 hafte par sugar test karwayein, Meetha aur maida kam karein, Roz halka chalein, Doctor ki di hui diet aur dawa lein",Gynecologist,see_doctor_soon
+Gestational diabetes,"pregnancy mein sugar badhna, thakan, zyada bhookh, high blood sugar in pregnancy",,,
+Ectopic pregnancy,"period miss ke baad pet ke ek taraf tez dard, yoni se khoon, chakkar, ectopic pregnancy","Turant hospital jaayein, Ye khatarnak ho sakta hai, Khud se koi dawa na lein",Gynecologist,see_doctor_today
+Ectopic pregnancy,"pregnancy test positive aur pet dard, kandhe mein dard, behoshi, spotting, abdominal pain",,,
+Mastitis,"stan mein dard, stan mein sujan, stan laal, bukhar, doodh pilane wali maa, breast pain","Doodh pilana band na karein, Garam sek karein, Dhyaan se doodh nikaalein, Bukhar ho to doctor ko dikhayein",Gynecologist,see_doctor_soon
+Mastitis,"stan mein gaanth, stan garam, kaanpna, breastfeeding pain, mastitis",,,
+Urinary incontinence,"peshab nikal jaana, khaansne par peshab, peshab rok na paana, urine leakage, incontinence","Pelvic floor (Kegel) vyayam roz karein, Sone se pehle kam paani piyein, Chai coffee kam karein, Doctor ko dikhayein",Urologist,see_doctor_soon
+Urinary incontinence,"chheenkne par peshab nikalna, achanak peshab lagna, raat mein baar baar peshab",,,
+Diaper rash,"diaper ki jagah laali, bachche ko rashes, nappy rash, diaper rash","Diaper jaldi jaldi badlein, Saaf paani se dho kar sukhayein, Zinc oxide cream lagayein, Kuch der diaper ke bina rakhein, Chhale ya mawaad ho to doctor ko dikhayein",Pediatrician,self_care
+Diaper rash,"bachche ke kulhe par laal daane, diaper mein jalan, bachcha rota hai peshab ke baad",,,
+Infant colic,"bachcha shaam ko bahut rota hai, bachche ka pet dard, bachcha pair modta hai, infant colic","Bachche ko godi mein jhulayein, Doodh ke baad dakaar dilwayein, Pet par halki maalish karein, Bukhar, ulti, dast ya doodh na peena ho to doctor ko dikhayein",Pediatrician,self_care
+Infant colic,"nawjaat bahut rona, chup na hona, pet mein gas, crying baby",,,
+Teething,"daant nikalna, bachche ke masoode suje, bachcha cheezein munh mein daalta hai, laar bahna, teething","Saaf thanda teether dein, Masoodon par saaf ungli se halki maalish karein, Tez bukhar ya dast ho to doctor ko dikhayein",Pediatrician,self_care
+Teething,"daant aate samay chidchidapan, halka bukhar, neend kam, drooling",,,
+Malnutrition,"bachche ka wazan na badhna, bachcha kamzor, dubla patla, kuposhan, malnutrition","Bachche ko din mein 5-6 baar khana dein, Dal, ande, doodh, kela, mungfali jaisa taakat wala khana dein, Aanganwadi se poshan sahayata lein, Bachche ka wazan har mahine naapwayein",Pediatrician,see_doctor_soon
+Malnutrition,"bachche ke pair mein sujan, baal ka rang badalna, chidchidapan, bhookh kam, underweight",,,
+Malnutrition,"lambai na badhna, thakan, baar baar beemar hona, weight loss",,,
+Rickets (Vitamin D deficiency),"bachche ke pair tedhe, haddiyan naram, der se chalna, rickets","Roz subah 15-20 minute dhoop mein rakhein, Doodh, dahi, ande dein, Doctor ki salah se Vitamin D aur calcium dein",Pediatrician,see_doctor_soon
+Rickets (Vitamin D deficiency),"haddi mein dard, daant der se aana, kalai moti, kamzori, bone pain",,,
+Hand foot mouth disease,"haath pair par daane, munh mein chhale, bukhar, bachcha khana nahi kha raha, hand foot mouth disease","Bachche ko school ya creche se ghar rakhein, Thanda naram khana aur khoob paani dein, Haath dhote rahein, Bachcha paani na piye ya behosh lage to turant doctor ko dikhayein",Pediatrician,see_doctor_soon
+Hand foot mouth disease,"hatheli aur talwe par chhale, gala dard, chidchidapan, mouth sores, rash",,,
+Febrile seizure,"bukhar mein jhatke, bukhar mein daura, bachche ki aankhen upar chadhna, febrile seizure","Daure ke time bachche ko karvat par litayein, Munh mein kuch na daalein, Daura 5 minute se zyada ho to turant hospital jaayein, Daure ke baad doctor ko zaroor dikhayein",Pediatrician,see_doctor_today
+Febrile seizure,"tez bukhar ke saath kaanpna aur behoshi, haath pair akadna, convulsions",,,
+Worm infestation (children),"pet mein keede, bachche ka pet dard, bhookh kam, wazan na badhna, worms","Saal mein 2 baar pet ke keedon ki dawa (Albendazole) sarkari program ya doctor se dilwayein, Khane se pehle haath dhulwayein, Nakhun chhote rakhein, Nange pair na chalayein",Pediatrician,see_doctor_soon
+Worm infestation (children),"raat ko daant peesna, potty mein keede, gudaa mein khujli, kamzori",,,
+Adenoid and tonsil enlargement,"bachche ke kharrate, munh khol kar sona, naak band rehna, adenoids","ENT doctor ko dikhayein, Gungune paani se gargle karwayein, Sote samay kharrate aur saans rukna ho to jaldi dikhayein",ENT,see_doctor_soon
+Adenoid and tonsil enlargement,"baar baar gala kharab, tonsil bade, sote samay saans rukna, snoring",,,
+Eczema,"sukhi khujli wali skin, laal patch, skin phatna, eczema, dry skin","Nahane ke baad turant moisturizer lagayein, Bahut garam paani aur tez sabun se bachein, Cotton ke kapde pehnein, Khujlayein nahi",Dermatologist,see_doctor_soon
+Eczema,"kohni aur ghutne ke peeche khujli, skin se paani aana, papdi jamna, itchy rash",,,
+Urticaria (hives),"pitti, sharir par chakatte, laal ubhre daane, tez khujli, hives, urticaria","Kis cheez se hua (khana, dawa, keeda) yaad karein aur usse bachein, Thanda sek karein, Doctor ki salah se anti-allergy goli lein, Hoth ya gale mein sujan ya saans mein dikkat ho to turant hospital jaayein",Dermatologist,see_doctor_soon
+Urticaria (hives),"achanak daane aur khujli, skin par sujan, daane aate jaate, itchy welts",,,
+Vitiligo,"safed daag, skin par safed dhabbe, rang udna, vitiligo, leucoderma","Skin doctor ko jaldi dikhayein, Dhoop mein sunscreen lagayein, Ye chhoot ki bimari nahi hai, Khud se koi cream na lagayein",Dermatologist,see_doctor_soon
+Vitiligo,"honth ya haath par safed nishaan, baal safed hona daag par, white patches",,,
+Warts,"massa, skin par khurdura dana, wart","Inhe khurchein ya kaatein nahi, Doctor se jalwa ya hatwa sakte hain, Haath saaf rakhein",Dermatologist,self_care
+Warts,"haath ya pair mein sakht ubhaar, talwe mein dard wala massa, warts",,,
+Sunburn,"dhoop se skin jalna, skin laal aur garam, dhoop se jalan, sunburn","Thande paani se sek karein, Aloe vera gel lagayein, Khoob paani piyein, Dhoop mein sunscreen aur topi lagayein, Chhale bahut hon ya bukhar ho to doctor ko dikhayein",Dermatologist,self_care
+Sunburn,"dhoop ke baad skin chhilna, chhale, jalan, red skin",,,
+Prickly heat (heat rash),"ghamoriyan, garmi mein daane, chubhne wale chhote daane, paseene mein khujli, prickly heat","Thandi aur hawadaar jagah rahein, Dheele cotton ke kapde pehnein, Thande paani se nahayein, Calamine lotion lagayein",Dermatologist,self_care
+Prickly heat (heat rash),"garmi mein gardan aur peeth par laal daane, chubhan, heat rash",,,
+Hair fall,"baal jhadna, baal girna, baal patle hona, hair fall, hair loss","Protein, iron aur Vitamin wala khana khayein, Halke shampoo se baal dhoyein, Garam styling kam karein, Achanak bahut baal girein ya ganjapan ho to doctor ko dikhayein",Dermatologist,see_doctor_soon
+Hair fall,"sir par gol ganja dhabba, kanghi mein bahut baal, ganjapan, alopecia",,,
+Melasma (pigmentation),"chehre par jhaiyan, chehre par bhoore daag, gaal par kaale dhabbe, pigmentation, melasma","Roz sunscreen lagayein, Dhoop se bachein, Bina doctor ke steroid wali fairness cream na lagayein",Dermatologist,self_care
+Melasma (pigmentation),"pregnancy ke baad chehre par daag, maathe par bhoore patch, dark patches on face",,,
+Low back pain,"kamar dard, kamar mein akdan, jhukne mein dard, back pain, lower back pain","Halka chalte rahein, poora aaram na karein, Garam sek karein, Sahi tareeke se baithein aur bhaari cheez jhuk kar na uthayein, Pair mein kamzori ya peshab par kaabu na rahe to turant doctor ko dikhayein",Orthopedic,self_care
+Low back pain,"bhaari uthane ke baad kamar dard, lambe baithne se kamar dard, kamar mein khinchav",,,
+Sciatica,"kamar se pair tak dard, pair mein jhunjhuni, nas dabna, sciatica","Halka chalte rahein, Garam sek karein, Doctor ki batayi exercise karein, Pair sunn ho jaaye ya peshab-potty par kaabu na rahe to turant hospital jaayein",Orthopedic,see_doctor_soon
+Sciatica,"kulhe se pair mein bijli jaisa dard, pair sunn hona, baithne par dard badhna, leg pain",,,
+Frozen shoulder,"kandhe mein dard, haath upar na uthna, kandha jakad jaana, frozen shoulder","Doctor ki batayi kandhe ki exercise roz karein, Garam sek karein, Sugar ke mareez sugar control rakhein",Orthopedic,see_doctor_soon
+Frozen shoulder,"raat ko kandhe mein dard, kandha ghumane mein dikkat, shoulder stiffness, shoulder pain",,,
+Plantar fasciitis (heel pain),"edi mein dard, subah pehla kadam rakhne par dard, talwe mein dard, heel pain","Naram gaddi wale joote pehnein, Subah uthne se pehle pair ki stretching karein, Thandi bottle par talwa ghumayein, Wazan kam karein",Orthopedic,self_care
+Plantar fasciitis (heel pain),"zyada khade rehne se edi dard, edi mein chubhan, plantar fasciitis",,,
+Muscle cramps,"nas chadhna, pair ki pindli mein khinchav, raat ko pair mein ainthan, muscle cramp","Khoob paani aur nimbu-namak paani piyein, Kela aur nariyal paani lein, Sone se pehle pair ki stretching karein, Baar baar ho to doctor ko dikhayein",General Physician,self_care
+Muscle cramps,"vyayam ke baad maans peshi mein ainthan, pair akadna, leg cramps",,,
+Tennis elbow,"kohni ke bahar dard, cheez pakadne mein dard, kalai ghumane mein dard, tennis elbow","Haath ko aaram dein, Barf ka sek karein, Kohni ki patti (strap) pehnein, Doctor ki batayi exercise karein",Orthopedic,self_care
+Tennis elbow,"kohni mein dard, haath kamzor, elbow pain",,,
+Constipation,"kabz, potty na aana, potty sakht, pet saaf na hona, constipation","Roz 8-10 glass paani piyein, Fal, sabzi, salad, isabgol jaisa fiber khayein, Roz chalein, Potty ki ichha ko rokein nahi, Potty mein khoon, wazan ghatna ya 2 hafte se zyada rahe to doctor ko dikhayein",General Physician,self_care
+Constipation,"potty mein zor lagana, pet bhaari, gas, 3 din se potty nahi, hard stools",,,
+Indigestion (dyspepsia),"badhazmi, khana na pachna, pet bhara bhara lagna, khatte dakaar, indigestion","Thoda thoda karke dheere khayein, Teekha, tala aur der raat ka khana kam karein, Khane ke turant baad na letein, Kaala potty, ulti mein khoon ya wazan ghatne par turant doctor ko dikhayein",General Physician,self_care
+Indigestion (dyspepsia),"pet mein jalan, gas, pet phoolna, ji machlana, upar pet mein dard, bloating",,,
+Fatty liver,"fatty liver, liver mein charbi, pet ke dahine upar bhaaripan, thakan","Wazan dheere dheere kam karein, Meetha, maida, tala khana aur sharab band karein, Roz 30 minute chalein, Sugar aur cholesterol check karwayein",Gastroenterologist,see_doctor_soon
+Fatty liver,"motapa aur liver badha hua, ultrasound mein fatty liver, pet mein halka dard",,,
+Gallstones,"pathri pitt ki thaili, pet ke dahine upar tez dard, khane ke baad dard, gallstones","Tala aur zyada charbi wala khana kam karein, Doctor se ultrasound karwayein, Tez dard ke saath bukhar ya aankh peeli ho to turant hospital jaayein",Gastroenterologist,see_doctor_soon
+Gallstones,"dahine kandhe tak dard, ulti, tala khane ke baad dard, gas, gallbladder stone",,,
+Hookworm infection,"khoon ki kami, kamzori, pair mein khujli, pet dard, nange pair chalna, hookworm","Hamesha chappal pehnein, Khule mein shauch na karein, Doctor se keede ki dawa lein, Iron wala khana khayein",General Physician,see_doctor_soon
+Hookworm infection,"thakan, saans phoolna, mitti khane ka mann, pale skin",,,
+Motion sickness,"gaadi mein ulti, bus mein chakkar, safar mein ji machlana, motion sickness","Gaadi mein aage ki seat par baithein aur door dekhein, Safar mein padhein nahi, Khaali pet ya bahut bhara pet safar na karein, Safar se pehle doctor ki salah se ulti ki dawa le sakte hain",General Physician,self_care
+Motion sickness,"car mein ulti jaisa lagna, safar mein sir dard, paseena aur chakkar, travel sickness",,,
+Vitamin B12 deficiency,"haath pair mein jhunjhuni, sunnapan, thakan, kamzori, B12 deficiency","Doodh, dahi, paneer, ande lein, Shakahari log doctor se B12 check karwayein, Doctor ki salah se B12 ki dawa ya injection lein",General Physician,see_doctor_soon
+Vitamin B12 deficiency,"bhoolna, chakkar, jeebh laal aur chikni, saans phoolna, numbness",,,
+Vitamin D deficiency,"haddiyon mein dard, thakan, kamar dard, maans peshi mein dard, vitamin D deficiency","Roz 15-20 minute dhoop lein, Doodh, ande, machli khayein, Doctor ki salah se Vitamin D lein",General Physician,see_doctor_soon
+Vitamin D deficiency,"baar baar beemar hona, baal jhadna, kamzori, body pain",,,
+Low blood pressure (hypotension),"low bp, khade hone par chakkar, aankhon ke aage andhera, behoshi jaisa lagna, low blood pressure","Khoob paani piyein, Achanak khade na hon, Lambe samay bhookhe na rahein, Behoshi ho ya seene mein dard ho to turant doctor ko dikhayein",General Physician,see_doctor_soon
+Low blood pressure (hypotension),"kamzori, chakkar, dhundhla dikhna, thanda paseena, dizziness",,,
+Obesity,"motapa, wazan zyada, pet badha hua, obesity, overweight","Roz 30-45 minute chalein, Meetha, tala, cold drink aur junk food kam karein, Thali mein aadhi sabzi rakhein, Doctor se sugar, BP aur thyroid check karwayein",General Physician,see_doctor_soon
+Obesity,"wazan badhna, seedhi chadhne par saans phoolna, ghutne mein dard, thakan, weight gain",,,
+Insomnia,"neend na aana, raat bhar jaagna, neend tootna, insomnia","Roz ek hi samay par soyein aur uthein, Sone se 1 ghante pehle mobile band karein, Shaam ke baad chai coffee na piyein, Neend ki goli khud se na lein",Psychiatrist,self_care
+Insomnia,"subah jaldi aankh khulna, din mein thakan, chidchidapan, sleeplessness",,,
+Tension headache,"sir mein bhaaripan, maathe par dabav, sir ke charon taraf dard, tension headache","Aaram karein aur paani piyein, Gardan aur kandhe ki halki maalish karein, Screen se break lein, Dard ke liye paracetamol le sakte hain, Achanak bahut tez sir dard ho to turant doctor ko dikhayein",General Physician,self_care
+Tension headache,"tanav se sir dard, gardan mein akdan, kaam ke baad sir dard, headache",,,
+Prostate enlargement (BPH),"baar baar peshab, raat ko baar baar peshab uthna, peshab ki dhaar kamzor, prostate","Raat ko sone se pehle kam paani piyein, Chai coffee aur sharab kam karein, Urologist ko dikhayein, Peshab bilkul ruk jaaye to turant hospital jaayein",Urologist,see_doctor_soon
+Prostate enlargement (BPH),"peshab ruk ruk kar aana, peshab poora na hona, peshab shuru karne mein dikkat, budhape mein peshab ki dikkat",,,
+Tonsillitis,"tonsil, gale mein sujan, nigalne mein dard, bukhar, tonsillitis","Gungune namak paani se gargle karein, Garam paani aur soup piyein, Dard aur bukhar ke liye paracetamol le sakte hain, Munh na khule, laar na nigli jaaye ya saans mein dikkat ho to turant doctor ko dikhayein",ENT,see_doctor_soon
+Tonsillitis,"gale mein safed daag, gala laal, kaan tak dard, munh se badboo, sore throat",,,
+Nosebleed,"naak se khoon, nakseer, garmi mein naak se khoon, nosebleed","Aage jhuk kar baithein aur naak ke naram hisse ko 10 minute dabaye rakhein, Sir peeche na karein, Naak par thanda sek karein, 20 minute mein na ruke ya chot ke baad ho to turant hospital jaayein",ENT,self_care
+Nosebleed,"naak se khoon aana, naak sukhna, naak mein papdi, epistaxis",,,
+Earwax blockage,"kaan band lagna, kaan mein mail, kam sunai dena, kaan mein bhaaripan, earwax","Kaan mein ungli, chabi ya earbud na daalein, Doctor ki salah se wax naram karne ki drops daalein, Dard, mawaad ya achanak sunna band ho to ENT ko dikhayein",ENT,self_care
+Earwax blockage,"kaan mein awaaz, kaan mein khujli, ek kaan se kam sunna, blocked ear",,,
+Allergic rhinitis,"baar baar chheenk, naak se paani, naak mein khujli, aankh se paani, allergic rhinitis","Dhool, dhuen aur parag se bachein, Ghar mein safai rakhein, Bhaap lein, Doctor ki salah se anti-allergy goli lein",ENT,self_care
+Allergic rhinitis,"subah chheenkein, dhool se chheenk, naak band, mausam badalne par zukaam, sneezing",,,
+Snake bite,"saanp ne kaata, saanp ka katna, daant ke nishaan, sujan, snake bite","Turant sarkari hospital jaayein jahan anti-venom ho, Mareez ko shaant aur seedha litayein, Kaate hue hisse ko hilne na dein, Kaatein nahi, choosein nahi, kas kar patti na baandhein, Jhaad-phoonk mein samay na gawayein",General Physician,see_doctor_today
+Snake bite,"saanp katne ke baad palkein girna, nigalne mein dikkat, khoon behna, saans mein dikkat",,,
+Burns,"jal jaana, garam paani se jalna, chhale, jalan, burn","Jale hisse par 20 minute tak saada behta paani daalein, Barf, toothpaste ya ghee na lagayein, Chhale na phodein, Saaf kapde se dhakein, Chehra, haath ya bada hissa jale ya bachcha jale to turant hospital jaayein",General Physician,see_doctor_soon
+Burns,"aag se jalna, skin laal aur dard, tel se jalna, burns",,,
+Dog bite,"kutte ne kaata, kutta katna, ghaav, dog bite","Ghaav ko turant 15 minute sabun aur behte paani se dhoyein, Usi din anti-rabies injection shuru karwayein, Ghaav par mirch, mitti ya tel na lagayein, Saare injection poore karein",General Physician,see_doctor_today
+Dog bite,"billi ne kaata, bandar ne kaata, khaarish wala ghaav, animal bite",,,

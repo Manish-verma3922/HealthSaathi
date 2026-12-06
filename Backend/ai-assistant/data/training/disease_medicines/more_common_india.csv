@@ -1,0 +1,58 @@
+disease,medicine,dose,how_to_take,duration,prescription,caution
+Tooth decay (dental caries),Paracetamol 500 mg,1 tablet har 6 ghante par dard ho to,Khane ke baad,Dentist ko dikhane tak (2-3 din),no,24 ghante mein 4 tablet se zyada nahi. Dard ki goli daant ka ilaaj nahi hai.
+Tooth decay (dental caries),Fluoride toothpaste,Matar ke daane jitna,Subah aur raat sone se pehle 2 minute brush,Roz,no,
+Tooth sensitivity,Sensitive toothpaste (Potassium nitrate),Din mein 2 baar,Naram brush se brush karein; raat ko thoda paste daant par laga kar chhod sakte hain,2-4 hafte,no,
+Gum disease (gingivitis),Chlorhexidine mouthwash 0.2%,,,,yes,Lambe samay tak lene se daant par daag pad sakte hain. Dentist ki salah se hi lein.
+Dental abscess,Antibiotic course,,,,yes,Dentist hi tay karenge. Sujan gale tak jaaye to turant hospital jaayein.
+Wisdom tooth pain,Paracetamol 500 mg,1 tablet har 6 ghante par dard ho to,Khane ke baad,2-3 din,no,Bukhar ya munh na khule to dentist ko dikhayein.
+Dry eye,Lubricant eye drops (Carboxymethylcellulose 0.5%),1-2 boond din mein 3-4 baar,Haath dho kar aankh mein daalein; bottle ki nozzle aankh se na chhuayein,Zaroorat ho tab tak,no,Kholne ke 1 mahine baad bottle phenk dein.
+Stye,Antibiotic eye ointment,,,,yes,Gohani ko phodein nahi. Aankh ke doctor ki salah se hi dawa lein.
+Glaucoma,Aankh ka pressure kam karne ki drops,,,,yes,Roz bina bhoole daalein. Band karne se nazar hamesha ke liye ja sakti hai.
+Menstrual cramps (dysmenorrhea),Mefenamic acid 250/500 mg,,,,yes,"Khaali pet na lein. Ulcer, asthma ya kidney ki bimari ho to na lein."
+Menstrual cramps (dysmenorrhea),Paracetamol 500 mg,1 tablet har 6 ghante par dard ho to,Khane ke baad,Periods ke 1-2 din,no,24 ghante mein 4 tablet se zyada nahi.
+Heavy periods (menorrhagia),Iron + Folic acid tablet,,,,yes,Doctor khoon ki jaanch ke baad tay karenge. Kaala potty hona normal hai.
+Vaginal yeast infection,Clotrimazole vaginal tablet/cream,,,,yes,Pregnancy mein ya baar baar ho to doctor se hi ilaaj lein.
+Bacterial vaginosis,Antibiotic (jaise Metronidazole),,,,yes,Dawa ke dauraan aur 2 din baad tak sharab na piyein.
+Morning sickness (pregnancy nausea),Doxylamine + Pyridoxine,,,,yes,Pregnancy mein koi bhi dawa sirf doctor ki salah se lein.
+Pre-eclampsia,BP ki dawa (pregnancy safe),,,,yes,Sirf hospital ke doctor tay karenge.
+Gestational diabetes,Insulin ya sugar ki dawa,,,,yes,Pregnancy mein sugar ki dawa sirf doctor ki salah se lein.
+Diaper rash,Zinc oxide cream,Har diaper badalte samay patli parat,Saaf aur sukhi skin par lagayein,Theek hone tak,no,"Chhale, mawaad ya bukhar ho to doctor ko dikhayein."
+Teething,Paracetamol syrup (bachchon wala),,,,yes,"Bachchon ki dose wazan se hoti hai, doctor se poochein. Benzocaine gel na lagayein."
+Malnutrition,Multivitamin aur iron syrup,,,,yes,Sabse zaroori achha khana hai. Doctor ya aanganwadi ki salah lein.
+Rickets (Vitamin D deficiency),Vitamin D3 + Calcium,,,,yes,Bachchon mein zyada Vitamin D nuksaan karta hai. Dose doctor tay karenge.
+Worm infestation (children),Albendazole 400 mg,,,,yes,1-2 saal ke bachchon ki dose alag hoti hai. Pregnancy ke pehle 3 mahine mein na lein.
+Hookworm infection,Albendazole 400 mg,,,,yes,Pregnancy ke pehle 3 mahine mein na lein.
+Eczema,Moisturizer (jaise Calamine ya paraffin wala),Din mein 2-3 baar,Nahane ke 3 minute ke andar geeli skin par lagayein,Roz,no,
+Eczema,Steroid cream,,,,yes,Chehre par aur lambe samay tak bina doctor ke na lagayein.
+Urticaria (hives),Cetirizine 10 mg,1 tablet raat ko,Sone se pehle; neend aa sakti hai,3-5 din,no,Gaadi na chalayein. Hoth ya gale mein sujan ho to turant hospital jaayein.
+Allergic rhinitis,Cetirizine 10 mg,1 tablet raat ko,Sone se pehle; neend aa sakti hai,Lakshan rahne tak (5-7 din),no,Gaadi na chalayein. Baar baar ho to doctor ko dikhayein.
+Allergic rhinitis,Saline nasal spray,Har naak mein 2 spray din mein 2-3 baar,Sir seedha rakh kar spray karein,Zaroorat tak,no,
+Sunburn,Aloe vera gel ya Calamine lotion,Din mein 3-4 baar,Thandi skin par halke haath se lagayein,2-3 din,no,Chhale na phodein.
+Prickly heat (heat rash),Calamine lotion,Din mein 2-3 baar,Nahane ke baad lagayein,Theek hone tak,no,
+Prickly heat (heat rash),Prickly heat powder,Din mein 1-2 baar,Sukhi skin par halka sa,Garmi mein,no,Bachchon ke chehre ke paas powder na udayein.
+Vitiligo,Skin doctor ki cream ya tablet,,,,yes,Fairness ya steroid cream khud se na lagayein.
+Melasma (pigmentation),Sunscreen SPF 30+,Har 3 ghante par,Dhoop mein jaane se 15 minute pehle chehre par,Roz,no,Steroid wali fairness cream se skin kharab hoti hai.
+Low back pain,Paracetamol 500 mg,1 tablet har 6 ghante par dard ho to,Khane ke baad,3-5 din,no,Pair mein kamzori ya sunnapan ho to doctor ko dikhayein.
+Low back pain,Diclofenac gel,Din mein 3 baar,Dard wali jagah par halke haath se malein,5-7 din,no,Kati ya chhili skin par na lagayein.
+Sciatica,Nas ke dard ki dawa (jaise Pregabalin),,,,yes,Neend aur chakkar aa sakte hain. Sirf doctor ki salah se lein.
+Plantar fasciitis (heel pain),Paracetamol 500 mg,1 tablet har 6 ghante par dard ho to,Khane ke baad,3-5 din,no,
+Muscle cramps,ORS ya nimbu-namak-cheeni paani,1-2 glass,Thoda thoda piyein,Ainthan ke din,no,Baar baar cramps ho to doctor se calcium aur magnesium check karwayein.
+Constipation,Isabgol (Psyllium husk),1-2 chammach raat ko,"1 glass paani ya doodh mein ghol kar turant piyein, upar se 1 glass paani aur",1-2 hafte,no,"Khoob paani piyein, warna kabz badh sakti hai."
+Constipation,Lactulose syrup,15-30 ml raat ko,Sone se pehle,Kuch din,no,Lambe samay tak bina doctor ke laxative na lein.
+Indigestion (dyspepsia),Antacid gel (jaise Digene/Gelusil),2 chammach khane ke 1 ghante baad,Hilaa kar piyein,2-3 din,no,Kidney ke mareez doctor se poochein. 2 hafte se zyada zaroorat pade to doctor ko dikhayein.
+Gallstones,Pathri ka ilaaj (operation ya dawa),,,,yes,Tez dard ke saath bukhar ya peeliya ho to turant hospital jaayein.
+Fatty liver,Liver ki dawa,,,,yes,Sabse zaroori wazan kam karna aur sharab band karna hai.
+Motion sickness,Ulti ki dawa (jaise Promethazine/Dimenhydrinate),,,,yes,"Neend aati hai, gaadi chalane wale na lein."
+Vitamin B12 deficiency,Vitamin B12 (Methylcobalamin),,,,yes,Doctor jaanch ke baad dose tay karenge.
+Vitamin D deficiency,"Vitamin D3 60,000 IU",,,,yes,Zyada lene se nuksaan hota hai. Sirf doctor ki salah se lein.
+Insomnia,Neend ki goli,,,,yes,Neend ki goli ki aadat lag sakti hai. Khud se kabhi shuru na karein.
+Tension headache,Paracetamol 500 mg,1 tablet har 6 ghante par dard ho to,Khane ke baad,1-2 din,no,"Hafte mein 2-3 din se zyada dard ki goli na lein, warna sir dard badh sakta hai."
+Prostate enlargement (BPH),Prostate ki dawa (jaise Tamsulosin),,,,yes,Khade hone par chakkar aa sakta hai. Urologist ki salah se hi lein.
+Tonsillitis,Paracetamol 500 mg,1 tablet har 6 ghante par bukhar ya dard ho to,Khane ke baad,3 din,no,24 ghante mein 4 tablet se zyada nahi.
+Tonsillitis,Antibiotic course,,,,yes,Sirf doctor tay karenge. Shuru ho to poora course khatam karein.
+Earwax blockage,Wax softening ear drops,,,,yes,Kaan mein chhed (perforation) ya mawaad ho to drops na daalein.
+Burns,Silver sulfadiazine cream,,,,yes,Chhote jale par bhi pehle 20 minute thanda behta paani daalein.
+Dog bite,Anti-rabies vaccine,,,,yes,Usi din shuru karein aur saare dose poore karein. Gehre ghaav mein immunoglobulin bhi lagta hai.
+Dog bite,Tetanus injection (TT/Td),,,,yes,Pichhle 5 saal mein na laga ho to lagwayein.
+Snake bite,Anti-snake venom (ASV),,,,yes,Sirf hospital mein milta hai. Jaldi pahunchna hi sabse zaroori hai.
+Febrile seizure,Paracetamol syrup (bachchon wala),,,,yes,Bukhar ki dawa se daura nahi rukta. Daure ke baad doctor ko zaroor dikhayein.
