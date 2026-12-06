@@ -1,0 +1,39 @@
+disease,medicine,dose,how_to_take,duration,prescription,caution
+Diabetic retinopathy,Aankh ka laser ya injection,,,,yes,Sirf aankh ke doctor tay karenge. Sugar control sabse zaroori hai.
+Pterygium,Lubricant eye drops (Carboxymethylcellulose 0.5%),1-2 boond din mein 3-4 baar,Haath dho kar aankh mein daalein,Zaroorat tak,no,Laali badhe ya nazar par asar ho to doctor ko dikhayein.
+Uveitis,Steroid eye drops,,,,yes,Khud se kabhi na daalein. Galat istemaal se kala motia ho sakta hai.
+Oral thrush,Clotrimazole mouth paint ya antifungal,,,,yes,Doctor ki salah se. Baar baar ho to sugar aur HIV ki jaanch karwayein.
+Bad breath (halitosis),Chlorhexidine mouthwash,,,,yes,Lambe samay tak bina dentist ke na lein.
+TMJ disorder (jaw joint pain),Paracetamol 500 mg,1 tablet har 6 ghante par dard ho to,Khane ke baad,2-3 din,no,24 ghante mein 4 tablet se zyada nahi.
+Prediabetes,Metformin,,,,yes,Sirf doctor ki salah se. Sabse asardaar ilaaj wazan kam karna aur roz chalna hai.
+Folate deficiency anemia,Folic acid 5 mg,,,,yes,"B12 ki kami bhi ho sakti hai, isliye jaanch ke baad hi lein."
+Ovarian cyst,Hormone goli ya dard ki dawa,,,,yes,Gynecologist ultrasound ke baad tay karenge.
+Threatened miscarriage,Progesterone,,,,yes,Sirf gynecologist ki salah se.
+Hyperemesis gravidarum,Ulti ki dawa aur drip,,,,yes,Pregnancy mein koi dawa khud se na lein.
+Pelvic inflammatory disease,Antibiotic course,,,,yes,Poora course lein aur saathi ka bhi ilaaj karwayein.
+Balanitis,Clotrimazole 1% cream,Patli parat din mein 2 baar,Saaf aur sukhi jagah par lagayein,1-2 hafte,no,Theek na ho to sugar check karwayein aur doctor ko dikhayein.
+Epididymitis,Antibiotic course,,,,yes,"Achanak bahut tez dard ho to ye torsion ho sakta hai, turant hospital jaayein."
+Premature ejaculation,Doctor ki di hui dawa,,,,yes,Vigyapan wali 'taakat ki dawa' mein steroid ya chhupi dawa ho sakti hai.
+Cradle cap,Baby oil ya nariyal tel,Nahane se 15 minute pehle,Sir par laga kar naram brush se papdi dheere hatayein,Theek hone tak,no,Papdi ko nakhun se na khurchein.
+Growing pains,Paracetamol syrup (bachchon wala),,,,yes,"Bachchon ki dose wazan se hoti hai, doctor se poochein."
+Schizophrenia,Antipsychotic dawa,,,,yes,"Roz lein aur khud se band na karein, warna bimari wapas aati hai."
+Social anxiety,Anxiety ki dawa,,,,yes,Sirf psychiatrist ki salah se. Neend ki goli khud se na lein.
+Opioid addiction,Buprenorphine/Methadone (OST),,,,yes,Sirf sarkari OST kendra ya doctor ki nigrani mein.
+Muscle strain,Diclofenac gel,Din mein 3 baar,Dard wali jagah par halke haath se malein,5-7 din,no,Kati ya chhili skin par na lagayein.
+Muscle strain,Paracetamol 500 mg,1 tablet har 6 ghante par dard ho to,Khane ke baad,3 din,no,
+De Quervain's tenosynovitis,Diclofenac gel,Din mein 3 baar,Kalai par halke haath se malein,5-7 din,no,
+Costochondritis (chest wall pain),Paracetamol 500 mg,1 tablet har 6 ghante par dard ho to,Khane ke baad,3 din,no,Pehle doctor se dil ki jaanch karwa lein.
+H. pylori infection,Antibiotic + PPI kit (2 hafte),,,,yes,"Poora 14 din ka course lein, beech mein na chhodein."
+Amoebic liver abscess,Metronidazole,,,,yes,Dawa ke dauraan sharab na piyein.
+Food allergy,Cetirizine 10 mg,1 tablet,Halki khujli ya pitti mein ek baar,1-2 din,no,"Hoth, gale mein sujan ya saans ki dikkat mein goli ka intezaar na karein, turant hospital jaayein."
+Neurocysticercosis,Albendazole aur mirgi ki dawa,,,,yes,Sirf neurologist ki salah se.
+Essential tremor,Propranolol,,,,yes,Asthma ho to na lein. Doctor ki salah se hi.
+Pityriasis versicolor,Ketoconazole 2% shampoo,Roz 5 din,"Geeli skin par laga kar 5-10 minute rakhein, phir dho dein","5 din, phir mahine mein 1-2 baar",no,Daag ka rang theek hone mein kuch mahine lagte hain.
+Pityriasis rosea,Calamine lotion,Din mein 2-3 baar,Khujli wali jagah par,Zaroorat tak,no,
+Contact dermatitis,Calamine lotion,Din mein 2-3 baar,Saaf skin par,Theek hone tak,no,Zyada ho to doctor steroid cream de sakte hain.
+Folliculitis,Antiseptic wash (jaise Chlorhexidine/Povidone),Din mein 1-2 baar,Daanon ko halke haath se dhoyein,5-7 din,no,Faile ya bukhar ho to doctor ko dikhayein.
+Rosacea,Rosacea ki cream (jaise Metronidazole gel),,,,yes,Steroid cream se rosacea badhta hai.
+Bed sores,Ghaav ki dressing,,,,yes,Nurse ya doctor ki salah se dressing badlein.
+Insect bite reaction,Calamine lotion,Din mein 2-3 baar,Kaatne ki jagah par,2-3 din,no,
+Insect bite reaction,Cetirizine 10 mg,1 tablet raat ko,Sone se pehle; neend aa sakti hai,2-3 din,no,Gaadi na chalayein.
+Paracetamol overdose,N-acetylcysteine (hospital mein),,,,yes,Sirf hospital mein. Lakshan na hon tab bhi turant jaayein.
