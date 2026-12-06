@@ -23,6 +23,9 @@ const MODEL_KEY = "main";
 const TRIAGE_LEVELS = ["self_care", "see_doctor_soon", "see_doctor_today"];
 // Who the knowledge came from; a higher number wins when the same disease appears twice.
 const SOURCE_RANK = { dataset: 1, doctors: 2, yours: 3 };
+// How many of a disease's symptoms (most common first) a patient's words are matched against.
+// Diseases with many example rows need room, or their less common symptoms are never recognised.
+const MAX_SYMPTOMS_PER_DISEASE = 80;
 
 const splitList = (value) => String(value ?? "").split(/[,;|\n]/).map((item) => item.trim()).filter(Boolean);
 // Advice may contain commas ("Dhool, dhuan aur parag se bachein"); separate pieces of advice with "|"
@@ -164,7 +167,7 @@ export const buildModel = ({ datasetDiseases = [], doctorInsights = [], files, c
   }
 
   for (const [key, entry] of Object.entries(info)) {
-    entry.symptoms = Object.entries(weights[key]).sort((a, b) => b[1] - a[1]).map(([symptom]) => symptom).slice(0, 25);
+    entry.symptoms = Object.entries(weights[key]).sort((a, b) => b[1] - a[1]).map(([symptom]) => symptom).slice(0, MAX_SYMPTOMS_PER_DISEASE);
   }
 
   const warnings = [];
