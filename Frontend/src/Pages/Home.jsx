@@ -15,6 +15,7 @@ import Faq from "../components/home/Faq";
 import PartnerCta from "../components/home/PartnerCta";
 import HomeContact from "../components/home/HomeContact";
 import Reveal from "../components/home/Reveal";
+import AppDownloadSection from "../components/app/AppDownloadSection";
 import Navbar from "../components/Navbar";
 
 const Home = () => (
@@ -34,6 +35,7 @@ const Home = () => (
       <OffersSection />
       <Reveal><StationHandoverBanner /></Reveal>
       <PatientStories />
+      <AppDownloadSection />
       <Faq />
       <HomeContact />
       <PartnerCta />

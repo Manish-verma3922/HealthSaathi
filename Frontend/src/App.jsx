@@ -37,6 +37,7 @@ const AmbulancePartner = lazy(() => import("./Pages/AmbulancePartner.jsx"));
 const Cart = lazy(() => import("./Pages/Cart.jsx"));
 const AIAssistant = lazy(() => import("./Pages/AIAssistant.jsx"));
 const About = lazy(() => import("./Pages/About.jsx"));
+const GetApp = lazy(() => import("./Pages/GetApp.jsx"));
 const Profile = lazy(() => import("./Pages/Profile.jsx"));
 const MyOrders = lazy(() => import("./Pages/MyOrders.jsx"));
 const MyAppointments = lazy(() => import("./Pages/MyAppointments.jsx"));
@@ -128,6 +129,7 @@ const App = () => (
               <Route path="/notifications" element={<Notifications />} />
               <Route path="/ai-assistant" element={<AIAssistant />} />
               <Route path="/about" element={<About />} />
+              <Route path="/app" element={<GetApp />} />
                 <Route path="/privacy" element={<Privacy />} />
                 <Route path="/terms" element={<Terms />} />
               <Route path="/profile" element={<Profile />} />

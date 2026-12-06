@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../../context/useAuth";
+import { AndroidLogo } from "../app/DownloadAppButton";
 
 const linkClass = "inline-block transition duration-300 hover:translate-x-1 hover:text-cyan-300";
 
@@ -80,6 +81,16 @@ const SiteFooter = () => {
           <MapPin size={15} className="mt-0.5 shrink-0" />
           Pilot area previews: Gorakhpur and Lucknow
         </p>
+        <Link
+          to="/app"
+          className="mt-5 inline-flex items-center gap-3 rounded-xl bg-white/10 px-4 py-2.5 text-white ring-1 ring-white/15 transition hover:-translate-y-0.5 hover:bg-white/15"
+        >
+          <span className="text-emerald-400"><AndroidLogo size={20} /></span>
+          <span className="leading-tight">
+            <span className="block text-[10px] uppercase tracking-wider text-slate-400">Free app</span>
+            <span className="block text-sm font-semibold">Get it for Android</span>
+          </span>
+        </Link>
       </div>
 
       <div>
