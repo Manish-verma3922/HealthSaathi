@@ -1,0 +1,33 @@
+disease,medicine,dose,how_to_take,duration,prescription,caution
+Chronic suppurative otitis media,Kaan ki antibiotic drops,,,,yes,Parde mein chhed ho to har drop safe nahi. ENT ki salah se hi.
+Otomycosis (fungal ear infection),Antifungal ear drops (Clotrimazole),,,,yes,"ENT pehle kaan saaf karenge, phir drops."
+Keratoconus,Corneal cross-linking / special lens,,,,yes,Aankh ke doctor tay karenge.
+Amblyopia (lazy eye),Eye patch aur chashma,,,,yes,Doctor ke batayein ghante tak roz patch lagayein.
+Optic neuritis,Steroid (hospital mein),,,,yes,Sirf doctor ki salah se.
+Vernal keratoconjunctivitis (spring catarrh),Anti-allergy eye drops (Olopatadine),,,,yes,Steroid drops lambe samay khud se lene par kala motia ho sakta hai.
+Gum recession,Sensitive toothpaste (Potassium nitrate),Din mein 2 baar,Naram brush se,Roz,no,
+Burning mouth syndrome,Doctor ki di hui dawa,,,,yes,"Pehle B12, iron aur sugar ki jaanch."
+Hemifacial spasm,Botulinum toxin injection,,,,yes,Neurologist hi lagate hain.
+Von Willebrand disease,Tranexamic acid,,,,yes,Sirf hematologist ki salah se.
+Sjogren's syndrome,Lubricant eye drops (Carboxymethylcellulose 0.5%),1-2 boond din mein 4 baar,Haath dho kar,Roz,no,
+Polymyalgia rheumatica,Steroid (Prednisolone),,,,yes,"Achanak band na karein, doctor dheere dheere kam karenge."
+Reactive arthritis,Dard aur sujan ki dawa,,,,yes,Khaali pet na lein.
+Antiphospholipid syndrome,Aspirin + Heparin (pregnancy mein),,,,yes,Sirf doctor ki nigrani mein.
+Alopecia areata,Steroid injection ya cream,,,,yes,Skin doctor ki salah se.
+Angioedema,Hospital ilaaj,,,,yes,BP ki ACE-inhibitor dawa se hua ho to doctor dawa badlenge.
+Ichthyosis,Urea 10% cream,Din mein 2 baar,Nahane ke baad geeli skin par,Roz,no,
+Lichen sclerosus,Steroid ointment,,,,yes,Doctor ki batayi matra aur din tak hi.
+Fibrocystic breast changes,Paracetamol 500 mg,1 tablet har 6 ghante par dard ya bukhar ho to,Khane ke baad,Periods se pehle 2-3 din,no,
+Interstitial cystitis,Bladder ki dawa,,,,yes,Urologist tay karenge.
+Drug-induced liver injury,Shak wali dawa band (doctor ki salah se),,,,yes,"TB ki dawa khud se band na karein, doctor ko turant batayein."
+Wilson's disease,Copper kam karne ki dawa,,,,yes,"Zindagi bhar chalti hai, band na karein."
+Antibiotic-associated diarrhea,ORS (WHO formula),Har dast ke baad 1 glass,1 packet 1 litre paani mein,Dast band hone tak,no,Dast rokne ki dawa khud se na lein.
+Antibiotic-associated diarrhea,Probiotic (dahi ya capsule),Roz,Antibiotic se 2 ghante ke gap par,Antibiotic ke saath aur 1 hafte baad,no,
+Henoch-Schonlein purpura,Paracetamol 500 mg,1 tablet har 6 ghante par dard ya bukhar ho to,Khane ke baad,Dard rahe tak,no,Bachchon ko ibuprofen kidney ki jaanch ke bina na dein.
+Health anxiety,Counselling (CBT),,,,yes,Zaroorat ho to psychiatrist dawa denge.
+Postpartum psychosis,Hospital ilaaj,,,,yes,Turant ilaaj zaroori.
+Heat cramps,ORS (WHO formula),1-2 glass,Thoda thoda piyein,Ainthan theek hone tak,no,
+Zinc deficiency,Zinc sulfate,,,,yes,Bachchon ke dast mein 14 din zinc doctor ki salah se.
+Hypocalcemia (low calcium),Calcium + Vitamin D3,,,,yes,Dose doctor jaanch ke baad tay karenge.
+Underweight (adult),"Koi dawa nahi, poshan pehle",,,,yes,Wazan badhane wale powder mein steroid ho sakta hai.
+Arsenic poisoning (groundwater),Saaf paani aur ilaaj,,,,yes,Paani badalna sabse zaroori.

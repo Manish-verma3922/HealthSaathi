@@ -1,0 +1,43 @@
+disease,medicine,dose,how_to_take,duration,prescription,caution
+Corneal ulcer,Antibiotic/antifungal eye drops,,,,yes,Steroid drops se ulcer bigad sakta hai. Sirf aankh ke doctor ki salah se.
+Allergic conjunctivitis,Olopatadine eye drops,,,,yes,Steroid wali drops khud se na daalein.
+Blepharitis,Lubricant eye drops (Carboxymethylcellulose 0.5%),1-2 boond din mein 3-4 baar,Palkein saaf karne ke baad,Zaroorat tak,no,
+Ear drum perforation,Kaan ki antibiotic drops,,,,yes,Parde mein chhed ho to har drop safe nahi hoti. ENT ki salah se hi.
+Dry socket,Dressing aur dard ki dawa,,,,yes,Dentist hi dressing lagayenge.
+Knocked-out tooth,Doodh (daant rakhne ke liye),,Daant ko doodh ya thook mein rakh kar dentist ke paas le jaayein,1 ghante ke andar,no,Daant ko jad se na pakdein aur sukha na hone dein.
+Type 1 diabetes,Insulin,,,,yes,"Insulin kabhi band na karein, bimari mein bhi. Sugar ghatne ke lakshan pehchanein."
+Hyperprolactinemia,Cabergoline,,,,yes,Sirf doctor ki salah se.
+Hirsutism,Hormone goli,,,,yes,PCOS ki jaanch ke baad doctor tay karenge.
+Adrenal insufficiency,Hydrocortisone,,,,yes,Achanak band karna jaanleva ho sakta hai.
+Hypokalemia (low potassium),Potassium syrup,,,,yes,Kidney ki bimari mein khud se na lein.
+Beriberi (Vitamin B1 deficiency),Thiamine (Vitamin B1),,,,yes,Doctor dose tay karenge.
+Scurvy (Vitamin C deficiency),Vitamin C 500 mg,1 tablet roz,Khane ke baad,2-4 hafte,no,Kidney stone ka itihaas ho to doctor se poochein.
+G6PD deficiency,Bachne wali dawaon ki list,,,,yes,"Primaquine, dapsone, kuch sulfa dawa aur naphthalene se bachein. Har doctor ko batayein."
+Urinary retention,Catheter (hospital mein),,,,yes,Peshab rukne par ghar par intezaar na karein.
+Prostatitis,Antibiotic course,,,,yes,Course lamba (4-6 hafte) ho sakta hai.
+Overactive bladder,Bladder ki dawa,,,,yes,Bujurgon mein bhoolna ya kabz kar sakti hai. Doctor ki salah se.
+Transient ischemic attack (mini stroke),Khoon patla karne ki dawa,,,,yes,Jaanch ke baad doctor shuru karenge. Khud se aspirin na lein.
+Medication overuse headache,Sir dard rokne ki dawa,,,,yes,Pehle roz ki dard ki goli doctor ki salah se kam karni hogi.
+Ulcerative colitis,Mesalamine,,,,yes,Theek hone par bhi khud se band na karein.
+Hiatus hernia,Antacid gel (jaise Digene/Gelusil),2 chammach khane ke 1 ghante baad,Hilaa kar piyein,2-3 din,no,Zyada din zaroorat pade to doctor ko dikhayein.
+Gas and bloating,Simethicone chewable,1-2 tablet khane ke baad,Chaba kar,2-3 din,no,Wazan ghate ya potty mein khoon ho to doctor ko dikhayein.
+Gas and bloating,Ajwain aur saunf,Aadha chammach,Khane ke baad chabayein ya paani mein ubaal kar piyein,Zaroorat tak,no,
+Anal abscess,Mawaad nikalna (chhota operation),,,,yes,Sirf antibiotic se theek nahi hota.
+Pruritus ani (anal itching),Zinc oxide cream,Din mein 2 baar,Dhone aur sukhane ke baad patli parat,1 hafte,no,Steroid cream lambe samay na lagayein.
+Anemia in pregnancy,Iron + Folic acid (IFA) tablet,,,,yes,Sarkari aspataal ya aanganwadi se muft milti hai. Chai ke saath na lein. Kaala potty normal hai.
+Breast engorgement,Paracetamol 500 mg,1 tablet har 6 ghante par dard ho to,Khane ke baad,1-2 din,no,Doodh pilana band na karein.
+Cracked nipples,Lanolin nipple cream,Har feed ke baad,"Patli parat, pilane se pehle dhone ki zaroorat nahi",Theek hone tak,no,
+Infant reflux (spitting up),Koi dawa nahi chahiye zyadatar,,,,yes,Bachchon ko ulti ki dawa khud se na dein.
+Kawasaki disease,IVIG aur aspirin (hospital mein),,,,yes,Sirf hospital mein doctor ki nigrani mein.
+Tinea capitis (scalp ringworm),Antifungal goli (jaise Griseofulvin),,,,yes,Sirf cream se theek nahi hota. Doctor dose tay karenge.
+Torticollis (stiff neck),Diclofenac gel,Din mein 3 baar,Gardan par halke haath se malein,3-5 din,no,
+Torticollis (stiff neck),Paracetamol 500 mg,1 tablet har 6 ghante par dard ho to,Khane ke baad,2-3 din,no,
+Coccydynia (tailbone pain),Paracetamol 500 mg,1 tablet har 6 ghante par dard ho to,Khane ke baad,3-5 din,no,
+Achilles tendinitis,Diclofenac gel,Din mein 3 baar,Edi ke upar halke haath se,5-7 din,no,
+Paronychia,Mupirocin 2% ointment,Din mein 2-3 baar,Bhigone aur sukhane ke baad,5-7 din,no,Mawaad ho to doctor se nikalwayein.
+Polymorphic light eruption (sun allergy),Sunscreen SPF 30+,Har 3 ghante par,Dhoop se 15 minute pehle,Garmi mein roz,no,
+Keratosis pilaris,Urea ya lactic acid cream,Din mein 1-2 baar,Nahane ke baad,Roz,no,
+Male pattern baldness,Minoxidil 5% solution,,,,yes,Doctor ki salah se. Band karne par baal phir jhad sakte hain.
+Burnout (work stress),Koi dawa zaroori nahi,,,,yes,Udaasi ya neend ki dikkat lambi ho to doctor dawa tay karenge.
+Hangover,ORS (WHO formula),1-2 glass,Thoda thoda piyein,Ek din,no,Sharab ke saath ya turant baad paracetamol na lein.
+Long COVID,Koi khaas dawa nahi,,,,yes,Lakshan ke hisaab se doctor ilaaj karenge.

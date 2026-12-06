@@ -1,0 +1,40 @@
+disease,medicine,dose,how_to_take,duration,prescription,caution
+Lymph node TB,Anti-TB dawa (DOTS/Nikshay),,,,yes,"Sarkari kendra mein muft. Poora course lein, beech mein chhodne se dawa-rodhi TB hoti hai."
+Spinal TB,Anti-TB dawa (DOTS/Nikshay),,,,yes,"Sarkari kendra mein muft. Poora course lein, beech mein chhodne se dawa-rodhi TB hoti hai."
+Abdominal TB,Anti-TB dawa (DOTS/Nikshay),,,,yes,"Sarkari kendra mein muft. Poora course lein, beech mein chhodne se dawa-rodhi TB hoti hai."
+Melioidosis,Antibiotic (hospital mein),,,,yes,"Lamba course chalta hai, beech mein na chhodein."
+Brucellosis,Antibiotic combination,,,,yes,6 hafte tak course chal sakta hai.
+Mpox,Paracetamol 500 mg,1 tablet har 6 ghante par dard ya bukhar ho to,Khane ke baad,Bukhar rahe tak,no,Chhale na phodein. Aankh mein chhale hon to turant doctor ko dikhayein.
+Trichomoniasis,Metronidazole,,,,yes,Dawa ke dauraan aur 2 din baad tak sharab na piyein. Saathi ka bhi ilaaj karwayein.
+Tapeworm infection,Praziquantel/Albendazole,,,,yes,Doctor ki salah se hi.
+Rheumatic fever,Penicillin aur aspirin,,,,yes,Doctor ki nigrani mein. Har 3-4 hafte injection saalon tak chalta hai.
+Post-streptococcal glomerulonephritis,BP aur peshab badhane ki dawa,,,,yes,Namak aur paani doctor ke kahe anusar.
+Peritonsillar abscess (quinsy),Mawaad nikalna aur antibiotic,,,,yes,ENT hospital mein karte hain.
+Roseola,Paracetamol syrup (bachchon wala),,,,yes,"Bachchon ki dose wazan se hoti hai, doctor se poochein."
+Ectopic heartbeats,Koi dawa zaroori nahi aksar,,,,yes,Lagataar tez dhadkan ho to doctor dawa tay karenge.
+Raynaud's phenomenon,Nifedipine,,,,yes,Doctor ki salah se. Chakkar aa sakta hai.
+Post-viral cough,Shahad,1 chammach,Gungune paani mein ya seedha raat ko,1-2 hafte,no,1 saal se chhote bachche ko shahad na dein.
+Post-viral cough,Bhaap (steam),5-10 minute din mein 2 baar,Garam paani se savdhani se,1 hafte,no,Bachchon ke paas garam paani se jalne ka khatra.
+Diabetes insipidus,Desmopressin,,,,yes,Sirf endocrinologist ki salah se.
+Low testosterone,Testosterone therapy,,,,yes,Gym ya bina doctor ke kabhi na lein. Bachcha hone ki kshamta kam kar sakti hai.
+Osteomalacia,Vitamin D3 + Calcium,,,,yes,Dose doctor jaanch ke baad tay karenge.
+Vestibular neuritis,Chakkar ki dawa (jaise Prochlorperazine/Betahistine),,,,yes,Kuch hi din lein. Lambe samay lene se theek hone mein der hoti hai.
+Post-herpetic neuralgia,Nas ke dard ki dawa (Pregabalin/Amitriptyline),,,,yes,Neend aur chakkar aa sakte hain.
+Delirium,Kaaran ka ilaaj,,,,yes,Bujurg ko neend ki goli khud se na dein.
+Rhinitis medicamentosa (nasal spray overuse),Saline nasal spray,Har naak mein 2 spray din mein 3-4 baar,Sir seedha rakh kar,2-4 hafte,no,Doctor steroid spray bhi de sakte hain.
+Salivary gland stone,Khatti goli ya nimbu,Din mein kai baar,Chusein taaki laar badhe,Kuch din,no,
+Ear barotrauma,Saline nasal spray,Har naak mein 2 spray,Flight utarne se 30 minute pehle,Zaroorat par,no,
+Meniscus tear,Paracetamol 500 mg,1 tablet har 6 ghante par dard ho to,Khane ke baad,3-5 din,no,
+Patellofemoral pain (runner's knee),Diclofenac gel,Din mein 3 baar,Ghutne par halke haath se,5-7 din,no,
+Shin splints,Diclofenac gel,Din mein 3 baar,Pindli par halke haath se,5-7 din,no,
+Intertrigo,Clotrimazole 1% cream/powder,Din mein 2 baar,Saaf sukhi tahon mein,2 hafte,no,Steroid wali cream na lagayein.
+Pompholyx (hand eczema),Moisturizer,Din mein kai baar,Haath dhone ke baad,Roz,no,Doctor steroid cream de sakte hain.
+Hidradenitis suppurativa,Antibiotic ya doosri dawa,,,,yes,Skin doctor tay karenge.
+Stevens-Johnson syndrome,Hospital ilaaj,,,,yes,Jis dawa se hua uska naam hamesha yaad rakhein.
+Topical steroid damage,Halka moisturizer aur sunscreen,Din mein 2 baar,,Roz,no,Koi bhi nayi cream skin doctor ki salah se.
+Dark circles,Sunscreen SPF 30+,Roz subah,Aankh ke aas paas dhyaan se,Roz,no,
+Acne scars and marks,Sunscreen SPF 30+,Har 3 ghante par,Dhoop mein jaane se pehle,Roz,no,Daag halke karne ki cream skin doctor ki salah se.
+Dry skin itching in elderly,Moisturizer (jaise paraffin/liquid paraffin),Din mein 2 baar,Nahane ke 3 minute ke andar,Roz,no,
+Kerosene ingestion,Hospital ilaaj,,,,yes,"Ulti na karwayein, phephdon mein jaane ka khatra."
+Rat poison ingestion,Hospital ilaaj,,,,yes,Pehle din theek lage tab bhi liver kharab ho sakta hai.
+Puncture wound,Tetanus injection (Td),,,,yes,Pichhle 5 saal mein na laga ho to lagwayein.
