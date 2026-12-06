@@ -83,3 +83,10 @@ jest.mock("expo-speech-recognition", () => ({
   },
   useSpeechRecognitionEvent: jest.fn(),
 }));
+
+// Reading answers aloud: the native speech module is "installed" and every call is recorded.
+jest.mock("expo-speech", () => ({ speak: jest.fn(), stop: jest.fn() }));
+jest.mock("expo", () => ({
+  ...jest.requireActual("expo"),
+  requireOptionalNativeModule: jest.fn((name) => (name === "ExpoSpeech" ? {} : jest.requireActual("expo").requireOptionalNativeModule(name))),
+}));

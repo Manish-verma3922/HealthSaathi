@@ -1,8 +1,9 @@
 import { useEffect, useRef } from "react";
 import { ArrowUp, Loader2 } from "lucide-react";
+import VoiceSearchButton from "../../components/VoiceSearchButton";
 
-// The message box: grows with the text, Enter sends, Shift+Enter adds a line.
-const Composer = ({ value, onChange, onSend, busy, autoFocus }) => {
+// The message box: grows with the text, Enter sends, Shift+Enter adds a line. The mic asks by voice.
+const Composer = ({ value, onChange, onSend, onVoice, onVoiceStart, busy, autoFocus }) => {
   const ref = useRef(null);
 
   useEffect(() => {
@@ -15,7 +16,7 @@ const Composer = ({ value, onChange, onSend, busy, autoFocus }) => {
   return (
     <form
       onSubmit={(event) => { event.preventDefault(); onSend(); }}
-      className="flex items-end gap-2 rounded-3xl border border-slate-200 bg-slate-50 p-2 pl-5 transition focus-within:border-indigo-300 focus-within:bg-white focus-within:ring-4 focus-within:ring-indigo-50"
+      className="ai-composer flex items-end gap-2 rounded-3xl border border-slate-200 bg-slate-50 p-2 pl-5 transition focus-within:border-indigo-300 focus-within:bg-white focus-within:ring-4 focus-within:ring-indigo-50"
     >
       <textarea
         ref={ref}
@@ -32,8 +33,17 @@ const Composer = ({ value, onChange, onSend, busy, autoFocus }) => {
         }}
         placeholder="Apni takleef likhiye — kab se, kitni, aur kya kya ho raha hai…"
         aria-label="Your message"
-        className="max-h-[200px] min-h-[40px] flex-1 resize-none bg-transparent py-2 text-[15px] leading-6 text-slate-900 outline-none placeholder:text-slate-400"
+        className="bare-field max-h-[200px] min-h-[40px] min-w-0 flex-1 resize-none bg-transparent py-2 text-[15px] leading-6 text-slate-900 outline-none placeholder:text-slate-400"
       />
+      {onVoice && (
+        <VoiceSearchButton
+          onResult={onVoice}
+          onStart={onVoiceStart}
+          label="Ask by voice"
+          title="Bol kar poochein (Hindi ya English)"
+          tipClassName="bottom-12"
+        />
+      )}
       <button
         type="submit"
         disabled={busy || !value.trim()}

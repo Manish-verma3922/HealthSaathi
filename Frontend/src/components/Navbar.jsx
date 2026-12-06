@@ -386,26 +386,31 @@ const Navbar = () => {
                 aria-expanded={isProfileOpen}
                 aria-label="Account menu"
                 onClick={() => setIsProfileOpen(!isProfileOpen)}
-                className="flex items-center gap-3 rounded-xl px-2 py-1.5 transition-all duration-200 hover:bg-slate-50"
+                className={`group flex items-center gap-2 rounded-full border bg-white py-1 pl-1 pr-2 shadow-sm transition-all duration-200 hover:border-indigo-200 hover:shadow-md 2xl:pr-3 ${
+                  isProfileOpen ? "account-chip-open border-indigo-300 ring-4 ring-indigo-50" : "border-slate-200"
+                }`}
               >
-                <img
-                  src={avatarUrl}
-                  alt={displayName}
-                  className="h-10 w-10 rounded-full border-2 border-slate-200 object-cover"
-                />
+                <span className="relative shrink-0">
+                  <img
+                    src={avatarUrl}
+                    alt={displayName}
+                    className="h-9 w-9 rounded-full object-cover"
+                  />
+                  <span className="account-dot absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-white bg-emerald-500" aria-hidden="true" />
+                </span>
 
-                <div className="sr-only">
-                  <p className="max-w-32 truncate text-sm font-semibold text-slate-800">
-                    {displayName}
-                  </p>
-
-                  <p className="text-xs text-slate-500">{getRoleName()}</p>
-                </div>
+                <span className="hidden min-w-0 text-left leading-tight 2xl:block">
+                  <span className="block max-w-28 truncate text-sm font-semibold text-slate-800">
+                    {displayName.split(" ")[0]}
+                  </span>
+                  <span className="block text-[11px] font-medium text-slate-500">{getRoleName()}</span>
+                </span>
 
                 <ChevronDown
-                  size={16}
-                  className={`text-slate-400 transition-transform duration-200 ${
-                    isProfileOpen ? "rotate-180" : ""
+                  size={14}
+                  strokeWidth={2.5}
+                  className={`shrink-0 text-slate-400 transition-transform duration-200 group-hover:text-indigo-500 ${
+                    isProfileOpen ? "rotate-180 text-indigo-500" : ""
                   }`}
                 />
               </button>

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import {
-  Baby, Check, Flame, GraduationCap, Menu, Pill, ShieldCheck, Sparkles, SquarePen, Thermometer,
+  Baby, Check, Flame, GraduationCap, Menu, Pill, ShieldCheck, Sparkles, SquarePen, Thermometer, Volume2, VolumeX,
 } from "lucide-react";
 import Navbar from "../components/Navbar";
 import { useAuth } from "../context/useAuth";
@@ -12,6 +12,7 @@ import Sidebar from "./components/Sidebar";
 import { TRIAGE } from "./triage";
 import { aiApi } from "./api";
 import { useChatHistory } from "./useChatHistory";
+import { canSpeak, speak, stopSpeaking } from "./voice";
 
 const SUGGESTIONS = [
   { icon: Thermometer, tone: "bg-rose-50 text-rose-600", title: "Bukhar aur badan dard", text: "Mujhe 2 din se bukhar aur badan dard hai" },
@@ -36,6 +37,8 @@ const AIAssistantPage = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   // The answer that just arrived is typed out; older ones show at once.
   const [animateId, setAnimateId] = useState(null);
+  // A question asked by voice gets its answer read aloud; typed questions are answered in text only.
+  const [speaking, setSpeaking] = useState(false);
   const endRef = useRef(null);
 
   const messages = session?.messages ?? [];
@@ -49,7 +52,15 @@ const AIAssistantPage = () => {
     endRef.current?.scrollIntoView?.({ behavior: "smooth", block: "end" });
   }, [messages.length, busy]);
 
+  useEffect(() => stopSpeaking, []);
+
+  const quiet = () => {
+    stopSpeaking();
+    setSpeaking(false);
+  };
+
   const newChat = () => {
+    quiet();
     setSession(null);
     setDetails({ forSelf: true });
     setError("");
@@ -92,9 +103,10 @@ const AIAssistantPage = () => {
     if (session?._id === id) newChat();
   };
 
-  const send = async (value = text) => {
+  const send = async (value = text, { spoken = false } = {}) => {
     const message = value.trim();
     if (!message || busy) return;
+    quiet();
     setError("");
     setBusy(true);
     setText("");
@@ -114,6 +126,7 @@ const AIAssistantPage = () => {
       setAnimateId(result.assistantMessage._id);
       setSession({ ...current, title, lastTriage: result.lastTriage, messages: [...current.messages, result.userMessage, result.assistantMessage] });
       history.upsert({ id: current._id, title, lastTriage: result.lastTriage });
+      if (spoken && speak(result.assistantMessage?.text, { onEnd: () => setSpeaking(false) })) setSpeaking(true);
     } catch (requestError) {
       setError(requestError.message);
       setText(message);
@@ -147,7 +160,9 @@ const AIAssistantPage = () => {
     }
   };
 
-  const triage = session?.lastTriage && TRIAGE[session.lastTriage];
+  // The verdict shows once there is one, not while the assistant is still asking questions.
+  const stillAsking = messages.findLast((message) => message.role === "assistant")?.assessment?.stage === "gathering";
+  const triage = !stillAsking && session?.lastTriage && TRIAGE[session.lastTriage];
   const empty = messages.length === 0;
 
   return (
@@ -181,7 +196,7 @@ const AIAssistantPage = () => {
             <button type="button" onClick={newChat} aria-label="New chat" className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 md:hidden"><SquarePen size={18} /></button>
           </header>
 
-          <div className="flex-1 overflow-y-auto bg-linear-to-b from-slate-50 to-indigo-50/40" aria-live="polite">
+          <div className="ai-chat-scroll flex-1 overflow-y-auto bg-linear-to-b from-slate-50 to-indigo-50/40" aria-live="polite">
             {empty ? (
               <div className="mx-auto flex min-h-full max-w-3xl flex-col justify-center px-4 py-10">
                 <div className="text-center">
@@ -202,7 +217,7 @@ const AIAssistantPage = () => {
                 <p className="mt-6 text-xs font-semibold uppercase tracking-wide text-slate-400">Ya inme se chuniye</p>
                 <div className="mt-2 grid gap-2 sm:grid-cols-2">
                   {SUGGESTIONS.map((item) => (
-                    <button key={item.title} type="button" disabled={busy} onClick={() => send(item.text)} className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-md">
+                    <button key={item.title} type="button" disabled={busy} onClick={() => send(item.text)} className="flex min-w-0 items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-md">
                       <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${item.tone}`}><item.icon size={19} /></span>
                       <span className="min-w-0">
                         <span className="block text-sm font-semibold text-slate-800">{item.title}</span>
@@ -250,7 +265,30 @@ const AIAssistantPage = () => {
           <div className="shrink-0 border-t border-slate-200/70 bg-white px-4 pb-4 pt-3">
             <div className="mx-auto max-w-3xl">
               {error && <p role="alert" className="mb-2 rounded-xl bg-rose-50 px-3 py-2 text-sm text-rose-800">{error}</p>}
-              <Composer value={text} onChange={setText} onSend={() => send()} busy={busy} autoFocus />
+              {speaking && (
+                <div role="status" className="mb-2 flex items-center justify-between gap-3 rounded-xl bg-indigo-50 px-3 py-2 text-sm text-indigo-800">
+                  <span className="flex items-center gap-2"><Volume2 size={16} className="animate-pulse" /> Jawab bol raha hoon…</span>
+                  <button type="button" onClick={quiet} aria-label="Stop speaking" className="flex items-center gap-1 rounded-full bg-indigo-600 px-3 py-1 text-xs font-semibold text-white hover:bg-indigo-700">
+                    <VolumeX size={14} /> Roko
+                  </button>
+                </div>
+              )}
+              <Composer
+                value={text}
+                onChange={(value) => {
+                  if (speaking) quiet();
+                  setText(value);
+                }}
+                onSend={() => send()}
+                onVoiceStart={quiet}
+                onVoice={(heard) => {
+                  const question = text.trim() ? `${text.trim()} ${heard}` : heard;
+                  if (busy) setText(question);
+                  else send(question, { spoken: canSpeak });
+                }}
+                busy={busy}
+                autoFocus
+              />
               <p className="mt-2 flex items-center justify-center gap-1.5 text-center text-[11px] text-slate-400">
                 <ShieldCheck size={12} /> AI galti kar sakta hai aur doctor ki jagah nahi le sakta. Emergency mein 112 call karein.
               </p>

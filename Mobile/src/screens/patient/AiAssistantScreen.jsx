@@ -3,7 +3,7 @@ import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, StyleSheet
 import Animated, { FadeIn } from "react-native-reanimated";
 import { useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { ArrowUp, Baby, Check, Flame, GraduationCap, History, Pill, ShieldCheck, SquarePen, Thermometer } from "lucide-react-native";
+import { ArrowUp, Baby, Check, Flame, GraduationCap, History, Pill, ShieldCheck, SquarePen, Thermometer, Volume2, VolumeX } from "lucide-react-native";
 import { AppText, HeaderIconButton, Notice, PressableScale, ScreenHeader } from "@/components/ui";
 import SaathiOrb from "@/components/ai/SaathiOrb";
 import VoiceSearchButton from "@/components/search/VoiceSearchButton";
@@ -11,6 +11,7 @@ import { useAuth } from "@/context/useAuth";
 import { aiApi } from "@/ai-assistant/api";
 import { TRIAGE } from "@/ai-assistant/triage";
 import { useChatHistory } from "@/ai-assistant/useChatHistory";
+import { canSpeak, speak, stopSpeaking } from "@/ai-assistant/voice";
 import ChatMessage, { BotAvatar } from "@/ai-assistant/components/ChatMessage";
 import HistorySheet from "@/ai-assistant/components/HistorySheet";
 import PatientDetails from "@/ai-assistant/components/PatientDetails";
@@ -47,6 +48,8 @@ const AiAssistantScreen = () => {
   const [historyOpen, setHistoryOpen] = useState(false);
   // The answer that just arrived is typed out; older ones show at once.
   const [animateId, setAnimateId] = useState(null);
+  // True while an answer to a spoken question is being read aloud.
+  const [speaking, setSpeaking] = useState(false);
 
   const messages = session?.messages ?? [];
   const guestToken = session ? history.guestTokenFor(session._id) : null;
@@ -55,7 +58,21 @@ const AiAssistantScreen = () => {
     aiApi.status().then(setStatus).catch(() => setStatus(null));
   }, []);
 
+  // Never keep talking after the screen is left.
+  useEffect(() => stopSpeaking, []);
+
+  const quiet = () => {
+    stopSpeaking();
+    setSpeaking(false);
+  };
+
+  // An answer to a spoken question is also read aloud; a typed question gets a text answer only.
+  const sayAnswer = (answer) => {
+    if (speak(answer?.text, { onEnd: () => setSpeaking(false) })) setSpeaking(true);
+  };
+
   const newChat = () => {
+    quiet();
     setSession(null);
     setDetails({ forSelf: true });
     setError("");
@@ -98,9 +115,10 @@ const AiAssistantScreen = () => {
     if (session?._id === id) newChat();
   };
 
-  const send = async (value = text) => {
+  const send = async (value = text, { spoken = false } = {}) => {
     const message = String(value).trim();
     if (!message || busy) return;
+    quiet();
     setError("");
     setBusy(true);
     setText("");
@@ -120,6 +138,7 @@ const AiAssistantScreen = () => {
       setAnimateId(result.assistantMessage._id);
       setSession({ ...current, title, lastTriage: result.lastTriage, messages: [...current.messages, result.userMessage, result.assistantMessage] });
       history.upsert({ id: current._id, title, lastTriage: result.lastTriage });
+      if (spoken) sayAnswer(result.assistantMessage);
     } catch (requestError) {
       setError(requestError.message);
       setText(message);
@@ -249,12 +268,22 @@ const AiAssistantScreen = () => {
             </View>
           ) : null}
         />
+        {speaking ? (
+          <Animated.View entering={FadeIn.duration(200)} style={styles.speaking}>
+            <Volume2 size={16} color={palette.indigo[600]} />
+            <AppText variant="label" color={palette.indigo[700]} style={styles.flex}>Jawab bol raha hoon…</AppText>
+            <PressableScale onPress={quiet} accessibilityLabel="Stop speaking" style={styles.stopSpeaking}>
+              <VolumeX size={15} color={palette.white} />
+              <AppText variant="label" color={palette.white}>Roko</AppText>
+            </PressableScale>
+          </Animated.View>
+        ) : null}
         <Notice tone="error" style={styles.notice}>{error}</Notice>
         <View style={[styles.composerWrap, { paddingBottom: Math.max(insets.bottom, 10) }]}>
           <View style={styles.composer}>
             <TextInput
               value={text}
-              onChangeText={setText}
+              onChangeText={(value) => { if (speaking) quiet(); setText(value); }}
               placeholder="Apni takleef likhiye — kab se, kitni, aur kya kya ho raha hai…"
               placeholderTextColor={palette.slate[400]}
               multiline
@@ -262,7 +291,16 @@ const AiAssistantScreen = () => {
               style={styles.input}
               accessibilityLabel="Message to assistant"
             />
-            <VoiceSearchButton onResult={(spoken) => setText((current) => (current ? `${current} ${spoken}` : spoken))} />
+            <VoiceSearchButton
+              title="Bol kar poochein"
+              label="Ask by voice"
+              onStart={quiet}
+              onResult={(spoken) => {
+                const question = text.trim() ? `${text.trim()} ${spoken}` : spoken;
+                if (busy) setText(question);
+                else send(question, { spoken: canSpeak });
+              }}
+            />
             <PressableScale onPress={() => send()} disabled={busy || !text.trim()} accessibilityLabel="Send" style={[styles.send, (busy || !text.trim()) && styles.sendOff]}>
               {busy ? <ActivityIndicator size="small" color={palette.white} /> : <ArrowUp size={19} color={palette.white} />}
             </PressableScale>
@@ -308,6 +346,8 @@ const styles = StyleSheet.create({
   thinking: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 18 },
   thinkingBubble: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 22, borderTopLeftRadius: 6, backgroundColor: palette.white, borderWidth: 1, borderColor: palette.slate[200] },
   notice: { marginHorizontal: 16 },
+  speaking: { flexDirection: "row", alignItems: "center", gap: 8, marginHorizontal: 16, marginBottom: 6, paddingVertical: 6, paddingLeft: 12, paddingRight: 6, borderRadius: radius.full, backgroundColor: palette.indigo[50] },
+  stopSpeaking: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 12, paddingVertical: 6, borderRadius: radius.full, backgroundColor: palette.indigo[600] },
   composerWrap: { paddingHorizontal: 12, paddingTop: 10, backgroundColor: palette.white, borderTopWidth: 1, borderTopColor: palette.slate[100], gap: 6 },
   composer: { flexDirection: "row", alignItems: "flex-end", gap: 6, padding: 6, paddingLeft: 14, borderRadius: 26, borderWidth: 1, borderColor: palette.slate[200], backgroundColor: palette.slate[50] },
   input: { flex: 1, maxHeight: 130, minHeight: 40, paddingTop: 10, paddingBottom: 10, fontFamily: fonts.medium, fontSize: 15, color: palette.slate[900] },

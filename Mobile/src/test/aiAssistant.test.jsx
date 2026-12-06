@@ -1,9 +1,11 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as SecureStore from "expo-secure-store";
-import { fireEvent, renderRouter, screen, waitFor } from "expo-router/testing-library";
+import { act, fireEvent, renderRouter, screen, waitFor } from "expo-router/testing-library";
 import { makeUser, mockApi } from "./mockApi";
 import { notifications } from "./fixtures";
 import { groupByDate } from "@/ai-assistant/useChatHistory";
+import * as Speech from "expo-speech";
+import { useSpeechRecognitionEvent } from "expo-speech-recognition";
 
 const APP_DIR = "./src/app";
 const URL = "/patient/ai-assistant";
@@ -144,6 +146,32 @@ describe("Saathi AI (website features in the app)", () => {
       const saved = JSON.parse(await AsyncStorage.getItem("healthSaathi.aiGuestSessions"));
       expect(saved[0]).toMatchObject({ id: "g1", guestToken: "guest-abc", title: "Sar dard" });
     });
+  });
+
+  it("reads the answer aloud only when the question was spoken", async () => {
+    signIn();
+    mockApi({
+      ...base,
+      "POST /ai-assistant/sessions": { session: { _id: "s1", title: "", messages: [] } },
+      "POST /ai-assistant/sessions/s1/messages": ({ body }) => ({
+        userMessage: { _id: `u-${body.text}`, role: "user", text: body.text },
+        assistantMessage: { _id: `b-${body.text}`, role: "assistant", text: "**Paani** zyada piyein." },
+      }),
+    });
+    await renderRouter(APP_DIR, { initialUrl: URL });
+
+    await fireEvent.changeText(await screen.findByLabelText("Message to assistant"), "Sar dard");
+    await fireEvent.press(screen.getByLabelText("Send"));
+    expect(await screen.findAllByText("Sar dard")).toBeTruthy();
+    expect(Speech.speak).not.toHaveBeenCalled();
+
+    await fireEvent.press(screen.getByLabelText("Ask by voice"));
+    const onResult = useSpeechRecognitionEvent.mock.calls.filter(([name]) => name === "result").at(-1)[1];
+    await act(async () => onResult({ isFinal: true, results: [{ transcript: "Bukhar hai" }] }));
+    await waitFor(() => expect(Speech.speak).toHaveBeenCalledWith("Paani zyada piyein.", expect.objectContaining({ language: "en-IN" })));
+    expect(await screen.findByText("Jawab bol raha hoon…")).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText("Stop speaking"));
+    expect(Speech.stop).toHaveBeenCalled();
   });
 
   it("shows emergency call buttons", async () => {

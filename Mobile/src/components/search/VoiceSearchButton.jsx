@@ -5,8 +5,8 @@ import { ExpoSpeechRecognitionModule, useSpeechRecognitionEvent } from "expo-spe
 import { PressableScale } from "@/components/ui";
 import { palette, radius } from "@/theme";
 
-// Speak to search ("बुखार की दवा", "Dolo 650"). Hindi recognition also understands English words.
-const VoiceSearchButton = ({ onResult, lang = "hi-IN" }) => {
+// Speak to search ("बुखार की दवा", "Dolo 650") or to ask the assistant. Hindi recognition also understands English words.
+const VoiceSearchButton = ({ onResult, onStart, lang = "hi-IN", title = "Voice search", label = "Search by voice" }) => {
   const [listening, setListening] = useState(false);
 
   useSpeechRecognitionEvent("result", (event) => {
@@ -16,7 +16,7 @@ const VoiceSearchButton = ({ onResult, lang = "hi-IN" }) => {
   useSpeechRecognitionEvent("end", () => setListening(false));
   useSpeechRecognitionEvent("error", (event) => {
     setListening(false);
-    if (event.error !== "no-speech" && event.error !== "aborted") Alert.alert("Voice search", "Didn't catch that. Please try again.");
+    if (event.error !== "no-speech" && event.error !== "aborted") Alert.alert(title, "Didn't catch that. Please try again.");
   });
 
   const toggle = async () => {
@@ -26,24 +26,25 @@ const VoiceSearchButton = ({ onResult, lang = "hi-IN" }) => {
     }
     try {
       if (!ExpoSpeechRecognitionModule.isRecognitionAvailable()) {
-        Alert.alert("Voice search", "Speech recognition is not available on this phone. Use the mic on your keyboard instead.");
+        Alert.alert(title, "Speech recognition is not available on this phone. Use the mic on your keyboard instead.");
         return;
       }
       const permission = await ExpoSpeechRecognitionModule.requestPermissionsAsync();
       if (!permission.granted) {
-        Alert.alert("Microphone needed", "Allow the microphone to search by voice.");
+        Alert.alert("Microphone needed", "Allow the microphone to use your voice.");
         return;
       }
+      onStart?.();
       setListening(true);
       ExpoSpeechRecognitionModule.start({ lang, interimResults: false, maxAlternatives: 1, continuous: false });
     } catch {
       setListening(false);
-      Alert.alert("Voice search", "Voice search needs the latest app version.");
+      Alert.alert(title, "Voice needs the latest app version.");
     }
   };
 
   return (
-    <PressableScale onPress={toggle} accessibilityLabel={listening ? "Stop listening" : "Search by voice"} style={[styles.button, listening && styles.listening]}>
+    <PressableScale onPress={toggle} accessibilityLabel={listening ? "Stop listening" : label} style={[styles.button, listening && styles.listening]}>
       {listening ? <MicOff size={18} color={palette.white} /> : <Mic size={18} color={palette.indigo[600]} />}
     </PressableScale>
   );

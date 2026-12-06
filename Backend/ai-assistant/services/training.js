@@ -274,17 +274,26 @@ export const modelInfo = async () => AiModel.findOne({ key: MODEL_KEY }).select(
 // Each symptom once, by its Hinglish name ("weight loss" and "wazan kam" are the same thing).
 const uniqueLabels = (symptoms, label) => [...new Set(symptoms.map(label))];
 
+// Names in the patient's own script: "bukhar" for Roman text, "बुखार" for Devanagari, so the same
+// symptom isn't shown twice. Falls back to every name when none is in that script.
+const DEVANAGARI = /[ऀ-ॿ]/;
+const inScriptOf = (text, labels) => {
+  const hindi = DEVANAGARI.test(text);
+  const same = labels.filter((name) => DEVANAGARI.test(name) === hindi);
+  return same.length ? same : labels;
+};
+
 // Diseases the model thinks fit what the patient wrote (see predictDiseases for the shape), plus the
 // symptoms in the words patients use: matchedLabels / otherLabels ("weight loss" -> "wazan kam").
 export const predictFromModel = async (text, limit = 3) => {
   const { model, synonyms, label } = await getModel();
   if (!model) return [];
   return predictDiseases(model.classifier, text, { limit, synonyms }).map((disease) => {
-    const matchedLabels = uniqueLabels(disease.matchedSymptoms, label);
+    const matchedLabels = inScriptOf(text, uniqueLabels(disease.matchedSymptoms, label));
     return {
       ...disease,
       matchedLabels,
-      otherLabels: uniqueLabels(disease.otherSymptoms, label).filter((name) => !matchedLabels.includes(name)),
+      otherLabels: inScriptOf(text, uniqueLabels(disease.otherSymptoms, label).filter((name) => !matchedLabels.includes(name))),
     };
   });
 };
