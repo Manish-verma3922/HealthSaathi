@@ -1,0 +1,15 @@
+disease,medicine,dose,how_to_take,duration,prescription,caution
+Zika virus infection,Paracetamol 500 mg,1 tablet har 6 ghante par bukhar ho to,Khane ke baad,Bukhar rahe tak,no,"Dengue ka shak ho sakta hai, isliye ibuprofen ya aspirin na lein."
+Diabetic nephropathy,Kidney bachane wali BP dawa (ACE-inhibitor/ARB),,,,yes,Doctor ki salah se. Dard ki goli (NSAID) se bachein.
+Hypertensive crisis,Hospital ilaaj,,,,yes,"BP ek dum se girana bhi khatarnak hai, hospital mein hi."
+Tropical pulmonary eosinophilia,DEC (Diethylcarbamazine),,,,yes,"Sirf doctor ki salah se, 3 hafte ka course."
+Painful intercourse (dyspareunia),Paani wala lubricant gel,Zaroorat par,Sambandh se pehle,Zaroorat tak,no,Tel ya vaseline condom ko kamzor karte hain.
+Constipation in children,Lactulose syrup (bachchon ki dose),,,,yes,Bachchon ki dose doctor tay karenge. Saabun ki batti na daalein.
+Angular cheilitis,Clotrimazole + zinc ya vaseline,Din mein 2-3 baar,Saaf sukhe kinare par,1-2 hafte,no,
+Chapped lips,Vaseline ya lip balm,Din mein kai baar,Hoth par patli parat,Zaroorat tak,no,
+Carbuncle,Antibiotic aur mawaad nikalna,,,,yes,Sugar ke mareez jaldi dikhayein.
+Presbyopia (near vision after 40),Padhne ka chashma (jaanch ke baad),,,,yes,"Bazaar ka chashma lene se pehle aankh ki jaanch karwayein, kala motia bhi pakda jaata hai."
+Post-nasal drip,Saline nasal spray,Har naak mein 2 spray din mein 3 baar,Sir seedha rakh kar,1-2 hafte,no,
+Heartburn in pregnancy,Antacid (doctor ki salah se),,,,yes,Pregnancy mein koi dawa doctor se poochkar hi lein.
+Constipation in pregnancy,Isabgol (Psyllium husk),1-2 chammach raat ko,1 glass paani mein ghol kar turant piyein,Zaroorat tak,no,Khoob paani piyein. Doosri laxative doctor se poochkar.
+Back pain in pregnancy,Paracetamol 500 mg,,,,yes,Pregnancy mein ibuprofen/diclofenac na lein. Doctor ki salah se hi koi dawa.
